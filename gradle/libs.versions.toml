@@ -3,7 +3,6 @@
 agp = "9.3.1"
 kotlin = "2.0.21"
 ksp = "2.0.21-1.0.28"
-chaquopy = "17.0.0"
 
 # AndroidX core
 coreKtx = "1.13.1"
@@ -52,6 +51,9 @@ detekt = "1.23.7"
 # Desugaring
 desugarJdkLibs = "2.1.4"
 
+# Numerical (Phase 1: Kotlin 重构 - 弃 Chaquopy 改 Apache Commons Math)
+commonsMath3 = "3.6.1"
+
 [libraries]
 # AndroidX
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -94,6 +96,9 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 # Desugaring
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 
+# Numerical (Phase 1 - 替代 Chaquopy/numpy/scipy)
+commons-math3 = { group = "org.apache.commons", name = "commons-math3", version.ref = "commonsMath3" }
+
 # Test
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -109,5 +114,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-chaquopy = { id = "com.chaquo.python", version.ref = "chaquopy" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

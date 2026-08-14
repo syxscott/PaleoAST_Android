@@ -1,6 +1,0 @@
-# PaleoAST Android Chaquopy 依赖
-# Chaquopy 17+ 自动下载预编译 wheel, 不需要 host Python 构建
-numpy==1.26.4
-scipy==1.13.1
-pandas==2.2.3
-scikit-learn==1.5.2

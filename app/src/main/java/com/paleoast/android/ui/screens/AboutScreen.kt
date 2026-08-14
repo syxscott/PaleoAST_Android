@@ -102,16 +102,17 @@ fun AboutScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    // v0.9.0+: 用真正的菊石 ammonite vector 替换 Science icon
                     Surface(
                         color = Amber500.copy(alpha = 0.18f),
                         shape = CircleShape,
-                        modifier = Modifier.size(56.dp),
+                        modifier = Modifier.size(64.dp),
                     ) {
                         Icon(
-                            Icons.Filled.Science,
+                            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
                             contentDescription = null,
-                            tint = Amber500,
-                            modifier = Modifier.padding(14.dp),
+                            tint = androidx.compose.ui.graphics.Color.Unspecified,
+                            modifier = Modifier.padding(6.dp),
                         )
                     }
                     Column {

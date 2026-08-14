@@ -83,3 +83,6 @@ build_v070_partial.log
 # ====================== Misc debug artifacts ======================
 /_attr_audit.py
 .audit/
+
+# ====================== Design work-in-progress (不提交) ======================
+/logo-design/

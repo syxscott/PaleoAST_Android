@@ -2,7 +2,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.chaquopy)
     alias(libs.plugins.detekt)
 }
 
@@ -17,8 +16,8 @@ android {
         // 用户要求最低 SDK 24 (Android 7.0)
         minSdk = 24
         targetSdk = 34
-        versionCode = 10
-        versionName = "0.8.0"
+        versionCode = 11
+        versionName = "0.9.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -44,9 +43,9 @@ android {
         }
     }
 
-    // Chaquopy 17+: 通过 requirements.txt 声明依赖, 预编译 wheel 由 Chaquopy 内置提供
-    // Python 源码默认从 src/main/python 加载
-    // (Chaquopy 17 的 python DSL 块名字变了, 暂时不显式配置)
+    // v0.9.0+ (Phase 1): 弃 Chaquopy, 算法全部 Kotlin 实现 (Apache Commons Math + 自研)
+    // 之前 Chaquopy 17+ 配置: requirements.txt + pip install(numpy/scipy/...)
+    // 现在 src/main/python/ 已删, requirements.txt 已删
 
     // 读取 local.properties 里的 keystore 配置
     val keystoreProperties = Properties()
@@ -226,6 +225,9 @@ dependencies {
 
     // ============ Serialization ============
     implementation(libs.kotlinx.serialization.json)
+
+    // ============ Numerical (Phase 1: 替代 Chaquopy + numpy/scipy) ============
+    implementation(libs.commons.math3)
 
     // ============ Test ============
     testImplementation(libs.junit)

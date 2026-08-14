@@ -56,8 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.paleoast.android.R
-import com.paleoast.android.data.AnalysisRepository
-import com.paleoast.android.data.KernelInfo
+import com.paleoast.android.ui.CoreStatus
 import com.paleoast.android.ui.components.PaleoCard
 import com.paleoast.android.ui.theme.Amber500
 import com.paleoast.android.ui.theme.Amber700
@@ -77,16 +76,9 @@ fun HomeScreen(
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val scope = rememberCoroutineScope()
-    val repo = remember { AnalysisRepository() }
-    var kernel by remember { mutableStateOf<KernelInfo?>(null) }
-    var pingOk by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        scope.launch {
-            kernel = repo.kernelInfo()
-            pingOk = repo.ping()
-        }
-    }
+    // v0.9.0+ (Phase 1): 弃 Python kernel, 不再 ping / kernelInfo
+    // HeroCard 现在显示静态 Kotlin 核心状态 (无异步等待, 启动 0 延迟)
+    val coreStatus = remember { CoreStatus() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -98,7 +90,7 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { HeroCard(kernel = kernel, pingOk = pingOk) }
+        item { HeroCard(coreStatus = coreStatus) }
         item { WorkflowGuideCard(onOpenData = { onOpenModule("data") }) }
         item {
             SectionHeader(title = stringResource(R.string.home_modules))
@@ -132,13 +124,14 @@ fun HomeScreen(
     }
 }
 
+/**
+ * v0.9.0+ (Phase 1): 参见 com.paleoast.android.ui.CoreStatus
+ */
 @Composable
-private fun HeroCard(kernel: KernelInfo?, pingOk: Boolean) {
-    val cs = MaterialTheme.colorScheme
+private fun HeroCard(coreStatus: CoreStatus) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            // v0.8.0+: 平板可撑大, 小屏不压扁
             .heightIn(min = 160.dp, max = 240.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(
@@ -175,8 +168,9 @@ private fun HeroCard(kernel: KernelInfo?, pingOk: Boolean) {
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
+                // v0.9.0+: 始终显示"就绪" (无 Python 启动等待), 反映当前 Kotlin 核心即时可用
                 Surface(
-                    color = if (pingOk) SuccessGreen.copy(alpha = 0.18f) else Color.Black.copy(alpha = 0.3f),
+                    color = SuccessGreen.copy(alpha = 0.18f),
                     shape = CircleShape,
                 ) {
                     Row(
@@ -187,13 +181,12 @@ private fun HeroCard(kernel: KernelInfo?, pingOk: Boolean) {
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(if (pingOk) SuccessGreen else Neutral500),
+                                .background(SuccessGreen),
                         )
                         Spacer(Modifier.size(6.dp))
                         Text(
-                            if (pingOk) stringResource(R.string.kernel_ready)
-                            else stringResource(R.string.kernel_starting),
-                            color = if (pingOk) SuccessGreen else Neutral400,
+                            "核心就绪",
+                            color = SuccessGreen,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }
@@ -205,7 +198,7 @@ private fun HeroCard(kernel: KernelInfo?, pingOk: Boolean) {
             ) {
                 AssistChip(
                     onClick = {},
-                    label = { Text("Python ${kernel?.pythonVersion ?: "…"}", color = Neutral400) },
+                    label = { Text(coreStatus.runtime, color = Neutral400) },
                     colors = AssistChipDefaults.assistChipColors(
                         containerColor = Color.White.copy(alpha = 0.06f),
                     ),
@@ -213,7 +206,7 @@ private fun HeroCard(kernel: KernelInfo?, pingOk: Boolean) {
                 )
                 AssistChip(
                     onClick = {},
-                    label = { Text("NumPy ${kernel?.numpyVersion ?: "…"}", color = Neutral400) },
+                    label = { Text("Commons Math 3.6", color = Neutral400) },
                     colors = AssistChipDefaults.assistChipColors(
                         containerColor = Color.White.copy(alpha = 0.06f),
                     ),
@@ -221,7 +214,7 @@ private fun HeroCard(kernel: KernelInfo?, pingOk: Boolean) {
                 )
                 AssistChip(
                     onClick = {},
-                    label = { Text("SciPy ${kernel?.scipyVersion ?: "…"}", color = Neutral400) },
+                    label = { Text(coreStatus.progressLabel, color = Neutral400) },
                     colors = AssistChipDefaults.assistChipColors(
                         containerColor = Color.White.copy(alpha = 0.06f),
                     ),

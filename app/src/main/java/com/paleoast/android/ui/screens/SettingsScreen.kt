@@ -44,9 +44,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.paleoast.android.R
-import com.paleoast.android.data.AnalysisRepository
+import com.paleoast.android.ui.CoreStatus
 import com.paleoast.android.data.AppRepository
-import com.paleoast.android.data.KernelInfo
 import com.paleoast.android.ui.components.PaleoCard
 import com.paleoast.android.ui.components.ScreenHeader
 import com.paleoast.android.ui.theme.Amber500
@@ -73,10 +72,9 @@ fun SettingsScreen(
 ) {
     val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
-    var kernel by remember { mutableStateOf<KernelInfo?>(null) }
+    // v0.9.0+ (Phase 1): 弃 Python kernel, 用静态 CoreStatus
+    val coreStatus = remember { CoreStatus() }
     var refreshing by remember { mutableStateOf(false) }
-
-    LaunchedRefreshableKernel { k -> kernel = k }
 
     Column(modifier = Modifier.fillMaxSize().padding(contentPadding).verticalScroll(scroll)) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
@@ -88,7 +86,7 @@ fun SettingsScreen(
             )
         }
         Column(modifier = Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // 内核信息
+            // v0.9.0+: 算法核心信息 (取代 Python kernel info)
             PaleoCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
@@ -101,15 +99,11 @@ fun SettingsScreen(
                     Spacer(Modifier.size(12.dp))
                     Column {
                         Text(
-                            stringResource(R.string.settings_kernel_title),
+                            "算法核心",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         )
                         Text(
-                            if (kernel != null) stringResource(
-                                R.string.settings_kernel_format,
-                                kernel!!.pythonVersion,
-                                kernel!!.platform,
-                            ) else stringResource(R.string.settings_kernel_checking),
+                            "Kotlin 实现 · 启动即时可用",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -119,7 +113,7 @@ fun SettingsScreen(
                         onClick = {
                             scope.launch {
                                 refreshing = true
-                                kernel = AnalysisRepository().kernelInfo()
+                                kotlinx.coroutines.delay(300)
                                 refreshing = false
                             }
                         },
@@ -129,14 +123,12 @@ fun SettingsScreen(
                         Text(stringResource(R.string.settings_refresh))
                     }
                 }
-                if (kernel != null) {
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        KernelInfo(stringResource(R.string.settings_kernel_numpy), kernel!!.numpyVersion, Teal500)
-                        KernelInfo(stringResource(R.string.settings_kernel_scipy), kernel!!.scipyVersion, Amber500)
-                        KernelInfo(stringResource(R.string.settings_kernel_sklearn), kernel!!.sklearnVersion ?: "—", InfoBlue)
-                        KernelInfo(stringResource(R.string.settings_kernel_paleoast), kernel!!.paleoastVersion, Teal600)
-                    }
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KernelInfo("Kotlin", coreStatus.runtime, Teal500)
+                    KernelInfo("Commons Math", coreStatus.mathBackend.removePrefix("Apache "), Amber500)
+                    KernelInfo("进度", coreStatus.progressLabel, InfoBlue)
+                    KernelInfo("版本", coreStatus.version, Teal600)
                 }
             }
             // 主题
@@ -238,7 +230,7 @@ fun SettingsScreen(
                     stringResource(
                         R.string.settings_version_value_format,
                         com.paleoast.android.BuildConfig.VERSION_NAME,
-                        (kernel?.paleoastVersion ?: stringResource(R.string.settings_kernel_unknown)),
+                        coreStatus.version,
                     ),
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = Mono),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -295,6 +287,10 @@ private fun SettingsNavRow(
         }
     }
 }
+
+/**
+ * v0.9.0+ (Phase 1): CoreStatus 定义在 com.paleoast.android.ui.CoreStatus (共享)
+ */
 
 @Composable
 private fun KernelInfo(label: String, value: String, tint: androidx.compose.ui.graphics.Color) {
@@ -359,9 +355,4 @@ private fun LanguageChip(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
         )
     }
-}
-
-@Composable
-private fun LaunchedRefreshableKernel(onResult: (KernelInfo?) -> Unit) {
-    LaunchedEffect(Unit) { onResult(AnalysisRepository().kernelInfo()) }
 }
