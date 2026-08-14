@@ -4,6 +4,7 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.math.ln
 import kotlin.math.exp
+import org.apache.commons.math3.distribution.FDistribution
 
 /**
  * Univariate — 描述性 + 多种假设检验
@@ -140,7 +141,11 @@ object Anova {
         }
         val dfA = k - 1; val dfW = n - k
         val f = if (dfW > 0 && ssWithin > 0) (ssAmong / dfA) / (ssWithin / dfW) else 0.0
-        val p = 1.0 - SurvivalUtils.chiSquareCdf(f, dfA.toDouble())  // F 分布近似 chi²/df1
+        // 用 FDistribution(dfA, dfW), 不是 chi² (P0-7 fix, 之前把 F 送 chi² 完全错)
+        val p = if (dfA > 0 && dfW > 0 && f > 0) {
+            val fDist = FDistribution(dfA.toDouble(), dfW.toDouble())
+            1.0 - fDist.cumulativeProbability(f)
+        } else 1.0
         return AnovaResult(f, dfA, dfW, p)
     }
 }

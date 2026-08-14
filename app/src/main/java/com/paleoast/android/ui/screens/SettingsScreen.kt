@@ -26,11 +26,13 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,6 +77,7 @@ fun SettingsScreen(
     // v0.9.0+ (Phase 1): 弃 Python kernel, 用静态 CoreStatus
     val coreStatus = remember { CoreStatus() }
     var refreshing by remember { mutableStateOf(false) }
+    var showClearConfirm by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize().padding(contentPadding).verticalScroll(scroll)) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
@@ -99,11 +102,11 @@ fun SettingsScreen(
                     Spacer(Modifier.size(12.dp))
                     Column {
                         Text(
-                            "算法核心",
+                            stringResource(R.string.settings_core_title),
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         )
                         Text(
-                            "Kotlin 实现 · 启动即时可用",
+                            stringResource(R.string.settings_core_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -125,10 +128,10 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KernelInfo("Kotlin", coreStatus.runtime, Teal500)
-                    KernelInfo("Commons Math", coreStatus.mathBackend.removePrefix("Apache "), Amber500)
-                    KernelInfo("进度", coreStatus.progressLabel, InfoBlue)
-                    KernelInfo("版本", coreStatus.version, Teal600)
+                    KernelInfo(stringResource(R.string.settings_kernel_label_runtime), coreStatus.runtime, Teal500)
+                    KernelInfo(stringResource(R.string.settings_kernel_label_math), coreStatus.mathBackend.removePrefix("Apache "), Amber500)
+                    KernelInfo(stringResource(R.string.settings_kernel_label_progress), coreStatus.progressLabel, InfoBlue)
+                    KernelInfo(stringResource(R.string.settings_kernel_label_version), coreStatus.version, Teal600)
                 }
             }
             // 主题
@@ -215,7 +218,7 @@ fun SettingsScreen(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                FilledTonalButton(onClick = { AppRepository.clearData() }) {
+                FilledTonalButton(onClick = { showClearConfirm = true }) {
                     Text(stringResource(R.string.settings_data_clear))
                 }
             }
@@ -256,6 +259,30 @@ fun SettingsScreen(
             }
             Spacer(Modifier.height(20.dp))
         }
+    }
+
+    if (showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            title = { Text(stringResource(R.string.settings_clear_confirm_title)) },
+            text = { Text(stringResource(R.string.settings_clear_confirm_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    AppRepository.clearData()
+                    showClearConfirm = false
+                }) {
+                    Text(
+                        stringResource(R.string.settings_clear_confirm_action),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirm = false }) {
+                    Text(stringResource(R.string.settings_clear_confirm_cancel))
+                }
+            },
+        )
     }
 }
 

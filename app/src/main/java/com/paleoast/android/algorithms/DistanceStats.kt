@@ -114,13 +114,22 @@ object Permanova {
         var sst = 0.0
         for (i in 0 until n) for (j in i + 1 until n) sst += distanceMatrix[i][j] * distanceMatrix[i][j]
         sst /= n
-        // SS_W = sum_g (1/n_g) * sum_{i,j in g} D²
+        // SS_W = sum_g (1/n_g) * sum_{i!=j in g} D²
+        // Anderson (2001) 公式: SS_W = sum_g (1/(n_g * (n_g - 1))) * sum_{i<j} 2 * D²_ij
+        //                           = sum_g (2/(n_g * (n_g - 1))) * sum_{i<j} D²_ij
+        // 之前的 i!=j 把每个 unordered pair 算两次 + 除以 n_g, 偏高约 n_g/2 倍 (P0-12 fix)
         var ssw = 0.0
         for (gn in ug) {
             val idx = groups.indices.filter { groups[it] == gn }
+            val ng = idx.size
+            if (ng < 2) continue
             var sumIn = 0.0
-            for (i in idx) for (j in idx) if (i != j) sumIn += distanceMatrix[i][j] * distanceMatrix[i][j]
-            ssw += sumIn / idx.size
+            for (ii in 0 until ng) for (jj in ii + 1 until ng) {
+                val i = idx[ii]; val j = idx[jj]
+                sumIn += distanceMatrix[i][j] * distanceMatrix[i][j]
+            }
+            // sumIn 是 sum_{i<j} D², 乘 2 等于 sum_{i!=j} D², 除以 n_g*(n_g-1) 等于平均每个点的 D²
+            ssw += 2.0 * sumIn / (ng.toDouble() * (ng - 1).toDouble())
         }
         val ssa = sst - ssw
         val dfA = a - 1; val dfW = n - a

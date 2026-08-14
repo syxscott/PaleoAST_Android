@@ -976,6 +976,18 @@
     <string name="changelog_v010_item3">Material 3 UI + Compose navigation</string>
     <string name="changelog_v010_item4">Chaquopy JNI integration (3 ABIs: arm64-v8a / armeabi-v7a / x86_64)</string>
 
+    <!-- Kernel / data clear i18n (v1.0.0-rc1) -->
+    <string name="settings_core_title">Kernel</string>
+    <string name="settings_core_desc">Kotlin core · ready at startup</string>
+    <string name="settings_kernel_label_runtime">Kotlin</string>
+    <string name="settings_kernel_label_math">Commons Math</string>
+    <string name="settings_kernel_label_progress">Progress</string>
+    <string name="settings_kernel_label_version">Version</string>
+    <string name="settings_clear_confirm_title">Clear data</string>
+    <string name="settings_clear_confirm_message">Clear all loaded data? This action cannot be undone.</string>
+    <string name="settings_clear_confirm_action">Clear</string>
+    <string name="settings_clear_confirm_cancel">Cancel</string>
+
     <!-- Language settings -->
     <string name="settings_language_title">Language / 语言</string>
     <string name="settings_language_desc">Select app UI language (app restart required)</string>

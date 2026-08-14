@@ -63,7 +63,7 @@ object CoxPh {
         val n = durations.size
         require(events.size == n) { "events size != durations size" }
         require(covariates.size == n) { "covariates size != durations size" }
-        val cov = if (covariates[0].isEmpty()) List(n) { listOf(covariates[it][0]) } else covariates
+        val cov = if (covariates[0].isEmpty()) List(n) { listOf(1.0) } else covariates
         val p = cov[0].size
         require(cov.all { it.size == p }) { "covariates must be uniform" }
 
@@ -148,16 +148,28 @@ object CoxPh {
         // result.point 在 Java 中是 double[] → Kotlin DoubleArray
         val beta: DoubleArray = result.point
 
-        // 6. 数值 Hessian 算 SE
+        // 6. 数值 Hessian 算 SE (中心差分, P0-3 fix)
+        // 之前用 (f(β+εeᵢ+εeⱼ) - f(β)) / ε² 把对角项混进了交叉项, 多变量 SE 全部错
+        // 正确中心差分: ∂²f/∂βᵢ∂βⱼ = (f(β+εeᵢ+εeⱼ) - f(β+εeᵢ) - f(β+εeⱼ) + f(β)) / ε²
         val eps = 1e-5
         val hessian = Array(p) { DoubleArray(p) }
         val f0 = negPLL(beta)
+        val fpDiag = DoubleArray(p) { i ->
+            val bp = beta.copyOf(); bp[i] += eps
+            negPLL(bp)
+        }
         for (i in 0 until p) {
             for (j in i until p) {
-                val bp = beta.copyOf()
-                bp[i] += eps; bp[j] += eps
-                hessian[i][j] = (negPLL(bp) - f0) / (eps * eps)
-                hessian[j][i] = hessian[i][j]
+                if (i == j) {
+                    // 对角项: (f(β+ε) - 2f(β) + f(β-ε)) / ε²
+                    val bpi = beta.copyOf(); bpi[i] += eps
+                    val bni = beta.copyOf(); bni[i] -= eps
+                    hessian[i][i] = (negPLL(bpi) - 2.0 * f0 + negPLL(bni)) / (eps * eps)
+                } else {
+                    val bp = beta.copyOf(); bp[i] += eps; bp[j] += eps
+                    hessian[i][j] = (negPLL(bp) - fpDiag[i] - fpDiag[j] + f0) / (eps * eps)
+                    hessian[j][i] = hessian[i][j]
+                }
             }
         }
         val se: DoubleArray = try {

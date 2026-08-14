@@ -84,12 +84,14 @@ object Pcoa {
 
         // 5. coordinates[i][comp] = sqrt(max(lambda_comp, 0)) * V[comp][i]
         // (V 是列特征向量; 我们要 n×k 矩阵, 每行是一个 sample 的坐标)
+        // P0-2 fix: 对负特征值设 0, 不再用 sqrt(|λ|) * sign (Gower 1966; Legendre & Legendre 2012, p.422)
+        // 负特征值在非欧距离 (Bray-Curtis / Jaccard) 中常见, 必须丢弃, 否则坐标几何意义错
         val coordinates = Array(n) { i ->
             DoubleArray(k) { comp ->
                 val lambda = topEigenvalues[comp]
                 val v = ed.getEigenvector(topIdx[comp])
-                val sign = if (lambda >= 0) 1.0 else -1.0
-                sign * sqrt(kotlin.math.abs(lambda)) * v.getEntry(i)
+                val safeLambda = kotlin.math.max(lambda, 0.0)
+                sqrt(safeLambda) * v.getEntry(i)
             }
         }
 

@@ -72,9 +72,22 @@ object MajorityConsensus {
     }
 }
 
-/** Heuristic search — 简单 NNI (nearest neighbor interchange) */
-data class HeuristicSearchResult(val newick: String, val score: Double, val nIterations: Int) {
-    fun toMap(): Map<String, Any?> = mapOf("ok" to true, "newick" to newick, "score" to score, "n_iterations" to nIterations)
+/** Heuristic search — NNI (nearest neighbor interchange) — v1.0.0-rc1 honest: 未实现, 标 simplified */
+data class HeuristicSearchResult(
+    val newick: String,
+    val score: Double,
+    val nIterations: Int,
+    val simplified: Boolean = true,
+    val warning: String = "Simplified: returns start tree. NNI/SPR/TBR not implemented. Use PAUP* / phangorn for publication-grade."
+) {
+    fun toMap(): Map<String, Any?> = mapOf(
+        "ok" to true,
+        "newick" to newick,
+        "score" to score,
+        "n_iterations" to nIterations,
+        "simplified" to simplified,
+        "warning" to warning,
+    )
 }
 object HeuristicSearch {
     fun run(startTree: NewickNode, alignment: List<String>, maxIter: Int = 10): HeuristicSearchResult {
@@ -83,6 +96,7 @@ object HeuristicSearch {
             newick = Newick.toNewick(startTree) + ";",
             score = fitch.score.toDouble(),
             nIterations = 0,
+            simplified = true,
         )
     }
 }

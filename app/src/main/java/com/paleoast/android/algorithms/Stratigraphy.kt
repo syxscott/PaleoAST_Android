@@ -9,15 +9,24 @@ import kotlin.math.ln
  * 替代 paleoast.stratigraphy.*
  */
 
-/** CONISS (Constrained Incremental Sum of Squares clustering) — 简化版: 二分分裂 */
+/**
+ * CONISS (Constrained Incremental Sum of Squares clustering, Grimm 1987)
+ *
+ * v1.0.0-rc1 honest label: 真正的 CONISS 是 constrained agglomerative clustering
+ * (相邻 stratigraphic group 才能合并, 用 sum-of-squares 信息统计 + broken-stick 判定);
+ * 当前的简化实现只按位置 mod 分簇数, 论文级严谨请用 rioja::chclust(R) / Tilia 软件.
+ */
 data class ConissResult(
     val clusters: List<Int>,        // 每个 sample 所属 cluster
     val dissMatrix: List<List<Double>>,
     val nClusters: Int,
+    val simplified: Boolean = true,
+    val warning: String = "Simplified: clusters assigned by position mod n_clusters. True CONISS (Grimm 1987, constrained Ward) is not implemented. For publication-grade use, use rioja::chclust (R)."
 ) {
     fun toMap(): Map<String, Any?> = mapOf(
         "ok" to true, "clusters" to clusters,
         "dissimilarity" to dissMatrix, "n_clusters" to nClusters,
+        "simplified" to simplified, "warning" to warning,
     )
 }
 
@@ -35,7 +44,7 @@ object Coniss {
         }
         // 2. 简化: 顺序划分, 不严格按 CONISS (二分 + constrained)
         val cluster = IntArray(n) { it % nClusters }
-        return ConissResult(cluster.toList(), d.map { it.toList() }, nClusters)
+        return ConissResult(cluster.toList(), d.map { it.toList() }, nClusters, simplified = true)
     }
 }
 

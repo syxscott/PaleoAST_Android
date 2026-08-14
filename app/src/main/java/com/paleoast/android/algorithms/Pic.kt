@@ -84,7 +84,7 @@ object Pic {
         }
         visit(treeRoot)
         val variance = if (contrasts.isEmpty()) 0.0
-                       else contrasts.sumOf { it * it } / (contrasts.size * 2)
+                       else contrasts.sumOf { it * it } / contrasts.size  // ML 估计, 之前 /2 是 P0-5 bug
         return PicResult(contrasts, contrasts.size, nodeValues, variance)
     }
 }

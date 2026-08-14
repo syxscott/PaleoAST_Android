@@ -47,7 +47,7 @@ object Gpa2D {
         val centered = Array(n) { i ->
             val (cx, cy) = landmarks[i].chunked(2).fold(0.0 to 0.0) { acc, pt -> (acc.first + pt[0]) to (acc.second + pt[1]) }
             val mx = cx / k; val my = cy / k
-            DoubleArray(p) { j -> if (j % 2 == 0) landmarks[i][j] - mx else landmarks[i][j - 1] - my }
+            DoubleArray(p) { j -> if (j % 2 == 0) landmarks[i][j] - mx else landmarks[i][j] - my }
         }
         // 2. 缩放到单位大小
         val sizes = DoubleArray(n) { i ->

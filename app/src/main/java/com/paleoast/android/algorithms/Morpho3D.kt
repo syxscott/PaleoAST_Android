@@ -40,8 +40,8 @@ object Gpa3D {
             DoubleArray(p) { j ->
                 when (j % 3) {
                     0 -> configs3d[i][j] - cx
-                    1 -> configs3d[i][j - 1] - cy
-                    else -> configs3d[i][j - 2] - cz
+                    1 -> configs3d[i][j] - cy
+                    else -> configs3d[i][j] - cz
                 }
             }
         }
