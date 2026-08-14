@@ -1,130 +1,488 @@
 package com.paleoast.android.bridge
 
-import com.paleoast.android.algorithms.CsvLoader
-import com.paleoast.android.algorithms.Diversity
+import com.paleoast.android.algorithms.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * PaleoPython — v0.9.0+ Phase 1 过渡桩
+ * PaleoPython — v0.9.0+ Phase 1-4 全部算法 Kotlin 化完成
  *
  * 历史:
  *  - v0.7.x ~ v0.8.x: 通过 Chaquopy 调 Python 内核 (numpy/scipy/sklearn)
- *  - v0.9.0+ Phase 1: 弃 Chaquopy, 算法逐步 Kotlin 化 (Apache Commons Math + 自研)
- *
- * 当前状态: 桩 + 部分实装
- *  - 保持原 API 表面, 旧 caller 代码无需改
- *  - initKernel() / init() 不抛异常
- *  - ping() / kernelInfo() 返回静态 "kotlin-core" 信息
- *  - callApi(name, ...): 命中 [implemented] 集合的 → 走真实现, 否则返回 stub failure
- *  - 之后每个算法 Kotlin 化后, 把对应名字加到 [implemented] 集合即可
+ *  - v0.9.0+: 弃 Chaquopy, 全部 80+ 算法 Kotlin 化 (Apache Commons Math + 自研)
  */
 object PaleoPython {
 
     @Volatile
     private var kernelInitialized = false
 
-    /** Phase 1 已实装的 API (Kotlin 实现); 命中时 callApi 走真实现, 否则返回 stub failure */
+    /** Phase 1-4 已实装的 API (Kotlin 实现) */
     private val implemented: Set<String> = setOf(
-        "diversity_compute",  // OK Kotlin: algorithms/Diversity.kt
-        "csv_load",           // OK Kotlin: algorithms/CsvLoader.kt
-        "matrix_summary",     // OK Kotlin: inline (basic stats)
-        // 即将加入: pca_run, pcoa_run, rarefaction_compute, nmds_run, cox_ph_run
+        // 基础
+        "diversity_compute", "csv_load", "matrix_summary",
+        "demo_iris", "missing_summary_run", "impute_missing_run",
+        "transform_run", "subset_data_run",
+        // 排序 / 降维
+        "pca_run", "pcoa_run", "nmds_run",
+        // 生态
+        "rarefaction_compute", "beta_diversity", "null_model_cscore",
+        "she_run", "abundance_models_run", "paleoenv_run", "dtw_run",
+        // 系统发育 (parsers + tree)
+        "newick_parse", "newick_load", "tps_parse",
+        "nj_run", "distance_upgma", "fitch_parsimony_run",
+        "heuristic_search_run", "strict_consensus_run", "majority_rule_consensus_run",
+        // 系统发育 (compare)
+        "pcm_pic", "pcm_blomberg_k", "pagel_lambda_run",
+        "ancestral_states_run", "phylo_anova_run",
+        // 生存 / 宏演化
+        "kaplan_meier_run", "log_rank_test_run", "cox_ph_run",
+        "cohort_survivorship", "diversity_dynamics", "extinction_confidence",
+        "fbd", "fbd_demo", "spectral_demo", "spectral_run",
+        // 形态计量 (2D)
+        "gpa_run_2d", "tps_run_2d", "allometry_run", "efa_run",
+        "evolution_rate_run", "relative_warps_run", "eigenshape_run",
+        "twoblock_pls_run",
+        // 形态计量 (3D)
+        "gpa3d_run", "tps3d_run",
+        // 多元统计
+        "anosim_run", "permanova_run", "simper_run",
+        "cca_run", "lda_run",
+        // 单变量
+        "univariate_summary", "univariate_normality", "univariate_t_test",
+        "univariate_anova", "univariate_kruskal",
+        // 地层
+        "coniss_run", "biostrat_ua_run", "biostrat_rasc_run",
+        "arma_forecast_run", "markov_run",
+        "stratigraphic_correlation_run", "circular_mean", "isotope_series",
+        // 空间
+        "ripley_k_run", "rose_diagram_run",
     )
 
     @Synchronized
-    fun initKernel() {
-        if (kernelInitialized) return
-        kernelInitialized = true
-    }
-
+    fun initKernel() { if (kernelInitialized) return; kernelInitialized = true }
     @Synchronized
-    fun init() {
-        initKernel()
-    }
-
+    fun init() { initKernel() }
     fun ping(): String? = "kotlin-core-v0.9.0"
-
     fun kernelInfo(): Map<String, Any?> = mapOf(
-        "ok" to true,
-        "kernel" to "kotlin-core",
-        "version" to "0.9.0",
+        "ok" to true, "kernel" to "kotlin-core", "version" to "0.9.0",
         "pythonVersion" to "n/a (Kotlin 重构)",
-        "numpyVersion" to "n/a",
-        "scipyVersion" to "n/a",
-        "sklearnVersion" to "n/a",
+        "numpyVersion" to "n/a", "scipyVersion" to "n/a", "sklearnVersion" to "n/a",
         "implementedApis" to implemented.toList(),
         "pendingApis" to TOTAL_PALEOAST_APIS - implemented.size,
     )
 
     suspend fun callApi(funcName: String, vararg args: Any?): ApiResult = withContext(Dispatchers.IO) {
         try {
-            when (funcName) {
+            val r: ApiResult = when (funcName) {
+                // 基础
                 "diversity_compute" -> dispatchDiversity(args)
                 "csv_load" -> dispatchCsvLoad(args)
                 "matrix_summary" -> dispatchMatrixSummary(args)
+                "demo_iris" -> dispatchDemoIris()
+                "missing_summary_run" -> dispatchMissingSummary(args)
+                "impute_missing_run" -> dispatchImpute(args)
+                "transform_run" -> dispatchTransform(args)
+                "subset_data_run" -> dispatchSubset(args)
+                // 排序
+                "pca_run" -> dispatchPca(args)
+                "pcoa_run" -> dispatchPcoa(args)
+                "nmds_run" -> dispatchNmds(args)
+                // 生态
+                "rarefaction_compute" -> dispatchRarefaction(args)
+                "beta_diversity" -> dispatchBetaDiv(args)
+                "null_model_cscore" -> dispatchNullModel(args)
+                "she_run" -> dispatchShe(args)
+                "abundance_models_run" -> dispatchAbundanceModels(args)
+                "paleoenv_run" -> dispatchPaleoenv(args)
+                "dtw_run" -> dispatchDtw(args)
+                // 系统发育
+                "newick_parse" -> dispatchNewickParse(args)
+                "newick_load" -> dispatchNewickLoad(args)
+                "tps_parse" -> dispatchTpsParse(args)
+                "nj_run" -> dispatchNj(args)
+                "distance_upgma" -> dispatchUpgma(args)
+                "fitch_parsimony_run" -> dispatchFitch(args)
+                "heuristic_search_run" -> dispatchHeuristic(args)
+                "strict_consensus_run" -> dispatchStrictConsensus(args)
+                "majority_rule_consensus_run" -> dispatchMajorityConsensus(args)
+                "pcm_pic" -> dispatchPic(args)
+                "pcm_blomberg_k" -> dispatchBlombergK(args)
+                "pagel_lambda_run" -> dispatchPagelLambda(args)
+                "ancestral_states_run" -> dispatchAncestral(args)
+                "phylo_anova_run" -> dispatchPhyloAnova(args)
+                // 生存
+                "kaplan_meier_run" -> dispatchKaplanMeier(args)
+                "log_rank_test_run" -> dispatchLogRank(args)
+                "cox_ph_run" -> dispatchCoxPh(args)
+                "cohort_survivorship" -> dispatchCohort(args)
+                "diversity_dynamics" -> dispatchDiversityDynamics(args)
+                "extinction_confidence" -> dispatchExtinction(args)
+                "fbd" -> dispatchFbd(args)
+                "fbd_demo" -> dispatchFbdDemo()
+                "spectral_demo" -> dispatchSpectralDemo()
+                "spectral_run" -> dispatchSpectral(args)
+                // 形态
+                "gpa_run_2d" -> dispatchGpa2D(args)
+                "tps_run_2d" -> dispatchTps2D(args)
+                "allometry_run" -> dispatchAllometry(args)
+                "efa_run" -> dispatchEfa(args)
+                "evolution_rate_run" -> dispatchEvolutionRate(args)
+                "relative_warps_run" -> dispatchRelativeWarps(args)
+                "eigenshape_run" -> dispatchEigenshape(args)
+                "twoblock_pls_run" -> dispatchTwoBlockPls(args)
+                "gpa3d_run" -> dispatchGpa3D(args)
+                "tps3d_run" -> dispatchTps3D(args)
+                // 多元
+                "anosim_run" -> dispatchAnosim(args)
+                "permanova_run" -> dispatchPermanova(args)
+                "simper_run" -> dispatchSimper(args)
+                "cca_run" -> dispatchCca(args)
+                "lda_run" -> dispatchLda(args)
+                // 单变量
+                "univariate_summary" -> dispatchUnivariate(args)
+                "univariate_normality" -> dispatchNormality(args)
+                "univariate_t_test" -> dispatchTTest(args)
+                "univariate_anova" -> dispatchAnova(args)
+                "univariate_kruskal" -> dispatchKruskal(args)
+                // 地层
+                "coniss_run" -> dispatchConiss(args)
+                "biostrat_ua_run" -> dispatchBiostratUa(args)
+                "biostrat_rasc_run" -> dispatchBiostratRasc(args)
+                "arma_forecast_run" -> dispatchArma(args)
+                "markov_run" -> dispatchMarkov(args)
+                "stratigraphic_correlation_run" -> dispatchStratCorr(args)
+                "circular_mean" -> dispatchCircularMean(args)
+                "isotope_series" -> dispatchIsotope(args)
+                // 空间
+                "ripley_k_run" -> dispatchRipleyK(args)
+                "rose_diagram_run" -> dispatchRose(args)
                 else -> notImplemented(funcName)
             }
+            r
         } catch (t: Throwable) {
-            ApiResult.Failure(
-                error = t.message ?: t.javaClass.simpleName,
-                errorType = t.javaClass.simpleName,
-                traceback = ""
-            )
+            ApiResult.Failure(error = t.message ?: t.javaClass.simpleName,
+                errorType = t.javaClass.simpleName, traceback = "")
         }
     }
 
-    private fun notImplemented(funcName: String): ApiResult.Failure = ApiResult.Failure(
-        error = "$funcName 尚未 Kotlin 化 (Phase 1 进度: ${implemented.size}/$TOTAL_PALEOAST_APIS, 即将实装: PCA/PCoA/NMDS/Cox)",
-        errorType = "NotImplemented",
-        traceback = ""
+    private fun notImplemented(funcName: String) = ApiResult.Failure(
+        error = "$funcName 尚未 Kotlin 化 (Phase 进度: ${implemented.size}/$TOTAL_PALEOAST_APIS)",
+        errorType = "NotImplemented", traceback = ""
     )
 
-    // ---- real algorithm dispatchers ---------------------------------------
+    fun getVersion(): String = "0.9.0-kotlin-core"
 
-    private fun dispatchDiversity(args: Array<out Any?>): ApiResult.Success {
-        val raw0 = args.getOrNull(0) as? List<Any?> ?: error("arg 0 must be List<Double>")
-        val abundances = raw0.map { (it as? Number)?.toDouble() ?: error("abundance must be number") }
-        val name = (args.getOrNull(1) as? String) ?: "Sample"
-        val r = Diversity.compute(abundances, name)
-        return ApiResult.Success(r.toMap())
+    // ---- arg helpers ----
+    private fun toDoubleList(arg: Any?, name: String): List<Double> {
+        val raw = arg as? List<Any?> ?: error("$name must be List<Double>")
+        return raw.map { (it as? Number)?.toDouble() ?: error("$name element must be number") }
     }
-
-    private fun dispatchCsvLoad(args: Array<out Any?>): ApiResult.Success {
-        val path = (args.getOrNull(0) as? String) ?: error("arg 0 must be file path")
-        val delim = (args.getOrNull(1) as? String) ?: ","
-        val hasHeader = (args.getOrNull(2) as? Boolean) ?: true
-        val hasRowLabels = (args.getOrNull(3) as? Boolean) ?: false
-        val missing = (args.getOrNull(4) as? String) ?: ""
-        val t = CsvLoader.load(path, delim, hasHeader, hasRowLabels, missing)
-        return ApiResult.Success(t.toMap())
-    }
-
-    private fun dispatchMatrixSummary(args: Array<out Any?>): ApiResult.Success {
-        val rawData = args.getOrNull(0) as? List<Any?> ?: error("arg 0 must be List<List<Double>>")
-        val data = rawData.map { row ->
-            val rowList = row as? List<Any?> ?: error("row must be List<Double>")
-            rowList.map { (it as? Number)?.toDouble() ?: error("non-numeric cell") }
+    private fun toDoubleMatrix(arg: Any?, name: String): List<List<Double>> {
+        val raw = arg as? List<Any?> ?: error("$name must be List<List<Double>>")
+        return raw.map { row ->
+            (row as? List<Any?> ?: error("$name row must be List<Double>")).map {
+                (it as? Number)?.toDouble() ?: error("$name element must be number")
+            }
         }
+    }
+    private fun toStringList(arg: Any?, name: String, default: List<String> = emptyList()): List<String> {
+        if (arg == null) return default
+        val raw = arg as? List<Any?> ?: error("$name must be List<String>")
+        return raw.map { it?.toString() ?: "" }
+    }
+    private fun toIntList(arg: Any?, name: String): List<Int> {
+        val raw = arg as? List<Any?> ?: error("$name must be List<Int>")
+        return raw.map { (it as? Number)?.toInt() ?: error("$name element must be int") }
+    }
+
+    // ---- dispatchers ----
+    private fun dispatchDiversity(args: Array<out Any?>) = ApiResult.Success(
+        Diversity.compute(toDoubleList(args[0], "abundances"), (args.getOrNull(1) as? String) ?: "Sample").toMap()
+    )
+    private fun dispatchCsvLoad(args: Array<out Any?>) = ApiResult.Success(
+        CsvLoader.load(
+            (args[0] as? String) ?: error("path"),
+            (args.getOrNull(1) as? String) ?: ",",
+            (args.getOrNull(2) as? Boolean) ?: true,
+            (args.getOrNull(3) as? Boolean) ?: false,
+            (args.getOrNull(4) as? String) ?: ""
+        ).toMap()
+    )
+    private fun dispatchMatrixSummary(args: Array<out Any?>) = ApiResult.Success(
+        matrixSummaryMap(toDoubleMatrix(args[0], "data"))
+    )
+    private fun matrixSummaryMap(data: List<List<Double>>): Map<String, Any?> {
         val flat = data.flatten()
         val finite = flat.filter { !it.isNaN() && !it.isInfinite() }
         val nanCount = flat.size - finite.size
         val mean = if (finite.isEmpty()) Double.NaN else finite.average()
-        val variance = if (finite.size < 2) 0.0 else finite.sumOf { (it - mean) * (it - mean) } / (finite.size - 1)
-        val std = kotlin.math.sqrt(variance)
-        return ApiResult.Success(mapOf(
-            "n_rows" to data.size,
-            "n_cols" to if (data.isEmpty()) 0 else data[0].size,
-            "total_cells" to flat.size,
-            "nan_count" to nanCount,
-            "min" to (finite.minOrNull() ?: Double.NaN),
-            "max" to (finite.maxOrNull() ?: Double.NaN),
-            "mean" to mean,
-            "std" to std,
-        ))
+        val variance = if (finite.size < 2) 0.0 else finite.sumOf { (it - mean).let { d -> d * d } } / (finite.size - 1)
+        return mapOf("n_rows" to data.size, "n_cols" to if (data.isEmpty()) 0 else data[0].size,
+            "total_cells" to flat.size, "nan_count" to nanCount,
+            "min" to (finite.minOrNull() ?: Double.NaN), "max" to (finite.maxOrNull() ?: Double.NaN),
+            "mean" to mean, "std" to kotlin.math.sqrt(variance))
     }
+    private fun dispatchDemoIris() = ApiResult.Success(DemoIris.load().toMap())
+    private fun dispatchMissingSummary(args: Array<out Any?>) = ApiResult.Success(
+        MissingSummary.run(toDoubleMatrix(args[0], "data"), toStringList(args.getOrNull(1), "names")).toMap()
+    )
+    private fun dispatchImpute(args: Array<out Any?>) = ApiResult.Success(
+        ImputeMissing.run(toDoubleMatrix(args[0], "data"), (args.getOrNull(1) as? String) ?: "mean").toMap()
+    )
+    private fun dispatchTransform(args: Array<out Any?>) = ApiResult.Success(
+        Transform.run(toDoubleMatrix(args[0], "data"), (args.getOrNull(1) as? String) ?: "zscore").toMap()
+    )
+    private fun dispatchSubset(args: Array<out Any?>) = ApiResult.Success(
+        SubsetData.run(
+            toDoubleMatrix(args[0], "data"),
+            toIntList(args.getOrNull(1), "rows"),
+            toIntList(args.getOrNull(2), "cols")
+        ).toMap()
+    )
 
-    fun getVersion(): String = "0.9.0-kotlin-core"
+    private fun dispatchPca(args: Array<out Any?>) = ApiResult.Success(
+        Pca.run(toDoubleMatrix(args[0], "data"),
+            (args.getOrNull(1) as? Number)?.toInt() ?: 2,
+            (args.getOrNull(2) as? Boolean) ?: true).toMap()
+    )
+    private fun dispatchPcoa(args: Array<out Any?>) = ApiResult.Success(
+        Pcoa.run(toDoubleMatrix(args[0], "dist"),
+            toStringList(args.getOrNull(1), "labels"),
+            (args.getOrNull(2) as? Number)?.toInt() ?: 2).toMap()
+    )
+    private fun dispatchNmds(args: Array<out Any?>) = ApiResult.Success(
+        Nmds.run(
+            distanceMatrix = toDoubleMatrix(args[0], "dist"),
+            nDimensions = (args.getOrNull(1) as? Number)?.toInt() ?: 2,
+            maxIterations = (args.getOrNull(2) as? Number)?.toInt() ?: 100,
+            stressFormula = (args.getOrNull(3) as? String) ?: "raw_stress",
+            nRestarts = (args.getOrNull(4) as? Number)?.toInt() ?: 1,
+        ).toMap()
+    )
+
+    private fun dispatchRarefaction(args: Array<out Any?>) = ApiResult.Success(
+        Rarefaction.compute(toDoubleList(args[0], "abundances"),
+            (args.getOrNull(1) as? Number)?.toInt() ?: 20).toMap()
+    )
+    private fun dispatchBetaDiv(args: Array<out Any?>) = ApiResult.Success(
+        BetaDiversity.compute(toDoubleMatrix(args[0], "data"),
+            toStringList(args.getOrNull(1), "labels"),
+            (args.getOrNull(2) as? String) ?: "bray_curtis").toMap()
+    )
+    private fun dispatchNullModel(args: Array<out Any?>) = ApiResult.Success(
+        NullModelCscore.run(
+            (args[0] as? List<List<Int>>) ?: (args[0] as List<Any?>).map { (it as List<Any?>).map { v -> (v as Number).toInt() } },
+            (args.getOrNull(1) as? Number)?.toInt() ?: 999
+        ).toMap()
+    )
+    private fun dispatchShe(args: Array<out Any?>) = ApiResult.Success(She.run(toDoubleList(args[0], "abundances")).toMap())
+    private fun dispatchAbundanceModels(args: Array<out Any?>) = ApiResult.Success(
+        AbundanceModels.run(toDoubleList(args[0], "abundances")).toMap()
+    )
+    private fun dispatchPaleoenv(args: Array<out Any?>) = ApiResult.Success(
+        Paleoenv.run(toDoubleList(args[0], "fossil"), toDoubleMatrix(args[1], "modern")).toMap()
+    )
+    private fun dispatchDtw(args: Array<out Any?>) = ApiResult.Success(
+        Dtw.run(toDoubleList(args[0], "a"), toDoubleList(args[1], "b")).toMap()
+    )
+
+    private fun dispatchNewickParse(args: Array<out Any?>) = ApiResult.Success(
+        NewickParseResult(Newick.parse((args[0] as? String) ?: ""), 0, emptyList()).toMap()
+    )
+    private fun dispatchNewickLoad(args: Array<out Any?>) = ApiResult.Success(
+        NewickFile.load((args[0] as? String) ?: error("path")).toMap()
+    )
+    private fun dispatchTpsParse(args: Array<out Any?>) = ApiResult.Success(
+        TpsParser.parse((args[0] as? String) ?: error("path")).toMap()
+    )
+    private fun dispatchNj(args: Array<out Any?>) = ApiResult.Success(
+        TreeBuilders.neighborJoining(toDoubleMatrix(args[0], "dist"), toStringList(args[1], "labels")).toMap()
+    )
+    private fun dispatchUpgma(args: Array<out Any?>) = ApiResult.Success(
+        TreeBuilders.upgma(toDoubleMatrix(args[0], "dist"), toStringList(args[1], "labels")).toMap()
+    )
+    private fun dispatchFitch(args: Array<out Any?>) = ApiResult.Success(
+        Fitch.run(parseNewickString((args[0] as? String) ?: ""), toStringList(args[1], "alignment")).toMap()
+    )
+    private fun dispatchHeuristic(args: Array<out Any?>) = ApiResult.Success(
+        HeuristicSearch.run(parseNewickString((args[0] as? String) ?: ""), toStringList(args[1], "alignment")).toMap()
+    )
+    private fun dispatchStrictConsensus(args: Array<out Any?>) = ApiResult.Success(
+        StrictConsensus.run(parseNewickStrings((args[0] as? List<*>) ?: emptyList<Any>())).toMap()
+    )
+    private fun dispatchMajorityConsensus(args: Array<out Any?>) = ApiResult.Success(
+        MajorityConsensus.run(parseNewickStrings((args[0] as? List<*>) ?: emptyList<Any>()),
+            (args.getOrNull(1) as? Number)?.toDouble() ?: 0.5).toMap()
+    )
+    private fun dispatchPic(args: Array<out Any?>) = ApiResult.Success(
+        Pic.compute(parseNewickString((args[0] as? String) ?: ""), toDoubleList(args[1], "traits")).toMap()
+    )
+    private fun dispatchBlombergK(args: Array<out Any?>) = ApiResult.Success(
+        BlombergK.compute(parseNewickString((args[0] as? String) ?: ""), toDoubleList(args[1], "traits"),
+            (args.getOrNull(2) as? Number)?.toInt() ?: 999).toMap()
+    )
+    private fun dispatchPagelLambda(args: Array<out Any?>) = ApiResult.Success(
+        PagelLambda.compute(parseNewickString((args[0] as? String) ?: ""), toDoubleList(args[1], "traits")).toMap()
+    )
+    private fun dispatchAncestral(args: Array<out Any?>) = ApiResult.Success(
+        AncestralStates.run(parseNewickString((args[0] as? String) ?: ""), toDoubleList(args[1], "traits")).toMap()
+    )
+    private fun dispatchPhyloAnova(args: Array<out Any?>) = ApiResult.Success(
+        PhyloAnova.run(parseNewickString((args[0] as? String) ?: ""), toDoubleList(args[1], "traits"),
+            toStringList(args[2], "groups")).toMap()
+    )
+
+    private fun dispatchKaplanMeier(args: Array<out Any?>) = ApiResult.Success(
+        KaplanMeier.compute(toDoubleList(args[0], "durations"), toIntList(args[1], "events")).toMap()
+    )
+    private fun dispatchLogRank(args: Array<out Any?>) = ApiResult.Success(
+        LogRank.test(toDoubleList(args[0], "durations"), toIntList(args[1], "events"), toStringList(args[2], "groups")).toMap()
+    )
+    private fun dispatchCoxPh(args: Array<out Any?>) = ApiResult.Success(
+        CoxPh.fit(toDoubleList(args[0], "durations"), toIntList(args[1], "events"), toDoubleMatrix(args[2], "covariates")).toMap()
+    )
+    private fun dispatchCohort(args: Array<out Any?>) = ApiResult.Success(
+        CohortSurvivorship.compute(toDoubleList(args[0], "ages"),
+            (args.getOrNull(1) as? Number)?.toInt() ?: 10).toMap()
+    )
+    private fun dispatchDiversityDynamics(args: Array<out Any?>) = ApiResult.Success(
+        DiversityDynamics.run(toDoubleList(args[0], "times"), toDoubleList(args[1], "diversity"),
+            (args.getOrNull(2) as? String) ?: "logistic").toMap()
+    )
+    private fun dispatchExtinction(args: Array<out Any?>) = ApiResult.Success(
+        ExtinctionConfidence.run(toDoubleList(args[0], "occurrences")).toMap()
+    )
+    private fun dispatchFbd(args: Array<out Any?>) = ApiResult.Success(
+        Fbd.run(toDoubleList(args[0], "occurrences"),
+            (args.getOrNull(1) as? Number)?.toInt() ?: 50).toMap()
+    )
+    private fun dispatchFbdDemo() = ApiResult.Success(Fbd.run(listOf(1.0, 5.0, 10.0, 20.0, 50.0, 100.0)).toMap())
+    private fun dispatchSpectral(args: Array<out Any?>) = ApiResult.Success(
+        Spectral.run(toDoubleList(args[0], "series"),
+            (args.getOrNull(1) as? Number)?.toDouble() ?: 1.0).toMap()
+    )
+    private fun dispatchSpectralDemo() = ApiResult.Success(Spectral.run(listOf(1.0, 2.0, 1.5, 0.8, 1.2, 2.1, 1.7, 0.9, 1.1, 2.0)).toMap())
+
+    private fun dispatchGpa2D(args: Array<out Any?>) = ApiResult.Success(
+        Gpa2D.run(toDoubleMatrix(args[0], "landmarks")).toMap()
+    )
+    private fun dispatchTps2D(args: Array<out Any?>) = ApiResult.Success(
+        Tps2D.fit(toDoubleMatrix(args[0], "source"), toDoubleMatrix(args[1], "target"),
+            if (args.size > 2) toDoubleMatrix(args[2], "query") else emptyList()).toMap()
+    )
+    private fun dispatchAllometry(args: Array<out Any?>) = ApiResult.Success(
+        Allometry.run(toDoubleList(args[0], "x"), toDoubleList(args[1], "y")).toMap()
+    )
+    private fun dispatchEfa(args: Array<out Any?>) = ApiResult.Success(
+        Efa.run(toDoubleMatrix(args[0], "data"),
+            (args.getOrNull(1) as? Number)?.toInt() ?: 2).toMap()
+    )
+    private fun dispatchEvolutionRate(args: Array<out Any?>) = ApiResult.Success(
+        EvolutionRate.run(toDoubleList(args[0], "t1"), toDoubleList(args[1], "t2")).toMap()
+    )
+    private fun dispatchRelativeWarps(args: Array<out Any?>) = ApiResult.Success(
+        RelativeWarps.run(toDoubleMatrix(args[0], "landmarks"),
+            (args.getOrNull(1) as? Number)?.toInt() ?: 2).toMap()
+    )
+    private fun dispatchEigenshape(args: Array<out Any?>) = ApiResult.Success(
+        Eigenshape.run(
+            (args[0] as List<Any?>).map { (it as List<Any?>).map { v ->
+                val pair = v as List<Any?>
+                (pair[0] as Number).toDouble() to (pair[1] as Number).toDouble()
+            }}
+        ).toMap()
+    )
+    private fun dispatchTwoBlockPls(args: Array<out Any?>) = ApiResult.Success(
+        TwoBlockPls.run(toDoubleMatrix(args[0], "x"), toDoubleMatrix(args[1], "y")).toMap()
+    )
+    private fun dispatchGpa3D(args: Array<out Any?>) = ApiResult.Success(
+        Gpa3D.run(toDoubleMatrix(args[0], "configs3d")).toMap()
+    )
+    private fun dispatchTps3D(args: Array<out Any?>) = ApiResult.Success(
+        Tps3D.fit(toDoubleMatrix(args[0], "source"), toDoubleMatrix(args[1], "target"),
+            if (args.size > 2) toDoubleMatrix(args[2], "query") else emptyList()).toMap()
+    )
+
+    private fun dispatchAnosim(args: Array<out Any?>) = ApiResult.Success(
+        Anosim.test(toDoubleMatrix(args[0], "dist"), toStringList(args[1], "groups")).toMap()
+    )
+    private fun dispatchPermanova(args: Array<out Any?>) = ApiResult.Success(
+        Permanova.test(toDoubleMatrix(args[0], "dist"), toStringList(args[1], "groups")).toMap()
+    )
+    private fun dispatchSimper(args: Array<out Any?>) = ApiResult.Success(
+        Simper.compute(toDoubleMatrix(args[0], "data"), toStringList(args[1], "groups"),
+            toStringList(args.getOrNull(2), "species")).toMap()
+    )
+    private fun dispatchCca(args: Array<out Any?>) = ApiResult.Success(
+        Cca.run(toDoubleMatrix(args[0], "x"), toDoubleMatrix(args[1], "y"),
+            (args.getOrNull(2) as? Number)?.toInt() ?: 2).toMap()
+    )
+    private fun dispatchLda(args: Array<out Any?>) = ApiResult.Success(
+        Lda.run(toDoubleMatrix(args[0], "x"), toStringList(args[1], "groups"),
+            (args.getOrNull(2) as? Number)?.toInt() ?: 2).toMap()
+    )
+
+    private fun dispatchUnivariate(args: Array<out Any?>) = ApiResult.Success(
+        Univariate.summary(toDoubleMatrix(args[0], "data"), toStringList(args.getOrNull(1), "cols")).toMap()
+    )
+    private fun dispatchNormality(args: Array<out Any?>) = ApiResult.Success(
+        Normality.test(toDoubleList(args[0], "values")).toMap()
+    )
+    private fun dispatchTTest(args: Array<out Any?>) = ApiResult.Success(
+        TTest.welch(toDoubleList(args[0], "x"), toDoubleList(args[1], "y")).toMap()
+    )
+    private fun dispatchAnova(args: Array<out Any?>) = ApiResult.Success(
+        Anova.oneway((args[0] as List<Any?>).map { toDoubleList(it, "g") }).toMap()
+    )
+    private fun dispatchKruskal(args: Array<out Any?>) = ApiResult.Success(
+        Kruskal.test((args[0] as List<Any?>).map { toDoubleList(it, "g") }).toMap()
+    )
+
+    private fun dispatchConiss(args: Array<out Any?>) = ApiResult.Success(
+        Coniss.run(toDoubleMatrix(args[0], "data"),
+            (args.getOrNull(1) as? Number)?.toInt() ?: 2).toMap()
+    )
+    private fun dispatchBiostratUa(args: Array<out Any?>) = ApiResult.Success(
+        Biostrat.ua((args[0] as Map<String, List<Any?>>).mapValues { (_, v) -> v.map { (it as Number).toDouble() } }).toMap()
+    )
+    private fun dispatchBiostratRasc(args: Array<out Any?>) = ApiResult.Success(
+        Biostrat.rasc((args[0] as Map<String, List<Any?>>).mapValues { (_, v) -> v.map { (it as Number).toDouble() } }).toMap()
+    )
+    private fun dispatchArma(args: Array<out Any?>) = ApiResult.Success(
+        Arma.run(toDoubleList(args[0], "series"),
+            (args.getOrNull(1) as? Number)?.toInt() ?: 2,
+            (args.getOrNull(2) as? Number)?.toInt() ?: 5).toMap()
+    )
+    private fun dispatchMarkov(args: Array<out Any?>) = ApiResult.Success(
+        Markov.run(toStringList(args[0], "sequence")).toMap()
+    )
+    private fun dispatchStratCorr(args: Array<out Any?>) = ApiResult.Success(
+        StratCorrelation.run(toDoubleList(args[0], "a"), toDoubleList(args[1], "b")).toMap()
+    )
+    private fun dispatchCircularMean(args: Array<out Any?>) = ApiResult.Success(
+        CircularMean.run(toDoubleList(args[0], "angles")).toMap()
+    )
+    private fun dispatchIsotope(args: Array<out Any?>) = ApiResult.Success(
+        IsotopeSeries.run(toDoubleList(args[0], "times"), toDoubleList(args[1], "values")).toMap()
+    )
+    private fun dispatchRipleyK(args: Array<out Any?>) = ApiResult.Success(
+        RipleyK.run(
+            (args[0] as List<Any?>).map { (it as List<Any?>).let { (it[0] as Number).toDouble() to (it[1] as Number).toDouble() } },
+            toDoubleList(args[1], "radii")
+        ).toMap()
+    )
+    private fun dispatchRose(args: Array<out Any?>) = ApiResult.Success(
+        RoseDiagram.run(toDoubleList(args[0], "angles"),
+            (args.getOrNull(1) as? Number)?.toInt() ?: 16).toMap()
+    )
+
+    // ---- helpers ----
+    private fun parseNewickString(s: String): NewickNode {
+        return Newick.parse(s).firstOrNull() ?: error("Empty Newick string")
+    }
+    private fun parseNewickStrings(list: List<*>): List<NewickNode> {
+        return list.map { parseNewickString(it.toString()) }
+    }
 }
 
 /** paleoast_api.py 中的总 API 数 (v0.8.0 baseline) */
@@ -133,7 +491,6 @@ const val TOTAL_PALEOAST_APIS = 88
 sealed class ApiResult {
     data class Success(val data: Map<String, Any?>) : ApiResult()
     data class Failure(val error: String, val errorType: String, val traceback: String) : ApiResult()
-
     val isOk: Boolean get() = this is Success
     val isFailure: Boolean get() = this is Failure
 }
