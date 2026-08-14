@@ -56,6 +56,10 @@ object PaleoPython {
         "stratigraphic_correlation_run", "circular_mean", "isotope_series",
         // 空间
         "ripley_k_run", "rose_diagram_run",
+        // 聚类 + 导出 (v0.9.2 补完)
+        "cluster_run", "export_csv", "export_pca_png", "export_report_html",
+        // 3D GPA 别名 (Python 同时有 gpa3d_run 和 gpa_run_3d)
+        "gpa_run_3d",
     )
 
     @Synchronized
@@ -156,6 +160,13 @@ object PaleoPython {
                 // 空间
                 "ripley_k_run" -> dispatchRipleyK(args)
                 "rose_diagram_run" -> dispatchRose(args)
+                // 聚类 + 导出 (v0.9.2 补完)
+                "cluster_run" -> dispatchCluster(args)
+                "export_csv" -> dispatchExportCsv(args)
+                "export_pca_png" -> dispatchExportPcaPng(args)
+                "export_report_html" -> dispatchExportReportHtml(args)
+                // 3D GPA 别名
+                "gpa_run_3d" -> dispatchGpa3D(args)
                 else -> notImplemented(funcName)
             }
             r
@@ -193,6 +204,13 @@ object PaleoPython {
     private fun toIntList(arg: Any?, name: String): List<Int> {
         val raw = arg as? List<Any?> ?: error("$name must be List<Int>")
         return raw.map { (it as? Number)?.toInt() ?: error("$name element must be int") }
+    }
+    private fun toString(arg: Any?, name: String, default: String? = null): String {
+        if (arg == null) {
+            if (default != null) return default
+            error("$name must be String")
+        }
+        return arg.toString()
     }
 
     // ---- dispatchers ----
@@ -474,6 +492,41 @@ object PaleoPython {
     private fun dispatchRose(args: Array<out Any?>) = ApiResult.Success(
         RoseDiagram.run(toDoubleList(args[0], "angles"),
             (args.getOrNull(1) as? Number)?.toInt() ?: 16).toMap()
+    )
+
+    // ---- 聚类 (v0.9.2 补完) ----
+    private fun dispatchCluster(args: Array<out Any?>) = ApiResult.Success(
+        Clustering.run(
+            toDoubleMatrix(args[0], "values"),
+            toString(args.getOrNull(1), "method", "ward"),
+            toString(args.getOrNull(2), "metric", "euclidean"),
+            (args.getOrNull(3) as? Number)?.toInt() ?: 2,
+        ).toMap()
+    )
+
+    // ---- 导出 (v0.9.2 补完, Android Canvas 替代 matplotlib) ----
+    private fun dispatchExportCsv(args: Array<out Any?>) = ApiResult.Success(
+        Exporters.exportCsv(
+            toDoubleMatrix(args[0], "values"),
+            toStringList(args.getOrNull(1), "col_labels"),
+            toStringList(args.getOrNull(2), "row_labels"),
+            toString(args[3], "output_path"),
+        )
+    )
+    private fun dispatchExportPcaPng(args: Array<out Any?>) = ApiResult.Success(
+        Exporters.exportPcaPng(
+            toDoubleMatrix(args[0], "scores"),
+            toString(args[1], "output_path"),
+            toString(args.getOrNull(2), "title", "PCA"),
+        )
+    )
+    private fun dispatchExportReportHtml(args: Array<out Any?>) = ApiResult.Success(
+        Exporters.exportReportHtml(
+            toString(args.getOrNull(0), "output_path", ""),
+            toString(args.getOrNull(1), "title", "PaleoAST Analysis Report"),
+            @Suppress("UNCHECKED_CAST")
+            (args.getOrNull(2) as? List<Map<String, Any?>>),
+        )
     )
 
     // ---- helpers ----
