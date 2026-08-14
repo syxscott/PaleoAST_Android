@@ -654,7 +654,7 @@
     <string name="macro_dynamics_run">Run Dynamics</string>
     <string name="macro_dynamics_title">Diversity dynamics</string>
     <string name="macro_dynamics_empty">Curve fitting for diversity time series (logistic / exponential / linear)</string>
-    <string name="macro_evorate_user">User data %1$d rows × %2$d cols · pick col %3 as trait (1D)</string>
+    <string name="macro_evorate_user">User data %1$d rows × %2$d cols · pick col %3\2 as trait (1D)</string>
     <string name="macro_evorate_run">Run Evolution Rate</string>
     <string name="macro_evorate_title">Evolution rate</string>
     <string name="macro_evorate_empty">Multivariate evolution rate from user time series</string>

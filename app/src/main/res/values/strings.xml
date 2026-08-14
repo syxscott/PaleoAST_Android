@@ -657,7 +657,7 @@
     <string name="macro_dynamics_run">运行 Dynamics</string>
     <string name="macro_dynamics_title">多样性动态</string>
     <string name="macro_dynamics_empty">多样性时间序列的曲线拟合 (logistic / exponential / linear)</string>
-    <string name="macro_evorate_user">用户数据 %1$d 行 × %2$d 列 · 选第 %3 列作 trait (1D)</string>
+    <string name="macro_evorate_user">用户数据 %1$d 行 × %2$d 列 · 选第 %3\2 列作 trait (1D)</string>
     <string name="macro_evorate_run">运行 Evolution Rate</string>
     <string name="macro_evorate_title">演化速率</string>
     <string name="macro_evorate_empty">多变量演化速率 (基于用户时间序列)</string>

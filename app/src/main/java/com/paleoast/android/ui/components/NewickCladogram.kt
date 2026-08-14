@@ -23,6 +23,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.paleoast.android.phylo.Newick
 import com.paleoast.android.ui.theme.Mono as PaleoMono
@@ -61,9 +62,11 @@ fun NewickCladogram(
     val emptyTreeText = stringResource(com.paleoast.android.R.string.newick_empty_tree)
 
     // v0.8.0+: 保留 e.message, 用户能看到具体错 (e.g. "missing semicolon at position 23")
-    val parseError: Throwable? = remember(newick) {
-        try { Newick.parse(newick); null } catch (e: Throwable) { e }
+    // 同时保留 parsed tree, 避免在 Compose 树里被多次解析
+    val treeResult: Result<Newick.Node> = remember(newick) {
+        try { Result.success(Newick.parse(newick)) } catch (e: Throwable) { Result.failure(e) }
     }
+    val parseError: Throwable? = treeResult.exceptionOrNull()
 
     if (parseError != null) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -82,6 +85,9 @@ fun NewickCladogram(
         }
         return
     }
+
+    // parseError == null 时, tree 也必非 null (Result.success 分支)
+    val tree: Newick.Node = treeResult.getOrNull() ?: error("Internal: tree is null when parseError is null")
 
     val leaves = Newick.leaves(tree)
     if (leaves.isEmpty()) {
