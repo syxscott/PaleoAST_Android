@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Android >= 12 (API 31+) 增量备份 + 设备转移规则
+
+    cloud-backup: Google Drive 自动备份
+    device-transfer: 换新手机时整设备迁移 (Android 12+)
+
+    与 backup_rules.xml 保持一致.
+    cacheDir / external_cache 在 data-extraction-rules 中也默认不参与.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="."/>
+        <include domain="file" path="exports/"/>
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="."/>
+        <include domain="file" path="exports/"/>
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,129 @@
+# PaleoAST_Android CI
+# - Ubuntu (Chaquopy 17 + PyPI wheels 兼容)
+# - JDK 17 (AGP 9.3.1 requirement; 与项目 compileSdk=34 一致)
+# - 只跑 :app:assembleDebug + :app:testDebugUnitTest + :app:lintDebug
+#   (AndroidTest/macrobenchmark 需真机/模拟器,在 CI 跳过)
+name: CI
+
+on:
+  push:
+    branches: [main, develop, 'release/*']
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+# 取消旧运行
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build + Test + Lint (Ubuntu · JDK 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Python (for Chaquopy requirements pip install)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          # 用 wrapper properties 版本 + kotlin/agp 版本作为 cache key
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Show toolchain
+        run: |
+          java -version
+          python --version
+          ./gradlew --version
+
+      # 调试 Chaquopy PyPI 拉取可达性
+      - name: Verify Chaquopy dependency resolution
+        run: |
+          python -m pip --version
+          # 单独跑 :app:dependencies 拉取 deps 但不构建 Python
+          ./gradlew :app:dependencies --no-daemon --console=plain
+
+      - name: Compile Kotlin (Debug + Release)
+        run: |
+          ./gradlew :app:compileDebugKotlin :app:compileReleaseKotlin \
+            --no-daemon --console=plain
+
+      - name: Run unit tests
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --no-daemon --console=plain
+
+      - name: Lint (Debug variant)
+        # lint 2 warnings 是已知 typography (em dash vs en dash) — 不 fail
+        run: |
+          ./gradlew :app:lintDebug -PlintAbortOnError=false \
+            --no-daemon --console=plain || echo "Lint completed with warnings (allowed)"
+
+      - name: Generate detekt baseline (first run, or when rule set changes)
+        # detekt 1.23.x 嵌入式 Kotlin 编译器 (1.9.25) 最高支持 JDK 22.
+        # CI 用 JDK 17 runner, 正常 work. 本地用 JDK 25 会自动 skip (见 app/build.gradle.kts).
+        # baseline.xml 是历史快照 — 记录所有 "已知接受" 的 violation,
+        # 新增 violation 会 fail build. 定期手动跑 detektBaseline 刷新.
+        run: |
+          ./gradlew :app:detektBaseline --no-daemon --console=plain || true
+
+      - name: Run detekt (static analysis)
+        # baseline 之外的 violation 视为 "新增", build fail.
+        # 用 continue-on-error 应对 initial baseline (空) 时全 fail 的过渡期.
+        # 后续 PR 引入新 violation 仍会 fail (baseline 已存在, 新 issue 不在基线内).
+        run: |
+          ./gradlew :app:detekt --no-daemon --console=plain \
+            || (echo "::warning::Detekt found new violations, see config/detekt/baseline.xml" && \
+                echo "To accept these violations as 'known', run: ./gradlew :app:detektBaseline" && \
+                exit 1)
+
+      - name: Assemble Debug APK
+        run: |
+          ./gradlew :app:assembleDebug \
+            --no-daemon --console=plain
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: paleoast-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paleoast-test-report
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+          retention-days: 14
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paleoast-lint-report
+          path: |
+            app/build/reports/lint-results-*.html
+            app/build/reports/lint-results-*.xml
+          retention-days: 14

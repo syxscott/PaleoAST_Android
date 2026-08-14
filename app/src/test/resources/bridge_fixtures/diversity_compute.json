@@ -1,0 +1,226 @@
+[
+  {
+    "sample_name": "Sample",
+    "taxa_count": 3,
+    "individuals": 9,
+    "indices": {
+      "shannon": {
+        "index_name": "Shannon Index (H')",
+        "value": 0.936888307539016,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "H' = -\\sum_{i=1}^{S} p_i \\ln(p_i)",
+        "interpretation": "Shannon index of 0.9369 indicates moderate diversity"
+      },
+      "simpson": {
+        "index_name": "Simpson Index (1-D)",
+        "value": 0.5679012345679012,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "1 - D = 1 - \\sum_{i=1}^{S} p_i^2",
+        "interpretation": "Simpson index of 0.5679 indicates moderate diversity"
+      },
+      "pielou": {
+        "index_name": "Pielou's Evenness (J)",
+        "value": 0.8527924884900404,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "J = H' / \\ln(S)",
+        "interpretation": "Evenness of 0.8528 indicates more even distribution"
+      },
+      "margalef": {
+        "index_name": "Margalef Index",
+        "value": 0.9102392266268373,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "D_{Mg} = (S-1) / \\ln(N)",
+        "interpretation": "Margalef index of 0.9102"
+      },
+      "fisher_alpha": {
+        "index_name": "Fisher's Alpha (α)",
+        "value": 1.5757844419129294,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "S = \\alpha \\ln(1 + N/\\alpha)",
+        "interpretation": "Fisher's alpha of 1.5758 indicates moderate diversity"
+      },
+      "chao1": {
+        "index_name": "Chao-1 Estimator (adjusted)",
+        "value": 3.0,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "\\hat{S}_{Chao1} = S + \\frac{f_1(f_1-1)}{2}",
+        "interpretation": "Chao-1 estimate of 3.0 (S_obs=3)"
+      }
+    },
+    "metadata": {}
+  },
+  {
+    "sample_name": "Sample",
+    "taxa_count": 3,
+    "individuals": 10,
+    "indices": {
+      "shannon": {
+        "index_name": "Shannon Index (H')",
+        "value": 1.0296530140645737,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "H' = -\\sum_{i=1}^{S} p_i \\ln(p_i)",
+        "interpretation": "Shannon index of 1.0297 indicates moderate diversity"
+      },
+      "simpson": {
+        "index_name": "Simpson Index (1-D)",
+        "value": 0.62,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "1 - D = 1 - \\sum_{i=1}^{S} p_i^2",
+        "interpretation": "Simpson index of 0.6200 indicates moderate diversity"
+      },
+      "pielou": {
+        "index_name": "Pielou's Evenness (J)",
+        "value": 0.9372305632161295,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "J = H' / \\ln(S)",
+        "interpretation": "Evenness of 0.9372 indicates more even distribution"
+      },
+      "margalef": {
+        "index_name": "Margalef Index",
+        "value": 0.8685889638065035,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "D_{Mg} = (S-1) / \\ln(N)",
+        "interpretation": "Margalef index of 0.8686"
+      },
+      "fisher_alpha": {
+        "index_name": "Fisher's Alpha (α)",
+        "value": 1.4530883134100154,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "S = \\alpha \\ln(1 + N/\\alpha)",
+        "interpretation": "Fisher's alpha of 1.4531 indicates moderate diversity"
+      },
+      "chao1": {
+        "index_name": "Chao-1 Estimator",
+        "value": 3.0,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "\\hat{S}_{Chao1} = S_{obs} + \\frac{f_1^2}{2f_2}",
+        "interpretation": "Chao-1 estimate of 3.0 (S_obs=3)"
+      }
+    },
+    "metadata": {}
+  },
+  {
+    "sample_name": "Sample",
+    "taxa_count": 3,
+    "individuals": 10,
+    "indices": {
+      "shannon": {
+        "index_name": "Shannon Index (H')",
+        "value": 0.9433483923290393,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "H' = -\\sum_{i=1}^{S} p_i \\ln(p_i)",
+        "interpretation": "Shannon index of 0.9433 indicates moderate diversity"
+      },
+      "simpson": {
+        "index_name": "Simpson Index (1-D)",
+        "value": 0.58,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "1 - D = 1 - \\sum_{i=1}^{S} p_i^2",
+        "interpretation": "Simpson index of 0.5800 indicates moderate diversity"
+      },
+      "pielou": {
+        "index_name": "Pielou's Evenness (J)",
+        "value": 0.858672711073255,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "J = H' / \\ln(S)",
+        "interpretation": "Evenness of 0.8587 indicates more even distribution"
+      },
+      "margalef": {
+        "index_name": "Margalef Index",
+        "value": 0.8685889638065035,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "D_{Mg} = (S-1) / \\ln(N)",
+        "interpretation": "Margalef index of 0.8686"
+      },
+      "fisher_alpha": {
+        "index_name": "Fisher's Alpha (α)",
+        "value": 1.4530883134100154,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "S = \\alpha \\ln(1 + N/\\alpha)",
+        "interpretation": "Fisher's alpha of 1.4531 indicates moderate diversity"
+      },
+      "chao1": {
+        "index_name": "Chao-1 Estimator (adjusted)",
+        "value": 3.0,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "\\hat{S}_{Chao1} = S + \\frac{f_1(f_1-1)}{2}",
+        "interpretation": "Chao-1 estimate of 3.0 (S_obs=3)"
+      }
+    },
+    "metadata": {}
+  },
+  {
+    "sample_name": "Sample",
+    "taxa_count": 3,
+    "individuals": 6,
+    "indices": {
+      "shannon": {
+        "index_name": "Shannon Index (H')",
+        "value": 1.0114042647073518,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "H' = -\\sum_{i=1}^{S} p_i \\ln(p_i)",
+        "interpretation": "Shannon index of 1.0114 indicates moderate diversity"
+      },
+      "simpson": {
+        "index_name": "Simpson Index (1-D)",
+        "value": 0.6111111111111112,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "1 - D = 1 - \\sum_{i=1}^{S} p_i^2",
+        "interpretation": "Simpson index of 0.6111 indicates moderate diversity"
+      },
+      "pielou": {
+        "index_name": "Pielou's Evenness (J)",
+        "value": 0.920619835714305,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "J = H' / \\ln(S)",
+        "interpretation": "Evenness of 0.9206 indicates more even distribution"
+      },
+      "margalef": {
+        "index_name": "Margalef Index",
+        "value": 1.1162212531024944,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "D_{Mg} = (S-1) / \\ln(N)",
+        "interpretation": "Margalef index of 1.1162"
+      },
+      "fisher_alpha": {
+        "index_name": "Fisher's Alpha (α)",
+        "value": 2.3877152838954996,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "S = \\alpha \\ln(1 + N/\\alpha)",
+        "interpretation": "Fisher's alpha of 2.3877 indicates moderate diversity"
+      },
+      "chao1": {
+        "index_name": "Chao-1 Estimator",
+        "value": 3.5,
+        "standard_error": null,
+        "confidence_interval": null,
+        "formula": "\\hat{S}_{Chao1} = S_{obs} + \\frac{f_1^2}{2f_2}",
+        "interpretation": "Chao-1 estimate of 3.5 (S_obs=3)"
+      }
+    },
+    "metadata": {}
+  }
+]

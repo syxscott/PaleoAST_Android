@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- macrobenchmark 自身不需要权限 -->
+
+    <application>
+        <!-- 不需要 <activity> — 这是 library module, 运行 instrumentation test 即可 -->
+    </application>
+</manifest>

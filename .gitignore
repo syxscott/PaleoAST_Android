@@ -1,0 +1,85 @@
+# ====================== Android Studio / Gradle ======================
+*.iml
+.gradle
+local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+
+# ====================== Signing keys (NEVER commit) ======================
+/keystore/
+*.jks
+*.keystore
+*.p12
+
+# ====================== Python ======================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.hypothesis/
+.venv/
+venv/
+*.egg-info/
+.coverage
+
+# ====================== JVM crash logs ======================
+hs_err_pid*.log
+replay_pid*.log
+*.hprof
+
+# ====================== Backup / disabled / trash ======================
+*.bak
+*.bak-*
+*.disabled
+*.trash-tmp
+.trash-tmp
+.trash-tmp-test
+.bak-test
+
+# ====================== Historical build artifacts (not in repo) ======================
+*.apk
+*.aab
+/build-v0.7.0/
+/build-v0.7.1/
+/build-v0.7.2/
+/build-v0.7.3/
+/build-v0.7.4/
+gradle-version.log
+build_v070_partial.log
+
+# ====================== Chaquopy / AGP / Kotlin ======================
+.kotlin/
+
+# ====================== Generated / build-time artifacts ======================
+/app/src/main/startup-profile.txt
+/app/src/main/keepRules/
+/app/src/main/benchmark-result/
+
+# ====================== Test artifacts ======================
+/app/src/test/test_*.txt
+/app/src/test/test_*_runner.ps1
+/app/src/test/python/
+
+# ====================== Debug scripts in docs/ ======================
+/docs/_*.py
+/docs/_*.ps1
+
+# ====================== Deprecated old package (pre-rename leftovers) ======================
+/app/src/main/java/com/example/
+/app/src/test/java/com/example/
+
+# ====================== Misc debug artifacts ======================
+/_attr_audit.py
+.audit/

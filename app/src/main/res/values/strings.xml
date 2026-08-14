@@ -1,0 +1,988 @@
+<resources>
+    <!-- App 标识 (manifest 引用) -->
+    <string name="app_name">PaleoAST</string>
+    <string name="app_tagline">古生物统计分析平台</string>
+    <string name="app_subtitle_format">v%1$s (build %2$d) · 100%% 离线</string>
+
+    <!-- 底部导航 (9 项) -->
+    <string name="nav_home">首页</string>
+    <string name="nav_data">数据</string>
+    <string name="nav_statistics">统计</string>
+    <string name="nav_morpho">形态</string>
+    <string name="nav_phylogeny">系统发育</string>
+    <string name="nav_strat">地层</string>
+    <string name="nav_macroevo">宏演化</string>
+    <string name="nav_diversity">生态</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- 通用按钮 -->
+    <string name="action_reset">重置</string>
+    <string name="action_retry">重试</string>
+    <string name="action_share">分享</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_export_csv">导出 CSV</string>
+
+    <!-- 通用状态 -->
+    <string name="status_loading">加载中…</string>
+    <string name="data_importing_format">正在导入: %1$s …</string>
+
+    <!-- 时间格式 -->
+    <string name="time_just_now">刚刚</string>
+    <string name="time_minutes_ago">%1$d 分钟前</string>
+    <string name="time_hours_ago">%1$d 小时前</string>
+    <string name="time_days_ago">%1$d 天前</string>
+    <string name="status_computing">计算中…</string>
+    <string name="status_error">出错</string>
+    <string name="status_no_data">未加载数据</string>
+    <string name="status_waiting">等待运行</string>
+
+    <!-- 通用错误 -->
+    <string name="error_unknown">未知错误</string>
+    <string name="error_compute">计算过程出错</string>
+
+    <!-- A11y -->
+    <string name="a11y_navigate_to">导航到 %1$s</string>
+    <string name="a11y_loading_python">初始化 Python 内核</string>
+    <string name="a11y_error_icon">错误图标</string>
+
+    <!-- 屏幕标题 -->
+    <string name="screen_pca">PCA 主成分分析</string>
+
+    <!-- Home 屏幕 -->
+    <string name="home_subtitle">古生物形态统计 · 100%% 离线</string>
+    <string name="home_modules">功能模块</string>
+    <string name="home_action_start_workflow">开始你的分析</string>
+    <string name="home_action_start_workflow_desc">从「数据」模块导入 CSV/TSV/XLSX, 然后到「排序」跑 PCA/PCoA/NMDS</string>
+    <string name="kernel_ready">内核就绪</string>
+    <string name="kernel_starting">内核启动中</string>
+    <string name="home_module_data_desc">导入/预览/管理样本矩阵</string>
+    <string name="home_module_statistics">统计</string>
+    <string name="home_module_statistics_desc">PCA / PCoA / NMDS / 聚类</string>
+    <string name="home_module_morpho">形态</string>
+    <string name="home_module_morpho_desc">EFA / 形态特征 / 异速生长</string>
+    <string name="home_module_phylogeny">系统发育</string>
+    <string name="home_module_phylogeny_desc">祖先状态重建 / Phylo-ANOVA</string>
+    <string name="home_module_strat">地层</string>
+    <string name="home_module_strat_desc">CONISS / Cohort / 频谱分析</string>
+    <string name="home_module_macro">宏演化</string>
+    <string name="home_module_macro_desc">出生死亡模型 / 形态扩散</string>
+    <string name="home_module_diversity">生态</string>
+    <string name="home_module_diversity_desc">多样性 / 稀化 / 谱系多样性</string>
+    <string name="home_module_sessions_desc">最近打开的数据集</string>
+    <string name="home_module_advanced">高级</string>
+    <string name="home_module_advanced_desc">26 种进阶多元/生态/形态/时序工具</string>
+
+    <!-- Settings 屏幕 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_subtitle">Python 内核 · 主题 · 数据 · 关于</string>
+    <string name="settings_kernel_title">Python 内核</string>
+    <string name="settings_kernel_format">Python %1$s · %2$s</string>
+    <string name="settings_kernel_checking">正在检查内核…</string>
+    <string name="settings_refresh">刷新</string>
+    <string name="settings_kernel_numpy">NumPy</string>
+    <string name="settings_kernel_scipy">SciPy</string>
+    <string name="settings_kernel_sklearn">scikit-learn</string>
+    <string name="settings_kernel_paleoast">paleoast</string>
+    <string name="settings_kernel_unknown">未知</string>
+    <string name="settings_theme_title">主题外观</string>
+    <string name="settings_theme_desc">跟随系统 / 浅色 / 深色</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="settings_theme_system_short">跟随</string>
+    <string name="settings_data_title">数据管理</string>
+    <string name="settings_data_desc">清除已加载的矩阵和最近项目</string>
+    <string name="settings_data_clear">清空数据</string>
+    <string name="settings_about_section">关于</string>
+    <string name="settings_version_value_format">应用 v%1$s · 算法 %2$s</string>
+    <string name="settings_about_app">关于应用</string>
+    <string name="settings_changelog">更新日志</string>
+    <string name="settings_privacy_short">隐私政策</string>
+
+    <!-- About 屏幕 -->
+    <string name="about_subtitle">古生物形态统计分析平台</string>
+    <string name="about_data_stats">数据概况</string>
+    <string name="about_no_data">未加载</string>
+    <string name="about_recent_count">最近项目</string>
+    <string name="about_platform">平台</string>
+    <string name="about_platform_value">Android 7.0+</string>
+    <string name="about_features">核心特性</string>
+    <string name="about_feature_matrix">多源数据矩阵</string>
+    <string name="about_feature_matrix_desc">CSV / Excel / TPS / Newick / Nexus 一键导入</string>
+    <string name="about_feature_morpho">形态分析套件</string>
+    <string name="about_feature_morpho_desc">PCA / EFA / Eigenshape / Relative warps / 异速生长</string>
+    <string name="about_feature_strat">地层与时间</string>
+    <string name="about_feature_strat_desc">CONISS 分带 / Cohort 分析 / 频谱 / 玫瑰图</string>
+    <string name="about_feature_offline">完全离线</string>
+    <string name="about_feature_offline_desc">不联网 · 不收集 · 无需存储权限</string>
+    <string name="about_tech">技术栈</string>
+    <string name="about_tech_kotlin">Kotlin + Compose</string>
+    <string name="about_tech_kotlin_desc">Material 3 / 矢量绘图</string>
+    <string name="about_tech_chaquopy">Chaquopy</string>
+    <string name="about_tech_chaquopy_desc">嵌入式 Python · 3 ABI</string>
+    <string name="about_tech_algo">算法层</string>
+    <string name="about_tech_algo_desc">NumPy + SciPy + scikit-learn</string>
+    <string name="about_tech_arch">架构</string>
+    <string name="about_tech_arch_desc">单 Activity · Compose · DataStore</string>
+    <string name="about_tech_sdk">SDK</string>
+    <string name="about_tech_sdk_desc">minSdk 24 · target 34</string>
+    <string name="about_legal">法律与链接</string>
+    <string name="about_github_link">GitHub 仓库</string>
+    <string name="about_desktop_link">桌面版 PaleoAST</string>
+    <string name="about_copyright">© 2026 PaleoAST · Apache 2.0</string>
+
+    <!-- Changelog 屏幕 -->
+    <string name="changelog_title">更新日志</string>
+    <string name="changelog_subtitle">PaleoAST Android 版本演进</string>
+    <string name="changelog_v050_title">工业级重构 + 致命 bug 修复</string>
+
+    <!-- Privacy 屏幕 -->
+    <string name="privacy_title">隐私政策</string>
+    <string name="privacy_subtitle">PaleoAST 对你的数据 100%% 透明</string>
+    <string name="privacy_offline_badge">100%% 离线 · 零数据收集</string>
+    <string name="privacy_offline_desc">PaleoAST Android 不会访问网络, 不会收集任何使用数据, 不会上传任何分析结果. 你加载的所有数据完全保留在设备本地.</string>
+    <string name="privacy_network">网络访问</string>
+    <string name="privacy_network_desc">应用不申请 INTERNET 权限, 也不使用 cleartext / HTTPS 流量. AndroidManifest 显式禁用网络, network_security_config.xml 双重锁死.</string>
+    <string name="privacy_storage">本地存储</string>
+    <string name="privacy_storage_desc">数据仅写入应用私有目录 (context.filesDir / cacheDir). 卸载 app 时所有数据自动删除. Android 12+ 备份规则白名单仅包含你主动导出的文件.</string>
+    <string name="privacy_analytics">分析与统计</string>
+    <string name="privacy_analytics_desc">无 Firebase / 无 Crashlytics / 无任何第三方 SDK. 不存在埋点 / A/B 实验 / 设备指纹.</string>
+    <string name="privacy_dependencies">依赖与许可</string>
+    <string name="privacy_dependencies_desc">仅使用 Chaquopy (LGPL) + Apache 2.0 / MIT 协议的开源组件. 算法层来自 desktop PaleoAST (Apache 2.0).</string>
+    <string name="privacy_opensource">开源承诺</string>
+    <string name="privacy_opensource_desc">完整源代码公开在 GitHub, 算法与本应用完全一致, 任何第三方可独立审计. 隐私承诺用代码兑现, 而不是用文字.</string>
+
+    <!-- DataView 屏幕 -->
+    <string name="data_subtitle">导入 / 预览 / 摘要已加载的样本矩阵</string>
+    <string name="data_action_import">导入文件</string>
+    <string name="data_action_demo">示例数据</string>
+    <string name="data_action_clear">清空</string>
+    <string name="data_export_report">导出报告</string>
+    <string name="data_no_data">还没有数据</string>
+    <string name="data_no_data_desc">从工具栏导入 CSV/Excel/TPS/Newick 文件, 或加载示例数据开始</string>
+    <string name="data_preview">数据预览</string>
+    <string name="data_recent">最近数据</string>
+    <string name="data_recent_count_format">最近 %1$d 个数据集</string>
+    <string name="data_recent_meta_format">%1$d × %2$d 矩阵 · %3$s</string>
+    <string name="data_no_loaded">未命名数据集</string>
+    <string name="data_dim_format">%1$d 行 × %2$d 列</string>
+    <string name="data_stat_sum">合计</string>
+    <string name="data_stat_missing">缺失</string>
+    <string name="data_stat_mean">均值</string>
+    <string name="data_stat_range">范围</string>
+    <string name="data_action_more_rows">… 还有 %1$d 行 (共 %2$d 行)</string>
+
+    <!-- PCADemo 屏幕 -->
+    <string name="pca_demo_subtitle">Fisher 鸢尾花数据集 · 150 个样本 · 4 维特征</string>
+    <string name="pca_demo_feature_sepal_length">花萼长</string>
+    <string name="pca_demo_feature_sepal_width">花萼宽</string>
+    <string name="pca_demo_feature_petal_length">花瓣长</string>
+    <string name="pca_demo_feature_petal_width">花瓣宽</string>
+    <string name="pca_demo_loading">加载鸢尾花数据…</string>
+    <string name="pca_demo_input_data">输入数据</string>
+    <string name="pca_demo_shape_format">形状: %1$d × %2$d  |  特征: %3$s</string>
+    <string name="pca_demo_preview_title">前 5 个样本预览:</string>
+    <string name="pca_demo_compute_error">计算出错: %1$s</string>
+    <string name="pca_demo_result_title">PCA 结果</string>
+    <string name="pca_demo_method_format">方法: %1$s  |  主成分数: %2$d</string>
+    <string name="pca_demo_cumulative">累计</string>
+    <string name="pca_demo_biplot">PCA 双标图</string>
+    <string name="pca_demo_caption">每个点 = 一个鸢尾花样本  |  X = 第一主成分  |  Y = 第二主成分</string>
+    <string name="pca_demo_run_pca">运行 PCA</string>
+
+    <!-- OrdinationScreen 屏幕 -->
+    <string name="ord_title">排序分析</string>
+    <string name="ord_subtitle">PCA · PCoA · NMDS — 4 维降到 2 维, 看到样本聚类</string>
+    <string name="ord_no_data">未加载数据</string>
+    <string name="ord_no_data_desc">请先到「数据」标签页导入 CSV 或加载示例数据</string>
+    <string name="ord_pca_label">运行 PCA</string>
+    <string name="ord_pcoa_label">运行 PCoA</string>
+    <string name="ord_nmds_label">运行 NMDS</string>
+    <string name="ord_pca_loading">计算 PCA 中…</string>
+    <string name="ord_pcoa_loading">PCoA 计算中…</string>
+    <string name="ord_nmds_loading">NMDS 迭代中 (4 次随机初始化)…</string>
+    <string name="ord_pca_result">PCA 结果</string>
+    <string name="ord_pcoa_result">PCoA 结果</string>
+    <string name="ord_nmds_result">NMDS 结果</string>
+    <string name="ord_pca_subtitle_format">方法: %1$s  ·  %2$dD  ·  %3$d 样本</string>
+    <string name="ord_pcoa_subtitle_format">%1$d 样本  ·  %2$s 距离</string>
+    <string name="ord_nmds_subtitle">非度量多维标度  ·  保留排序信息</string>
+    <string name="ord_biplot_loadings">PCA 双标图 + 95%% 置信椭圆 + 加载箭头</string>
+    <string name="ord_pcoa_plot">PCoA 排序图 + 95%% 置信椭圆</string>
+    <string name="ord_nmds_plot">NMDS 排序图 + 95%% 置信椭圆</string>
+    <string name="ord_pca_wait_desc_format">%1$d × %2$d 数据已就绪, 点击「运行 PCA」</string>
+    <string name="ord_pcoa_wait_desc">PCoA 接受距离矩阵, 适合非欧氏距离 (Bray-Curtis, Jaccard)</string>
+    <string name="ord_nmds_wait_desc">NMDS 保留样本间排序, 不假设线性距离, 适合生态数据</string>
+    <string name="ord_axis1">轴 1</string>
+    <string name="ord_axis2">轴 2</string>
+    <string name="ord_cumulative">累计</string>
+    <string name="ord_distance">距离</string>
+    <string name="ord_stress">Stress</string>
+    <string name="ord_quality">评价</string>
+    <string name="ord_iterations">迭代</string>
+    <string name="ord_converged">收敛</string>
+    <string name="ord_stress_excellent">极好</string>
+    <string name="ord_stress_good">好</string>
+    <string name="ord_stress_fair">可接受</string>
+    <string name="ord_stress_poor">差</string>
+    <string name="ord_yes">是</string>
+    <string name="ord_no">否</string>
+    <string name="ord_pca_components">主成分数:</string>
+    <string name="ord_standardize">标准化:</string>
+    <string name="ord_distance_label">距离:</string>
+    <string name="ord_export_png">导出 PNG</string>
+    <string name="ord_loadings_title_format">加载向量 (PC1, PC2) — 共 %1$d 个特征</string>
+    <string name="ord_loading_arrow_format">f%1$d(|%2$s|, %3$d°)</string>
+    <string name="ord_share_png">分享 PNG</string>
+    <string name="ord_share_pdf">分享 PDF</string>
+    <string name="ord_export_pdf">导出 PDF</string>
+    <string name="ord_axis_pc1_with_var">PC1 (%1$.1f%%)</string>
+    <string name="ord_axis_pc2_with_var">PC2 (%1$.1f%%)</string>
+    <string name="ord_show_heatmap">显示距离矩阵热图</string>
+    <string name="ord_hide_heatmap">隐藏距离矩阵热图</string>
+    <string name="heatmap_title">距离 / 相异度热图</string>
+    <string name="heatmap_no_data">请先运行 PCoA 计算距离矩阵</string>
+    <string name="heatmap_subsample_format">显示 %1$d × %1$d (原始 %2$d × %2$d, 采样步长 %3$d)</string>
+    <string name="heatmap_full_format">%1$d × %1$d 全矩阵</string>
+
+    <!-- AdvancedAnalysisScreen 26 Tab -->
+    <string name="adv_title">高级分析</string>
+    <string name="adv_subtitle">26 种进阶多元/生态/形态/系统发育/地层/空间分析工具</string>
+    <string name="adv_kbd_hint">键盘: ←/→ 切换 Tab  ·  Space/Enter 运行</string>
+    <string name="adv_pdf_generated">PDF 已生成: %1$s</string>
+    <string name="adv_pdf_failed">PDF 导出失败: %1$s</string>
+    <string name="adv_not_ready_title">未加载数据</string>
+    <string name="adv_not_ready_desc">请先到「数据」标签页加载或导入数据</string>
+    <string name="adv_waiting_format">等待运行 — %1$s</string>
+    <string name="adv_computing_format">%1$s 计算中…</string>
+    <string name="adv_param_distance">距离</string>
+    <string name="adv_param_method">方法</string>
+    <string name="adv_param_n_env">环境变量数</string>
+    <string name="adv_param_n_zones">带数</string>
+    <string name="adv_param_n_specimens">标本</string>
+    <string name="adv_param_n_landmarks">地标</string>
+    <string name="adv_param_dim">维度</string>
+    <string name="adv_param_harmonics">谐波数</string>
+    <string name="adv_param_n_shapes">形状数</string>
+    <string name="adv_param_n_points">点数</string>
+    <string name="adv_param_n_bins">分箱数</string>
+    <string name="adv_param_n_components">主成分数</string>
+    <string name="adv_param_n_freqs">频率数</string>
+    <string name="adv_param_n_radii">半径档数</string>
+    <string name="adv_param_column">数据列</string>
+    <string name="adv_param_env_hint">环境变量</string>
+    <string name="adv_param_env_label">环境变量矩阵 (可空)</string>
+    <string name="adv_param_env_placeholder">1.0,2.0
+3.0,4.0
+... (行=样本)</string>
+    <string name="adv_param_method_name">方法</string>
+    <string name="adv_param_col">列</string>
+    <string name="adv_param_strategy">策略</string>
+    <string name="adv_param_subset_rows">子集行</string>
+    <string name="adv_param_subset_cols">子集列</string>
+    <string name="adv_param_subset_format">子集 (%1$d/%2$d)</string>
+    <string name="adv_records_format">化石记录 (起源, 灭绝): %1$s</string>
+    <string name="adv_intervals_format">时间区间 (起, 止): %1$s</string>
+
+    <string name="tab_anosim">ANOSIM</string>
+    <string name="tab_anosim_subtitle_format">Clarke 1993 — %1$d 样本自动推断 2 组</string>
+    <string name="tab_anosim_run">运行 ANOSIM</string>
+    <string name="tab_anosim_empty_format">组间相似性分析 (Clarke 1993) — 用 %1$d 样本自动推断 2 组</string>
+
+    <string name="tab_permanova">PERMANOVA</string>
+    <string name="tab_permanova_subtitle_format">Anderson 2001 — %1$d 样本置换检验</string>
+    <string name="tab_permanova_run">运行 PERMANOVA</string>
+    <string name="tab_permanova_empty">置换多元方差分析 (Anderson 2001) — F 检验 + p 值</string>
+
+    <string name="tab_cca">CCA</string>
+    <string name="tab_cca_subtitle_format">ter Braak 1986 — %1$d 样本 + 合成环境变量</string>
+    <string name="tab_cca_run">运行 CCA</string>
+    <string name="tab_cca_empty">典范对应分析 (ter Braak 1986) — 物种-环境关系</string>
+
+    <string name="tab_lda">LDA</string>
+    <string name="tab_lda_subtitle_format">Fisher 1936 — %1$d 样本自动推断 2 组</string>
+    <string name="tab_lda_run">运行 LDA</string>
+    <string name="tab_lda_empty">线性判别分析 (Fisher 1936) — 找最大组间分离方向</string>
+    <string name="tab_lda_loading">LDA 计算中…</string>
+
+    <string name="tab_univariate">Univariate</string>
+    <string name="tab_univariate_sub_format">%1$d 样本 — %2$s 统计</string>
+    <string name="tab_univariate_run_format">运行 %1$s</string>
+    <string name="tab_univariate_empty">单变量统计 — 描述 / t 检验 / ANOVA / Kruskal / 正态性</string>
+    <string name="uni_sub_describe">描述</string>
+    <string name="uni_sub_ttest">t 检验</string>
+    <string name="uni_sub_anova">ANOVA</string>
+    <string name="uni_sub_kruskal">Kruskal</string>
+    <string name="uni_sub_normality">正态性</string>
+    <string name="adv_param_subanalysis">子分析</string>
+
+    <string name="tab_beta">Beta 多样性</string>
+    <string name="tab_beta_subtitle_format">Baselga 2012 — %1$d 样本</string>
+    <string name="tab_beta_run">运行 Beta 多样性</string>
+    <string name="tab_beta_empty">Beta 多样性分解 (Baselga 2012) — turnover / nestedness</string>
+    <string name="tab_beta_loading">Beta 多样性分解中…</string>
+
+    <string name="tab_coniss">CONISS</string>
+    <string name="tab_coniss_subtitle_format">Grimm 1987 — %1$d 样本约束聚类</string>
+    <string name="tab_coniss_run">运行 CONISS</string>
+    <string name="tab_coniss_empty">约束增量聚类 (Grimm 1987) — 适用于化石丰度地层带划分</string>
+    <string name="tab_coniss_loading">CONISS 聚类中…</string>
+    <string name="tab_coniss_result_format">CONISS 结果 (n_zones=%1$d)</string>
+
+    <string name="tab_cohort">Cohort 存活</string>
+    <string name="tab_cohort_subtitle">Foote 边界交叉法 — 化石记录群组存活率 / 起源率 / 灭绝率</string>
+    <string name="tab_cohort_run">运行 Cohort</string>
+    <string name="tab_cohort_empty">Foote 边界交叉法 — 化石记录群组存活率 / 起源率 / 灭绝率</string>
+
+    <string name="tab_allometry">Allometry 异速生长</string>
+    <string name="tab_allometry_subtitle_format">log(性状) = a + b·log(大小) — %1$d 标本 × %2$d 地标 × %3$dD</string>
+    <string name="tab_allometry_subtitle_user">用户数据 %1$d 行 × %2$d 列 · reshape 为 %3$dD landmark</string>
+    <string name="tab_allometry_run">运行 Allometry</string>
+    <string name="tab_allometry_empty">异速生长回归 — R², F 检验, 等生长 p 值</string>
+    <string name="tab_allometry_loading">异速生长回归中…</string>
+
+    <string name="tab_efa">EFA 椭圆傅里叶</string>
+    <string name="tab_efa_subtitle">Kuhl &amp; Giardina 1982 — 合成圆形轮廓 (50 点)</string>
+    <string name="tab_efa_subtitle_user">用户数据 %1$d 行 × %2$d 列 · 前 2 列作 2D 轮廓</string>
+    <string name="tab_efa_run">运行 EFA</string>
+    <string name="tab_efa_empty">椭圆傅里叶描述子 — 重建闭合轮廓 + 谐波重建</string>
+    <string name="tab_efa_loading">EFA 谐波分解中…</string>
+
+    <string name="tab_eigenshape">Eigenshape 特征形状</string>
+    <string name="tab_eigenshape_subtitle">Lohmann 1983 — phi-function 角函数</string>
+    <string name="tab_eigenshape_subtitle_user">用户数据 %1$d 行 × %2$d 列 · 每行作 EFA 系数向量</string>
+    <string name="tab_eigenshape_run">运行 Eigenshape</string>
+    <string name="tab_eigenshape_empty">特征形状分析 — 沿轮廓累积转角变化</string>
+    <string name="tab_eigenshape_loading">Eigenshape 分解中…</string>
+
+    <string name="tab_relwarps">RelWarps 相对扭曲</string>
+    <string name="tab_relwarps_subtitle">Bookstein 1991 — 薄板样条相对扭曲分析</string>
+    <string name="tab_relwarps_subtitle_user">用户数据 %1$d 行 × %2$d 列 · 每行作 landmark 配置</string>
+    <string name="tab_relwarps_run">运行 RelWarps</string>
+    <string name="tab_relwarps_empty">相对扭曲分析 — 仿射 + 非仿射成分分解</string>
+    <string name="tab_relwarps_loading">TPS 拟合中…</string>
+
+    <string name="tab_ancestral">Ancestral 祖先状态</string>
+    <string name="tab_ancestral_subtitle">Felsenstein 1985 — BM/OU 模型祖先重建</string>
+    <string name="adv_param_newick">Newick 树</string>
+    <string name="adv_param_newick_label">Newick 树文本</string>
+    <string name="adv_param_newick_hint">((A:0.1,B:0.2):0.3,C:0.4);</string>
+    <string name="adv_param_traits">特征值</string>
+    <string name="adv_param_traits_label">特征值 (A:0.5,B:0.7,...)</string>
+    <string name="adv_param_traits_hint">taxon:value, 用逗号/换行分隔</string>
+    <string name="adv_newick_default">((A:0.1,B:0.2):0.3,(C:0.4,D:0.5):0.6,E:0.7);</string>
+    <string name="adv_traits_default">A:0.5,B:0.6,C:0.7,D:0.8,E:0.9</string>
+    <string name="tab_ancestral_run">运行 Ancestral</string>
+    <string name="tab_ancestral_empty">祖先状态重建 — BM 布朗运动 + OU Ornstein-Uhlenbeck</string>
+    <string name="tab_ancestral_loading">祖先状态重建中…</string>
+
+    <string name="tab_phyloanova">PhyloANOVA</string>
+    <string name="tab_phyloanova_subtitle">Garland et al. 1993 — 系统发育比较 ANOVA</string>
+    <string name="adv_param_groups">分组</string>
+    <string name="adv_param_groups_label">分组 (A:grp1,B:grp2,...)</string>
+    <string name="adv_param_groups_hint">taxon:group, 用逗号/换行分隔</string>
+    <string name="adv_groups_default">A:1,B:1,C:2,D:2,E:2</string>
+    <string name="tab_phyloanova_run">运行 Phylo ANOVA</string>
+    <string name="tab_phyloanova_empty">系统发育 ANOVA — 置换检验比较组间均值</string>
+    <string name="tab_phyloanova_loading">Phylo ANOVA 置换检验中…</string>
+    <string name="tab_phyloanova_result">Phylogenetic ANOVA 结果</string>
+
+    <string name="tab_she">SHE</string>
+    <string name="tab_she_subtitle">Buzas &amp; Hayek 1998 — 物种丰富度信息分析</string>
+    <string name="tab_she_subtitle_format">Buzas &amp;amp; Hayek 1998 · %1$d 样本丰度</string>
+    <string name="tab_she_run">运行 SHE</string>
+    <string name="tab_she_empty">SHE 分析 — S 物种数 / H 信息熵 / e 均匀度</string>
+    <string name="tab_she_loading">SHE 累积分析中…</string>
+
+    <string name="tab_abundance">Abundance 多度</string>
+    <string name="tab_abundance_subtitle">Whittaker 1965 — 种多度分布模型拟合</string>
+    <string name="tab_abundance_subtitle_user">用户数据 %1$d 行 × %2$d 列 · 选列作丰度向量</string>
+    <string name="tab_abundance_subtitle_format">Whittaker 1965 · %1$d 样本</string>
+    <string name="tab_abundance_run">运行 Abundance</string>
+    <string name="tab_abundance_empty">多度分布模型 — 几何级数 / 对数 / 断棍 / Zipf-Mandelbrot</string>
+    <string name="tab_abundance_loading">多度分布拟合中…</string>
+    <string name="tab_abundance_result">种多度分布拟合结果 (按 AIC 排序)</string>
+
+    <string name="tab_simper">SIMPER</string>
+    <string name="tab_simper_subtitle">Clarke 1993 — 组间贡献物种分解</string>
+    <string name="tab_simper_run">运行 SIMPER</string>
+    <string name="tab_simper_empty">SIMPER — 平均相异度 + 物种贡献率</string>
+    <string name="tab_simper_loading">SIMPER 分解中…</string>
+
+    <string name="tab_spectral">Spectral 频谱</string>
+    <string name="tab_spectral_subtitle">Lomb-Scargle 周期图 — 不均匀采样周期检测</string>
+    <string name="tab_spectral_subtitle_user">用户数据 %1$d 行 × %2$d 列 · 前 2 列作 (time, value)</string>
+    <string name="tab_spectral_run">运行 Spectral</string>
+    <string name="tab_spectral_empty">Lomb-Scargle 频谱 — 寻找不均匀序列主周期</string>
+    <string name="tab_spectral_loading">Lomb-Scargle 计算中…</string>
+
+    <string name="tab_ripley">Ripley K</string>
+    <string name="tab_ripley_subtitle">Ripley 1977 — 二维空间点格局分析</string>
+    <string name="tab_ripley_subtitle_user">用户数据 %1$d 行 × %2$d 列 · 前 2 列作 (x, y) 坐标</string>
+    <string name="tab_ripley_run">运行 Ripley K</string>
+    <string name="tab_ripley_empty">Ripley K 函数 — 完全空间随机性 (CSR) 检验</string>
+    <string name="tab_ripley_loading">Ripley K 估计中…</string>
+
+    <string name="tab_rose">Rose 玫瑰图</string>
+    <string name="tab_rose_subtitle">方位角分箱 — 古流向/构造应力分析</string>
+    <string name="tab_rose_subtitle_user">用户数据 %1$d 行 × %2$d 列 · 选列作角度</string>
+    <string name="tab_rose_run">运行 Rose</string>
+    <string name="tab_rose_empty">玫瑰图分箱 — 角度分布 + 长度权重</string>
+    <string name="tab_rose_loading">Rose 分箱中…</string>
+
+    <string name="tab_impute">Impute 插补</string>
+    <string name="tab_impute_subtitle">缺失值填补 — 均值/中位数/KNN/MICE</string>
+    <string name="tab_impute_subtitle_format">缺失值填补 · %1$d 行数据</string>
+    <string name="tab_impute_run">运行 Impute</string>
+    <string name="tab_impute_empty">缺失值插补 — 4 种方法对比</string>
+    <string name="tab_impute_loading">插补中…</string>
+
+    <string name="tab_transform">Transform 变换</string>
+    <string name="tab_transform_subtitle">Hellinger / log / sqrt / Box-Cox</string>
+    <string name="tab_transform_subtitle_format">Hellinger / log / sqrt · %1$d 行数据</string>
+    <string name="tab_transform_run">运行 Transform</string>
+    <string name="tab_transform_empty">数据变换 — 4 种常见生态学变换</string>
+    <string name="tab_transform_loading">变换中…</string>
+
+    <string name="tab_subset">Subset 子集</string>
+    <string name="tab_subset_subtitle">行/列切片 — 大数据集抽样</string>
+    <string name="tab_subset_run">运行 Subset</string>
+    <string name="tab_subset_empty">数据切片 — 按行索引 / 列索引抽取子矩阵</string>
+    <string name="tab_subset_loading">切片中…</string>
+
+    <string name="tab_missing">Missing 缺失</string>
+    <string name="tab_missing_subtitle">缺失值统计 — 行/列缺失率热图</string>
+    <string name="tab_missing_subtitle_format">缺失值统计 · %1$d 行数据</string>
+    <string name="tab_missing_run">运行 Missing</string>
+    <string name="tab_missing_empty">缺失值摘要 — 缺失率 + 模式 + 位置</string>
+    <string name="tab_missing_loading">缺失分析中…</string>
+
+    <string name="tab_pca_label">PCA</string>
+    <string name="tab_pcoa_label">PCoA</string>
+    <string name="tab_nmds_label">NMDS</string>
+
+    <!-- AdvancedAnalysisScreen 24 Tab 副标题 (scrollable tab row 上跟 name 一起显示) -->
+    <string name="adv_tab_anosim_subtitle">组间相似性</string>
+    <string name="adv_tab_permanova_subtitle">置换多元方差</string>
+    <string name="adv_tab_cca_subtitle">典范对应</string>
+    <string name="adv_tab_lda_subtitle">线性判别</string>
+    <string name="adv_tab_univariate_subtitle">单变量统计</string>
+    <string name="adv_tab_beta_subtitle">Beta 多样性</string>
+    <string name="adv_tab_coniss_subtitle">约束聚类</string>
+    <string name="adv_tab_cohort_subtitle">群组存活</string>
+    <string name="adv_tab_allometry_subtitle">异速生长</string>
+    <string name="adv_tab_efa_subtitle">椭圆傅里叶</string>
+    <string name="adv_tab_eigenshape_subtitle">特征形状</string>
+    <string name="adv_tab_relwarps_subtitle">相对扭曲</string>
+    <string name="adv_tab_ancestral_subtitle">祖先状态</string>
+    <string name="adv_tab_phyloanova_subtitle">系统发育 ANOVA</string>
+    <string name="adv_tab_she_subtitle">Buzas &amp; Hayek</string>
+    <string name="adv_tab_abundance_subtitle">种多度分布</string>
+    <string name="adv_tab_simper_subtitle">组间贡献物种</string>
+    <string name="adv_tab_spectral_subtitle">Lomb-Scargle</string>
+    <string name="adv_tab_ripley_subtitle">空间点格局</string>
+    <string name="adv_tab_rose_subtitle">玫瑰图分箱</string>
+    <string name="adv_tab_impute_subtitle">缺失值插补</string>
+    <string name="adv_tab_transform_subtitle">数据变换</string>
+    <string name="adv_tab_subset_subtitle">数据切片</string>
+    <string name="adv_tab_missing_subtitle">缺失值统计</string>
+    <string name="adv_tab_dtw_subtitle">动态时间规整</string>
+    <string name="adv_tab_paleoenv_subtitle">古环境重建</string>
+    <string name="tab_dtw">DTW 动态时间规整</string>
+    <string name="tab_dtw_user">用户数据 %1$d 行 × %2$d 列 · 选 2 列作 2 条序列</string>
+    <string name="tab_dtw_run">运行 DTW</string>
+    <string name="tab_dtw_empty">Sakoe-Chiba 1978 — 不等长序列最优对齐</string>
+    <string name="tab_paleoenv">Paleoenv 古环境</string>
+    <string name="tab_paleoenv_user">用户数据 %1$d 行 × %2$d 列 · CA/CCA 重建</string>
+    <string name="tab_paleoenv_run">运行 Paleoenv</string>
+    <string name="tab_paleoenv_empty">古环境定量重建 (CA / CCA)</string>
+
+    <!-- StratigraphyScreen -->
+    <string name="strat_title">地层学</string>
+    <string name="strat_tab_coniss">CONISS</string>
+    <string name="strat_tab_spectral">频谱</string>
+    <string name="strat_tab_isotope">同位素</string>
+    <string name="strat_tab_markov">马尔可夫</string>
+    <string name="strat_tab_rose">玫瑰图</string>
+    <string name="strat_user_matrix">用户数据 %1$d 行 × %2$d 列</string>
+    <string name="strat_coniss_title">CONISS 约束聚类</string>
+    <string name="strat_coniss_run">运行 CONISS</string>
+    <string name="strat_coniss_empty">基于用户加载数据矩阵做约束增量聚类</string>
+    <string name="strat_spectral_user">用户数据 %1$d 行 × %2$d 列 · 前 2 列作 (时间, 值)</string>
+    <string name="strat_spectral_run">运行 Lomb-Scargle</string>
+    <string name="strat_spectral_empty">非均匀采样时间序列的频谱分析</string>
+    <string name="strat_isotope_user">用户数据 %1$d 行 × %2$d 列 · 3 列 (时间/δ13C/δ18O)</string>
+    <string name="strat_isotope_run">运行 Isotope</string>
+    <string name="strat_isotope_empty">同位素趋势 + 异常检测 + 移动平均</string>
+    <string name="strat_markov_user">用户数据 %1$d 行 · 第 0 列作 facies 序列</string>
+    <string name="strat_markov_run">运行 Markov</string>
+    <string name="strat_markov_empty">岩相序列的马尔可夫链转移概率分析</string>
+    <string name="strat_rose_user">用户数据 %1$d 行 × %2$d 列 · 选列作角度</string>
+    <string name="strat_rose_run">运行 Rose</string>
+    <string name="strat_rose_empty">方位角的玫瑰图 (Rose) 分析</string>
+    <string name="strat_n_zones">分区数</string>
+    <string name="strat_n_freqs">频率数</string>
+    <string name="strat_window">窗口</string>
+    <string name="strat_tab_correlation">对比</string>
+    <string name="strat_tab_biostrat">生物</string>
+    <string name="strat_tab_arma">ARMA</string>
+    <string name="strat_correlation_title">地层对比 (Stratigraphic Correlation)</string>
+    <string name="strat_correlation_user">用户输入 2+ 段 (depth, age) 数据</string>
+    <string name="strat_correlation_run">运行对比</string>
+    <string name="strat_correlation_empty">多段地层的时间-深度曲线对比</string>
+    <string name="strat_biostrat_title">生物地层学</string>
+    <string name="strat_biostrat_user">用户输入 taxon FAD/LAD 范围</string>
+    <string name="strat_biostrat_run">运行</string>
+    <string name="strat_biostrat_empty">UA (Unitary Associations) / RASC (Ranking And Scaling)</string>
+    <string name="strat_biostrat_method">方法</string>
+    <string name="strat_arma_title">ARMA 时间序列预测</string>
+    <string name="strat_arma_user">用户输入时间序列</string>
+    <string name="strat_arma_run">运行 ARMA</string>
+    <string name="strat_arma_empty">Box-Jenkins ARMA(p, q) — 趋势 / 周期 / 残差</string>
+    <string name="strat_spectral_title">Lomb-Scargle 频谱</string>
+    <string name="strat_isotope_title">同位素趋势</string>
+    <string name="strat_markov_title">马尔可夫链</string>
+    <string name="strat_rose_title">玫瑰图</string>
+    <string name="strat_subtitle">CONISS 聚类 · Lomb-Scargle 频谱分析 · 同位素</string>
+    <string name="strat_spectral_desc">从不等间距时间序列中检测周期信号 — 适合化石丰度数据</string>
+    <string name="strat_btn_demo">生成演示频谱</string>
+    <string name="strat_loading">计算 Lomb-Scargle 频谱…</string>
+    <string name="strat_wait_desc">频谱分析: 周期性检测, 米兰科维奇旋回等</string>
+    <string name="strat_more_tools">更多地层学工具</string>
+    <string name="strat_tool_coniss">CONISS 约束增量聚类 — 在「高级分析 → CONISS」</string>
+    <string name="strat_tool_rose">方向统计 (Mean Angle / V test) — 在「高级分析 → Rose」</string>
+    <string name="strat_tool_isotope">同位素 δ¹³C / δ¹⁸O 序列分析 — 同位素 API 已就绪</string>
+    <string name="strat_tool_markov">马尔可夫链状态转移 — markov_run API 已就绪</string>
+    <string name="strat_spectrum_result">频谱结果</string>
+    <string name="strat_peak_period_format">主周期: %1$.2f (时间单位)</string>
+    <string name="strat_chip_peak">峰值</string>
+    <string name="strat_chip_period">主周期</string>
+    <string name="strat_chip_count">频点数</string>
+    <string name="strat_x_label">频率</string>
+
+    <!-- 通用组件 (component-level) -->
+    <string name="value_yes">是</string>
+    <string name="value_no">否</string>
+    <string name="value_none">—</string>
+    <string name="value_dash">—</string>
+    <string name="format_no_data">无数据</string>
+    <string name="format_row_index">行 %1$d</string>
+    <string name="newick_parse_error">Newick 解析失败: 请检查括号匹配和分支长度格式</string>
+    <string name="newick_empty_tree">空树 (无叶节点)</string>
+    <string name="plot_reset_hint">双指缩放 · 单指拖动 · 双击重置</string>
+    <string name="plot_point_format">(%1$s, %2$s) · %3$s</string>
+    <string name="plot_show_labels">显示标签</string>
+    <string name="plot_hide_labels">隐藏标签</string>
+    <string name="table_copied">已复制 %1$d 行 × %2$d 列到剪贴板</string>
+    <string name="action_copy_all">复制全部</string>
+    <string name="table_copied_one_row">已复制 1 行到剪贴板</string>
+    <string name="table_copied_one_cell">已复制 1 个单元格到剪贴板</string>
+    <string name="table_sort_asc">↑</string>
+    <string name="table_sort_desc">↓</string>
+    <string name="table_row_count_format">%1$d 行 × %2$d 列</string>
+    <string name="table_col_copied_format">%1$s (%2$d) → 剪贴板</string>
+    <string name="result_expand">展开</string>
+    <string name="result_collapse">收起</string>
+    <string name="result_truncated_format">…还有 %1$d 项 (%2$s)</string>
+
+    <!-- MorphometricsScreen -->
+    <string name="morpho_title">形态测量</string>
+    <string name="morpho_subtitle">普氏分析 (GPA) · 薄板样条 (TPS) · 形变可视化</string>
+    <string name="morpho_tab_2d">2D GPA</string>
+    <string name="morpho_tab_3d">3D GPA</string>
+    <string name="morpho_tab_tps">TPS</string>
+    <string name="morpho_tab_3d_gpa">3D GPA</string>
+    <string name="morpho_tab_3d_tps">3D TPS</string>
+    <string name="morpho_gpa3d_title">3D GPA 形态学</string>
+    <string name="morpho_gpa3d_user">用户数据 %1$d 行 × %2$d 列 · 每行作 (n/3, 3) landmark</string>
+    <string name="morpho_gpa3d_run">运行 3D GPA</string>
+    <string name="morpho_gpa3d_empty">3D Generalized Procrustes Analysis (Gower 1975)</string>
+    <string name="morpho_tps3d_title">3D TPS 变形</string>
+    <string name="morpho_tps3d_user">用户数据 %1$d 行 × %2$d 列 · 第 0/1 行作 source/target</string>
+    <string name="morpho_tps3d_run">运行 3D TPS</string>
+    <string name="morpho_tps3d_empty">Thin-Plate Spline (Bookstein 1989) — 3D 形变</string>
+    <string name="morpho_gpa_2d_title">2D 普氏分析 (GPA)</string>
+    <string name="morpho_gpa_3d_title">3D 普氏分析 (GPA3D)</string>
+    <string name="morpho_gpa_desc">将多个样本的地标点对齐到共同坐标系, 消除位置/旋转/缩放差异</string>
+    <string name="morpho_demo_landmarks">使用示例数据 (4 个三叶虫标本 × 8 个地标点)</string>
+    <string name="morpho_run_gpa">运行 GPA</string>
+    <string name="morpho_run_tps">运行 TPS</string>
+    <string name="morpho_reset">重置</string>
+    <string name="morpho_loading">GPA 迭代对齐中…</string>
+    <string name="morpho_wait_title">等待运行</string>
+    <string name="morpho_wait_desc">GPA 通过迭代 Procrustes 拟合, 找出所有样本的共识形态</string>
+    <string name="morpho_gpa_result_title">GPA 对齐结果</string>
+    <string name="morpho_result_meta">%1$d 标本 × %2$d 地标点 (%3$s)</string>
+    <string name="morpho_dim_2d">2D</string>
+    <string name="morpho_dim_3d">3D</string>
+    <string name="morpho_specimen_n">标本 %1$d</string>
+    <string name="morpho_centroid_size_format">Centroid size = %1$.3f</string>
+    <string name="morpho_projection_format">%1$s-%2$s 投影</string>
+    <string name="morpho_no_data">无数据</string>
+    <string name="morpho_tps_title">薄板样条 (TPS)</string>
+    <string name="morpho_tps_desc">2D Thin-Plate Spline 形变 (Bookstein 1989). 计算 source→target 的弯曲能与变形网格</string>
+
+    <!-- DiversityScreen -->
+    <string name="div_title">生态分析</string>
+    <string name="div_subtitle">Shannon / Simpson / Chao1 / Pielou + 稀疏化曲线</string>
+    <string name="div_no_data_title">未加载数据</string>
+    <string name="div_no_data_desc">请先到「数据」标签页加载丰度数据, 然后回到这里</string>
+    <string name="div_run">运行</string>
+    <string name="div_reset">重置</string>
+    <string name="div_loading">计算多样性指数中…</string>
+    <string name="div_wait_title">等待运行</string>
+    <string name="div_wait_desc">将计算每个样本/群落的多样性指数, 适用于 0/1 出现矩阵或丰度矩阵</string>
+    <string name="div_avg_title">平均多样性指数</string>
+    <string name="div_avg_subtitle">基于 %1$d 个样本/群落的平均值</string>
+    <string name="div_chip_shannon">Shannon H\'</string>
+    <string name="div_chip_simpson">Simpson 1-D</string>
+    <string name="div_chip_chao1">Chao1</string>
+    <string name="div_chip_pielou">Pielou J</string>
+    <string name="div_chip_margalef">Margalef</string>
+    <string name="div_per_sample">样本级别 (前 10 个)</string>
+    <string name="div_rarefaction_title">稀疏化曲线</string>
+    <string name="div_rarefaction_subtitle">基于第 1 个样本 — 期望物种数 vs 采样个体数</string>
+    <string name="div_x_label">采样数 (N)</string>
+    <string name="div_row_format">H\'=%1$s  D=%2$s  S=%3$d</string>
+
+    <!-- MacroEvoScreen -->
+    <string name="macro_title">宏演化</string>
+    <string name="macro_tab_fbd">FBD</string>
+    <string name="macro_tab_dynamics">多样性</string>
+    <string name="macro_tab_evorate">演化速率</string>
+    <string name="macro_tab_extinction">灭绝</string>
+    <string name="macro_fbd_params">FBD 配置: t=%1$.0fMa λ=%2$s μ=%3$s ψ=%4$s</string>
+    <string name="macro_fbd_loading">FBD 模拟中…</string>
+    <string name="macro_fbd_result_title">FBD 模拟结果 (用户配置)</string>
+    <string name="macro_dynamics_user">用户数据 %1$d 行 × %2$d 列 · 前 2 列作 (时间, 多样性)</string>
+    <string name="macro_dynamics_run">运行 Dynamics</string>
+    <string name="macro_dynamics_title">多样性动态</string>
+    <string name="macro_dynamics_empty">多样性时间序列的曲线拟合 (logistic / exponential / linear)</string>
+    <string name="macro_evorate_user">用户数据 %1$d 行 × %2$d 列 · 选第 %3 列作 trait (1D)</string>
+    <string name="macro_evorate_run">运行 Evolution Rate</string>
+    <string name="macro_evorate_title">演化速率</string>
+    <string name="macro_evorate_empty">多变量演化速率 (基于用户时间序列)</string>
+    <string name="macro_extinction_user">用户输入 %1$d 个 LAD 位置</string>
+    <string name="macro_extinction_run">运行 Extinction CI</string>
+    <string name="macro_extinction_title">灭绝置信区间</string>
+    <string name="macro_extinction_empty">基于 LAD 位置的灭绝率置信区间 (Marshall 1990)</string>
+    <string name="macro_time_span">时间跨度 (Ma)</string>
+    <string name="macro_birth_rate">出生率 λ</string>
+    <string name="macro_death_rate">死亡率 μ</string>
+    <string name="macro_fossil_rate">采样率 ψ</string>
+    <string name="macro_seed">随机种子</string>
+    <string name="macro_model">模型</string>
+    <string name="macro_sampling_interval">采样间隔</string>
+    <string name="macro_detection_prob">检出概率</string>
+    <string name="macro_lads_hint">LAD 位置 (逗号分隔): %1$s</string>
+    <string name="macro_tab_survival">生存</string>
+    <string name="macro_survival_title">生存分析</string>
+    <string name="macro_survival_user">%1$s — 用户输入 (time, event) 数据</string>
+    <string name="macro_survival_run">运行</string>
+    <string name="macro_survival_empty">Kaplan-Meier / Log-rank / Cox PH (用户输入两组)</string>
+    <string name="macro_survival_subanalysis">子分析</string>
+    <string name="macro_survival_km">Kaplan-Meier</string>
+    <string name="macro_survival_logrank">Log-rank</string>
+    <string name="macro_survival_cox">Cox PH</string>
+    <string name="macro_subtitle">FBD 模拟 · 群组存活曲线 · 多样性动态 · 演化速率</string>
+    <string name="macro_fbd_title">FBD 化石生灭过程</string>
+    <string name="macro_fbd_run">运行 FBD</string>
+    <string name="macro_fbd_empty">FBD (化石生灭过程) Gillespie 模拟 — 用户配置参数</string>
+    <string name="macro_fbd_desc">化石保存过程 + 生灭随机模拟 — 看谱系多样性随时间的动态</string>
+    <string name="macro_run_fbd">运行 FBD 模拟</string>
+    <string name="macro_loading">FBD 蒙特卡洛模拟中…</string>
+    <string name="macro_wait_title">等待运行</string>
+    <string name="macro_wait_desc">FBD (Fossilized Birth-Death) 模拟谱系多样性 + 化石采样</string>
+    <string name="macro_result_title">FBD 模拟结果</string>
+    <string name="macro_result_meta">%1$d 时间步  ·  峰值多样性 %2$d</string>
+    <string name="macro_chip_peak">峰值</string>
+    <string name="macro_chip_final">终结</string>
+    <string name="macro_chip_occurrences">采样数</string>
+    <string name="macro_chip_duration">时长</string>
+    <string name="macro_duration_format">%1$.1f Ma</string>
+    <string name="macro_x_label">时间 (Ma)</string>
+
+    <!-- PhylogenyScreen -->
+    <string name="phylo_title">系统发育</string>
+    <string name="phylo_tab_upgma">UPGMA</string>
+    <string name="phylo_tab_nj">NJ</string>
+    <string name="phylo_tab_newick">Newick</string>
+    <string name="phylo_upgma_title">UPGMA 系统发育树</string>
+    <string name="phylo_upgma_user_hint">用户数据 %1$d 行 · 自动用前 N 列作距离矩阵</string>
+    <string name="phylo_dist_matrix_label">距离矩阵 (每行逗号分隔)</string>
+    <string name="phylo_dist_matrix_hint">0.0,1.5,2.3
+1.5,0.0,1.8
+2.3,1.8,0.0</string>
+    <string name="phylo_nj_title">Neighbor-Joining 系统发育树</string>
+    <string name="phylo_nj_user_hint">用户数据 %1$d 行 · 自动用前 N 列作距离矩阵</string>
+    <string name="phylo_newick_title">Newick 文本解析</string>
+    <string name="phylo_newick_input_label">Newick 文本</string>
+    <string name="phylo_newick_default">((A:0.1,B:0.2):0.3,(C:0.4,D:0.5):0.6,E:0.7);</string>
+    <string name="phylo_run_upgma">运行 UPGMA</string>
+    <string name="phylo_run_nj">运行 NJ</string>
+    <string name="phylo_run_parse">解析 Newick</string>
+    <string name="phylo_tab_parsimony">简约性</string>
+    <string name="phylo_tab_consensus">一致树</string>
+    <string name="phylo_tab_pic">PIC</string>
+    <string name="phylo_tab_blomberg">Blomberg K</string>
+    <string name="phylo_parsimony_title">Fitch 简约性评分</string>
+    <string name="phylo_parsimony_user">用户提供 Newick 树 + 离散特征序列</string>
+    <string name="phylo_parsimony_run">计算简约性</string>
+    <string name="phylo_parsimony_empty">Fitch 1981 — 离散特征的最小变化数</string>
+    <string name="phylo_consensus_title">一致树 (Strict / Majority-rule)</string>
+    <string name="phylo_consensus_user">用户提供 2+ 棵 Newick 树</string>
+    <string name="phylo_consensus_run">计算一致树</string>
+    <string name="phylo_consensus_empty">从多棵树推导共有拓扑结构</string>
+    <string name="phylo_consensus_threshold">阈值</string>
+    <string name="phylo_parsimony_data_hint">数据已加载: %1$d 行 (可粘贴到 sequences 字段)</string>
+    <string name="phylo_newick_hint">((A:0.1,B:0.2):0.3,C:0.4);</string>
+    <string name="phylo_pic_title">系统发育独立对照 (PIC)</string>
+    <string name="phylo_pic_user">Newick 树 + 连续性状 (按叶节点顺序)</string>
+    <string name="phylo_pic_traits_label">性状 (每行: 名称,值)</string>
+    <string name="phylo_pic_traits_hint">A,2.3\nB,3.1\nC,1.8\nD,4.2\nE,2.9</string>
+    <string name="phylo_pic_run">计算 PIC</string>
+    <string name="phylo_pic_empty">Felsenstein 1985 — 去除系统发育自相关后的独立对照</string>
+    <string name="phylo_blomberg_title">Blomberg K 谱系信号</string>
+    <string name="phylo_blomberg_user">Newick 树 + 连续性状 + 置换检验</string>
+    <string name="phylo_blomberg_n_perm">置换次数</string>
+    <string name="phylo_blomberg_run">计算 K</string>
+    <string name="phylo_blomberg_empty">Blomberg et al. 2003 — 性状与谱系的相关性度量 (K&gt;1 = 强谱系保守)</string>
+    <string name="phylo_tree_title">系统发育树</string>
+    <string name="phylo_n_taxa_format">叶节点数: %1$d</string>
+    <string name="phylo_newick_label">Newick: %1$s</string>
+    <string name="phylo_subtitle">UPGMA 距离法建树 — 基于距离矩阵或 Newick 文本</string>
+    <string name="phylo_matrix_meta">%1$d 个分类群  ·  %2$d×%3$d 距离矩阵</string>
+    <string name="phylo_reset">重置</string>
+    <string name="phylo_loading">UPGMA 聚类中…</string>
+    <string name="phylo_wait_title">等待运行</string>
+    <string name="phylo_wait_desc">UPGMA (非加权组平均法) 是最常用的距离法建树算法</string>
+
+    <!-- ExportRepository (export 报告) -->
+    <string name="exp_share_subject">分享 %1$s</string>
+    <string name="exp_report_title">PaleoAST 分析报告</string>
+    <string name="exp_heading_overview">数据概览</string>
+    <string name="exp_overview_content">形状: %1$d 行 × %2$d 列\n列: %3$s\n行 (前 5): %4$s</string>
+    <string name="exp_heading_pca">PCA 分析</string>
+    <string name="exp_pca_content">方法: %1$s\n主成分 1 解释: %2$.2f%%\n主成分 2 解释: %3$.2f%%\n累计 (PC1+PC2): %4$.2f%%</string>
+    <string name="exp_heading_diversity">多样性指数 (平均)</string>
+    <string name="exp_diversity_content">样本数: %1$d\nShannon H\': %2$.3f\nSimpson 1-D: %3$.3f\nChao1: %4$.1f\nPielou J: %5$.3f</string>
+
+    <!-- AppRepository (导入/错误) -->
+    <string name="app_repo_unsupported_format">文件 \'%1$s\' 不是表格格式 (可能是 %2$s). 请到对应的模块导入.</string>
+    <string name="app_repo_magic_mismatch">文件 \'%1$s\' 与扩展名 \'%2$s\' 不匹配 (检测到 %3$s). 请用正确的模块导入, 或重命名文件.</string>
+    <string name="app_repo_empty_file">文件 \'%1$s\' 为空, 无法导入.</string>
+    <string name="app_repo_io_error">读取文件 \'%1$s\' 失败: %2$s. 检查存储空间 / 权限 / 文件是否被其他程序占用.</string>
+    <string name="app_repo_permission_denied">访问文件 \'%1$s\' 的权限被拒绝. 请在系统设置中检查「存储」权限, 或重新选择文件.</string>
+    <string name="app_repo_oom">文件 \'%1$s\' 太大, 内存不足. 请尝试拆分文件或减少列数.</string>
+    <string name="app_repo_invalid_uri">文件路径 \'%1$s\' 非法: %2$s. 请重新选择文件.</string>
+
+    <!-- DemoData (内部错误) -->
+    <string name="demo_pair_error">每对必须 2 个数字: %1$s</string>
+
+    <!-- LazyTable (使用提示) -->
+    <string name="table_hint">· 整行长按 = 复制整行  ·  单格点击 = 复制单格  ·  列头点击 = 排序  ·  列头长按 = 复制整列</string>
+    <string name="table_view_50">50 行</string>
+    <string name="table_view_200">200 行</string>
+    <string name="table_view_all">全部</string>
+
+    <!-- ChangelogScreen (What's New 屏幕) -->
+    <string name="changelog_badge_new">新版本</string>
+    <string name="changelog_share">分享更新</string>
+    <string name="changelog_share_subject_format">PaleoAST Android v%1$s 发布</string>
+    <string name="changelog_share_body_format">PaleoAST Android v%1$s 已发布. 详见应用内 Changelog 屏幕.</string>
+    <string name="changelog_v072_title">v0.7.2 · "专业级工程补完"</string>
+    <string name="changelog_v072_section1">P0 修复</string>
+    <string name="changelog_v072_item1">FileTypeDetector 魔数验证 — Newick/XLSX 重命名早期 reject</string>
+    <string name="changelog_v072_item2">LazyTable 长按 haptic 反馈 + 200ms 视觉 flash</string>
+    <string name="changelog_v072_item3">ScatterPlot n>1000 切 drawPoints 批量渲染 (性能 +5x)</string>
+    <string name="changelog_v072_section2">工程化</string>
+    <string name="changelog_v072_item4">ABI 拆分 — 单架构 APK 22-26 MB (从 39.66 MB 节省 35-43%)</string>
+    <string name="changelog_v072_item5">24 Advanced Tab 接 AutoChart 真实可视化 (5 种 viz 自动选)</string>
+    <string name="changelog_v072_item6">4 个 Android Instrumentation test (22 case)</string>
+    <string name="changelog_v072_item7">Startup Profile 冷启动优化</string>
+    <string name="changelog_v072_item8">Chaquopy Python lazy import (numpy/scipy 延后到第一次 callApi)</string>
+    <string name="changelog_v072_section3">测试</string>
+    <string name="changelog_v072_item9">Unit test 147 → 217 (+47%) — Test/Code 0.16 → 0.23</string>
+    <string name="changelog_v072_item10">KnownVulnerabilitiesTest 6 case — 轻量级依赖漏洞扫描</string>
+    <string name="changelog_v072_item11">macrobenchmark module 框架就绪 (待真机/模拟器跑)</string>
+
+    <!-- v0.7.3 (2026-08-12) — 工业流程 + 测试覆盖到 0.43 -->
+    <string name="changelog_v073_title">v0.7.3 — "工业流程 + Test/Code 到 0.43"</string>
+    <string name="changelog_v073_section1">CI / 静态分析</string>
+    <string name="changelog_v073_item1">GitHub Actions CI — Ubuntu · JDK 17 · assembleDebug + testDebugUnitTest + lintDebug</string>
+    <string name="changelog_v073_item2">Release workflow — tag 触发自动出 4 ABI APK + AAB + SHA256 + GitHub Release</string>
+    <string name="changelog_v073_item3">PR / Issue 模板 — i18n / KDoc / pytest checklist 强制</string>
+    <string name="changelog_v073_item4">detekt 1.23.7 静态分析 + baseline — 新增 violation 立即 fail</string>
+    <string name="changelog_v073_section2">测试覆盖 (329 case, +51%)</string>
+    <string name="changelog_v073_item5">ModelsSerializationTest 20 case — fromMap 9 种 defensive 路径全覆盖</string>
+    <string name="changelog_v073_item6">RecentProjectListLogicTest 15 case — 列表 JSON 序列化 + unicode + 去重</string>
+    <string name="changelog_v073_item7">AnalysisResultMappingTest 13 case — sealed class + 协变 + map chain</string>
+    <string name="changelog_v073_item8">StringResourceParityTest 10 case — 中英文 1:1 + format placeholder 一致</string>
+    <string name="changelog_v073_item9">AppRepositoryStateTest 10 case — StateFlow 转换 + 异步 setter 副作用</string>
+    <string name="changelog_v073_section3">KDoc + 工程化</string>
+    <string name="changelog_v073_item10">公共 API KDoc 完善 (AppRepository / AnalysisRepository 全部 setter)</string>
+    <string name="changelog_v073_item11">Test/Code 0.23 → 0.43 — 远超 0.30 工业门槛, 进入 0.40-0.50 优秀区</string>
+    <string name="changelog_v080_title">v0.8.0 · "全部修复: 24 Tab 真数据 + 14 P2 算法 + 7 孤儿 API"</string>
+    <string name="changelog_v080_item1">P0: 15/24 Advanced Tab 改用 AppRepository.data 真实用户数据 (替代 DemoData 喂数据)</string>
+    <string name="changelog_v080_item2">P0: Stratigraphy/MacroEvo/Phylogeny 3 屏重写, 全部接真数据 + 用户输入</string>
+    <string name="changelog_v080_item3">P0: Ancestral/PhyloAnova Tab 加 Newick + trait + group 文本输入框</string>
+    <string name="changelog_v080_item4">P1: 删 Python 重复定义 (lda_run / newick_parse), 启用严格 validation</string>
+    <string name="changelog_v080_item5">P1: 5 个孤儿 API 接上 UI (evolutionRateRun / isotopeSeries / markovRun / diversityDynamics / extinctionConfidence)</string>
+    <string name="changelog_v080_item6">P2: 移植桌面 14 个模块 → 15 个新 API (DTW/Paleoenv/Fitch/Heuristic/Consensus/Survival/Correlation/Biostrat/ARMA/Morpho3D)</string>
+    <string name="changelog_v080_item7">P2: MorphometricsScreen 加 3D GPA + 3D TPS Tab</string>
+    <string name="changelog_v080_item8">P2: AdvancedAnalysisScreen 加 DTW + Paleoenv Tab</string>
+    <string name="changelog_v080_item9">345/345 Kotlin 单测 + 45/45 PC pytest + 24/24 PC script = 414/414 全过</string>
+    <string name="changelog_v080_item10">i18n 728/728 zh/en 1:1 + versionCode 9→10, versionName 0.7.4→0.8.0</string>
+    <string name="error_no_data">无数据 (请先到「数据」页加载)</string>
+    <string name="error_nj_min_taxa">NJ 至少需要 3 个 taxon</string>
+    <string name="error_consensus_min_trees">至少需要 2 棵树</string>
+    <string name="error_parsimony_min_seq">需要至少 1 条序列 (taxon:state)</string>
+    <string name="error_newick_required">请输入 Newick 树</string>
+    <string name="error_traits_min_3">性状表至少需要 3 个有效 (名称,值) 对</string>
+    <string name="error_correlation_min_sections">需要至少 2 个非空 section</string>
+    <string name="error_biostrat_min_taxa">需要至少 1 个 taxon 的 FAD/LAD 范围</string>
+    <string name="error_arma_min_data">需要至少 1 个数据点</string>
+    <string name="error_extinction_min_lads">需要至少 1 个 LAD 位置</string>
+    <string name="error_survival_g1_mismatch">G1 times/events 长度不匹配或为空</string>
+    <string name="error_cox_mismatch">times 与 covariates 长度不匹配</string>
+    <string name="error_dist_matrix_format">距离矩阵格式错误: 需 N×N 对称矩阵</string>
+    <string name="error_min_2_taxa">至少需要 2 个 taxon</string>
+    <string name="strat_correlation_s1_label">Section 1 (depth,age 每行)</string>
+    <string name="strat_correlation_s2_label">Section 2 (depth,age 每行)</string>
+    <string name="strat_biostrat_ranges_label">Ranges (taxon, FAD, LAD 每行)</string>
+    <string name="strat_arma_series_label">时间序列 (逗号分隔)</string>
+    <string name="strat_arma_p_label">p (AR 阶数)</string>
+    <string name="strat_arma_q_label">q (MA 阶数)</string>
+    <string name="macro_survival_g1_times">G1 times</string>
+    <string name="macro_survival_g1_events">G1 events (1=event, 0=censored)</string>
+    <string name="macro_survival_g2_times">G2 times</string>
+    <string name="macro_survival_g2_events">G2 events</string>
+    <string name="macro_survival_covariates">协变量矩阵 (每行 = 1 subject, 逗号分隔各协变量)</string>
+    <string name="phylo_parsimony_sequences_label">Sequences (taxon:state,...)</string>
+    <string name="phylo_consensus_newicks_label">Newick 树 (每行一棵)</string>
+    <string name="adv_result_suffix">结果</string>
+    <string name="phylo_tree_a11y">系统发育树 (%1$d 个叶节点)</string>
+    <string name="changelog_v080_section1">P0 全部修复</string>
+    <string name="changelog_v080_section2">P1 + P2 全部修复</string>
+    <string name="changelog_v080_section3">验证与发布</string>
+
+    <!-- v0.7.4 (2026-08-12) — 工业级真用: 去 demo 残留 + 真实 catch + 真实 group 推断 -->
+    <string name="changelog_v074_title">v0.7.4 — "工业级真用: 去 demo, 真实 catch, 真实 group"</string>
+    <string name="changelog_v074_section1">去 demo 残留 (P0)</string>
+    <string name="changelog_v074_item1">删除 PCADemoScreen.kt (370 行演示代码) — 整个 screen 是 demo, 删除</string>
+    <string name="changelog_v074_item2">HomeScreen 去掉 "Run PCA Demo" 按钮 → "开始你的分析" (引导到数据 → 排序 → 导出)</string>
+    <string name="changelog_v074_item3">DataViewScreen 去掉 "Try Demo Data" 按钮 — 强制走真实 SAF 导入</string>
+    <string name="changelog_v074_section2">catch 收紧 + 真实 group 推断</string>
+    <string name="changelog_v074_item4">AppRepository.importFile catch 拆为 IOException / SecurityException / OutOfMemoryError / IllegalArgumentException — 每个错误透传具体 i18n 提示</string>
+    <string name="changelog_v074_item5">ExportRepository 4 个 catch 拆为 specific exception (文件 / 权限 / 状态)</string>
+    <string name="changelog_v074_item6">RecentProject JSON 解析 catch 改为 org.json.JSONException (specific)</string>
+    <string name="changelog_v074_item7">DemoData.inferBinaryGroups/ThreeGroups 优先从 rowLabels 字母段提取 (site_A_001 → A), fallback 才硬 split</string>
+    <string name="changelog_v074_section3">真实验证 + 测试</string>
+    <string name="changelog_v074_item8">PC 端 pytest 真跑: 45 case + 24 script = 69 case 全过 (Python 3.14 + numpy/scipy/sklearn)</string>
+    <string name="changelog_v074_item9">DemoDataInferenceTest 16 case 新增 (group 推断 / 启发式 / 中英混排 / fallback)</string>
+
+    <!-- v0.7.1 — hardcoded 中文版本历史快照 -->
+    <string name="changelog_v071_title">P0 修完 + 24 Tab 可视化 + ABI 拆分 + Android Instrumentation + Startup Profile</string>
+    <string name="changelog_v071_section1">🆕 P0 修复</string>
+    <string name="changelog_v071_item1">FileTypeDetector magic number 验证 + 30 个 test</string>
+    <string name="changelog_v071_item2">LazyTable 长按 haptic + 200ms flash 反馈</string>
+    <string name="changelog_v071_item3">ScatterPlot n>1000 切 drawPoints 批量渲染</string>
+    <string name="changelog_v071_section2">📦 ABI 拆分</string>
+    <string name="changelog_v071_item4">splits.abi { arm64-v8a / armeabi-v7a / x86_64 }</string>
+    <string name="changelog_v071_item5">单架构 APK 22-26 MB (从 39.66 MB 节省 35-43%)</string>
+    <string name="changelog_v071_item6">universal APK 39.68 MB (sideload fallback)</string>
+    <string name="changelog_v071_section3">📊 24 Tab 真实可视化</string>
+    <string name="changelog_v071_item7">AutoChart 智能选 5 种 viz (热图/散点/条形/折线/直方图)</string>
+    <string name="changelog_v071_item8">LineChart / BarChart / Histogram 新组件</string>
+    <string name="changelog_v071_section4">🧪 测试</string>
+    <string name="changelog_v071_item9">Unit 147 (90 → +57, +63%)</string>
+    <string name="changelog_v071_item10">Android 22 (4 classes)</string>
+    <string name="changelog_v071_item11">PC pytest 72 (33+15+24)</string>
+
+    <!-- v0.7.0 -->
+    <string name="changelog_v070_title">完整工业级 + 多语言 + 无障碍 + 键盘 + PDF + Heatmap + Crash Logger</string>
+    <string name="changelog_v070_section1">🎯 多语言完整化</string>
+    <string name="changelog_v070_item1">516 zh + 516 en 1:1 对齐 (i18n 3 层模型)</string>
+    <string name="changelog_v070_item2">24 Advanced Tab 全部接 i18n</string>
+    <string name="changelog_v070_section2">♿ 无障碍</string>
+    <string name="changelog_v070_item3">ScatterPlot / NewickCladogram / Ordination Biplot 加 contentDescription</string>
+    <string name="changelog_v070_item4">键盘导航: Advanced Tab ←/→ 切 / Ordination ←/→ 切</string>
+    <string name="changelog_v070_section3">📄 PDF 导出</string>
+    <string name="changelog_v070_item5">PlotPdfExporter — Compose Canvas → A4 PDF</string>
+    <string name="changelog_v070_item6">AnalysisTab 自动接导出 (24 Tab 零代码改动)</string>
+    <string name="changelog_v070_section4">🔥 Heatmap</string>
+    <string name="changelog_v070_item7">HeatmapView 真实渲染 (双线性插值 + n>80 sub-sample)</string>
+    <string name="changelog_v070_item8">PCoA + Heatmap 一体化展示距离矩阵</string>
+    <string name="changelog_v070_section5">🐛 CrashLogger</string>
+    <string name="changelog_v070_item9">轻量级本地崩溃日志 (无 Firebase/Sentry, 100% offline)</string>
+    <string name="changelog_v070_item10">保留最近 5 个 crash-*.log, 业务可主动 logNonFatal()</string>
+
+    <!-- v0.6.0 -->
+    <string name="changelog_v060_title">UI 工业级 + 完整交互</string>
+    <string name="changelog_v060_section1">🎨 Material 3 主题统一</string>
+    <string name="changelog_v060_item1">Amber + Teal 配色 + PlotPalette 10 色</string>
+    <string name="changelog_v060_item2">Compose Navigation 5 个一级 Tab + 2 个二级</string>
+
+    <!-- v0.5.0 (i18n title already exists, add sections for completeness) -->
+    <string name="changelog_v050_section1">🎯 重构</string>
+    <string name="changelog_v050_item1">AnalysisTab 通用 Composable 抽离, 24 个 Tab 从 1659 行 → 644 行 (-60%)</string>
+    <string name="changelog_v050_item2">Newick 真实解析 + NewickCladogram 真实拓扑 + 真实枝长</string>
+    <string name="changelog_v050_item3">ErrorBoundary 真正能捕获子作用域协程异常 (LocalErrorSink + CoroutineExceptionHandler)</string>
+    <string name="changelog_v050_item4">PreferencesRepository.addRecentProject 按时间戳保序 (JSON 序列化)</string>
+    <string name="changelog_v050_item5">DemoData 工厂抽离 — 11 个生成器集中管理 24 个 Tab 的 demo 数据</string>
+    <string name="changelog_v050_item6">Tab 切换 AnimatedContent 渐变 (200-300ms)</string>
+    <string name="changelog_v050_item7">PCA loadings 形状修正 (k × p) — 修复 Python 实现与 API 注释不一致</string>
+    <string name="changelog_v050_section2">🆕 新功能</string>
+    <string name="changelog_v050_item8">tps_parse / newick_load — 数据导入按扩展名自动分流 (TPS/Newick 走专属解析器)</string>
+    <string name="changelog_v050_item9">SAF 文件选择器 mime 列表扩展到 7 种</string>
+    <string name="changelog_v050_item10">AppRepository.importFile 拒绝错误类型文件并给出明确提示</string>
+    <string name="changelog_v050_section3">🆕 测试</string>
+    <string name="changelog_v050_item11">NewickTest 15 个 (解析器覆盖)</string>
+    <string name="changelog_v050_item12">RecentProjectTest 5 个 (JSON 序列化)</string>
+    <string name="changelog_v050_item13">BridgeEndToEndTest 修复 2 个之前 fail 的 (fixture 不匹配 + PCA loadings)</string>
+
+    <!-- v0.4.1 -->
+    <string name="changelog_v041_title">深度代码审查 + 致命 bug 修复</string>
+    <string name="changelog_v041_section1">🐛 致命 bug</string>
+    <string name="changelog_v041_item1">Bridge 解析崩溃 (P0) — PyObject.toString() 返回 Python repr 不能用 JSONObject 解析, 整个 app 运行时实际拿不到数据. 改用 PyObject.toJava(Map::class.java) 走原生转换</string>
+    <string name="changelog_v041_item2">主题切换无效 (P0) — SettingsScreen 没收到 themeMode/onThemeChange 参数</string>
+    <string name="changelog_v041_item3">PaleoASTApp 内部 onThemeChange 自循环 (反复写 DataStore)</string>
+    <string name="changelog_v041_item4">PCADemoScreen 死代码 + SheTab 混乱的 DoubleDoubleArray+ArrayList 清理</string>
+    <string name="changelog_v041_section2">🆕 测试</string>
+    <string name="changelog_v041_item5">BridgeConversionTest 8 个 (toKotlinValue / toKotlinMap 各种场景)</string>
+    <string name="changelog_v041_item6">ModelsFromBridgeTest 10 个 (Models.fromMap 收到 bridge 输出后正确性)</string>
+
+    <!-- v0.4.0 -->
+    <string name="changelog_v040_title">100% 移植对齐版</string>
+    <string name="changelog_v040_section1">🎉 重大更新</string>
+    <string name="changelog_v040_item1">与 desktop PaleoAST 100% 算法对齐 — 28 个分析 API 全部可用</string>
+    <string name="changelog_v040_item2">24 个 UI Tab 全部接入 (ScrollableTabRow)</string>
+    <string name="changelog_v040_section2">🆕 新增 15 个分析 API</string>
+    <string name="changelog_v040_item3">形态: efa_run / eigenshape_run / relative_warps_run</string>
+    <string name="changelog_v040_item4">系统发育: ancestral_states_run / phylo_anova_run</string>
+    <string name="changelog_v040_item5">生态: she_run / abundance_models_run</string>
+    <string name="changelog_v040_item6">统计: simper_run</string>
+    <string name="changelog_v040_item7">地层: spectral_run (真 Lomb-Scargle)</string>
+    <string name="changelog_v040_item8">空间: ripley_k_run / rose_diagram_run</string>
+    <string name="changelog_v040_item9">数据预处理: impute_missing_run / transform_run / subset_data_run / missing_summary_run</string>
+
+    <!-- v0.3.0 -->
+    <string name="changelog_v030_title">完整版</string>
+    <string name="changelog_v030_section1">🎉</string>
+    <string name="changelog_v030_item1">9 个新分析 UI 屏幕: ANOSIM / PERMANOVA / CCA / LDA / Univariate / BetaDiv / CONISS / Cohort / Allometry</string>
+    <string name="changelog_v030_item2">24 个新 Python API (PC 端 100% 通过)</string>
+
+    <!-- v0.1.0 -->
+    <string name="changelog_v010_title">初始版本</string>
+    <string name="changelog_v010_section1">🎉</string>
+    <string name="changelog_v010_item1">Kotlin + Chaquopy 嵌入式 Python 内核</string>
+    <string name="changelog_v010_item2">PCA / PCoA / NMDS / Diversity / Rarefaction / 矩阵摘要</string>
+    <string name="changelog_v010_item3">Material 3 UI + Compose 导航</string>
+    <string name="changelog_v010_item4">Chaquopy JNI 集成 (3 ABI: arm64-v8a / armeabi-v7a / x86_64)</string>
+
+    <!-- Language settings -->
+    <string name="settings_language_title">语言 / Language</string>
+    <string name="settings_language_desc">选择应用界面语言 (需重启应用生效)</string>
+    <string name="settings_language_follow_system">跟随系统 (System default)</string>
+    <string name="settings_language_zh">简体中文</string>
+    <string name="settings_language_en">English</string>
+</resources>

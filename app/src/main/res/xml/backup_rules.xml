@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Android < API 31 全量备份规则 (FullBackupContent 格式)
+
+    PaleoAST Android 需要备份:
+    - sharedpref/DataStore  (用户偏好 + 最近项目)
+    - filesDir/exports/    (用户主动导出的 PNG / CSV / HTML 报告)
+
+    cacheDir / external_cache 默认就不参与备份, 不需要 exclude.
+-->
+<full-backup-content>
+    <include domain="sharedpref" path="."/>
+    <include domain="file" path="exports/"/>
+</full-backup-content>

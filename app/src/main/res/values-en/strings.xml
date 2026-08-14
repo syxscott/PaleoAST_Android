@@ -1,0 +1,985 @@
+<resources>
+    <!-- App 标识 (manifest 引用) -->
+    <string name="app_name">PaleoAST</string>
+    <string name="app_tagline">Paleontological Statistical Analysis Platform</string>
+    <string name="app_subtitle_format">v%1$s (build %2$d) · 100%% offline</string>
+
+    <!-- Bottom navigation (9 items) -->
+    <string name="nav_home">Home</string>
+    <string name="nav_data">Data</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_morpho">Morphology</string>
+    <string name="nav_phylogeny">Phylogeny</string>
+    <string name="nav_strat">Stratigraphy</string>
+    <string name="nav_macroevo">Macroevolution</string>
+    <string name="nav_diversity">Ecology</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common actions -->
+    <string name="action_reset">Reset</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_share">Share</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_export_csv">Export CSV</string>
+
+    <!-- Common status -->
+    <string name="status_loading">Loading…</string>
+    <string name="data_importing_format">Importing: %1$s …</string>
+
+    <!-- Time format -->
+    <string name="time_just_now">Just now</string>
+    <string name="time_minutes_ago">%1$d min ago</string>
+    <string name="time_hours_ago">%1$d h ago</string>
+    <string name="time_days_ago">%1$d d ago</string>
+    <string name="status_computing">Computing…</string>
+    <string name="status_error">Error</string>
+    <string name="status_no_data">No data loaded</string>
+    <string name="status_waiting">Waiting</string>
+
+    <!-- Common errors -->
+    <string name="error_unknown">Unknown error</string>
+    <string name="error_compute">Computation failed</string>
+
+    <!-- A11y -->
+    <string name="a11y_navigate_to">Navigate to %1$s</string>
+    <string name="a11y_loading_python">Initializing Python kernel</string>
+    <string name="a11y_error_icon">Error icon</string>
+
+    <!-- Screen titles -->
+    <string name="screen_pca">PCA — Principal Component Analysis</string>
+
+    <!-- Home screen -->
+    <string name="home_subtitle">Paleontological morphometrics · 100%% offline</string>
+    <string name="home_modules">Modules</string>
+    <string name="home_action_start_workflow">Start your analysis</string>
+    <string name="home_action_start_workflow_desc">Import CSV/TSV/XLSX from the Data module, then run PCA/PCoA/NMDS in Ordination</string>
+    <string name="kernel_ready">Kernel ready</string>
+    <string name="kernel_starting">Kernel starting</string>
+    <string name="home_module_data_desc">Import / preview / manage sample matrices</string>
+    <string name="home_module_statistics">Statistics</string>
+    <string name="home_module_statistics_desc">PCA / PCoA / NMDS / clustering</string>
+    <string name="home_module_morpho">Morphology</string>
+    <string name="home_module_morpho_desc">EFA / morphometric features / allometry</string>
+    <string name="home_module_phylogeny">Phylogeny</string>
+    <string name="home_module_phylogeny_desc">Ancestral state reconstruction / Phylo-ANOVA</string>
+    <string name="home_module_strat">Stratigraphy</string>
+    <string name="home_module_strat_desc">CONISS / cohort / spectral analysis</string>
+    <string name="home_module_macro">Macroevolution</string>
+    <string name="home_module_macro_desc">Birth-death models / morphologic diffusion</string>
+    <string name="home_module_diversity">Ecology</string>
+    <string name="home_module_diversity_desc">Diversity / rarefaction / lineage diversity</string>
+    <string name="home_module_sessions_desc">Recently opened datasets</string>
+    <string name="home_module_advanced">Advanced</string>
+    <string name="home_module_advanced_desc">26 advanced multivariate / ecology / morpho tools</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Python kernel · Theme · Data · About</string>
+    <string name="settings_kernel_title">Python kernel</string>
+    <string name="settings_kernel_format">Python %1$s · %2$s</string>
+    <string name="settings_kernel_checking">Checking kernel…</string>
+    <string name="settings_refresh">Refresh</string>
+    <string name="settings_kernel_numpy">NumPy</string>
+    <string name="settings_kernel_scipy">SciPy</string>
+    <string name="settings_kernel_sklearn">scikit-learn</string>
+    <string name="settings_kernel_paleoast">paleoast</string>
+    <string name="settings_kernel_unknown">Unknown</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_desc">Follow system / Light / Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_theme_system_short">Auto</string>
+    <string name="settings_data_title">Data management</string>
+    <string name="settings_data_desc">Clear loaded matrices and recent projects</string>
+    <string name="settings_data_clear">Clear data</string>
+    <string name="settings_about_section">About</string>
+    <string name="settings_version_value_format">App v%1$s · algo %2$s</string>
+    <string name="settings_about_app">About app</string>
+    <string name="settings_changelog">Changelog</string>
+    <string name="settings_privacy_short">Privacy</string>
+
+    <!-- About screen -->
+    <string name="about_subtitle">Paleontological Morphometric Analysis Platform</string>
+    <string name="about_data_stats">Data overview</string>
+    <string name="about_no_data">Empty</string>
+    <string name="about_recent_count">Recent</string>
+    <string name="about_platform">Platform</string>
+    <string name="about_platform_value">Android 7.0+</string>
+    <string name="about_features">Core features</string>
+    <string name="about_feature_matrix">Multi-format data</string>
+    <string name="about_feature_matrix_desc">CSV / Excel / TPS / Newick / Nexus in one click</string>
+    <string name="about_feature_morpho">Morphometric suite</string>
+    <string name="about_feature_morpho_desc">PCA / EFA / Eigenshape / Relative warps / allometry</string>
+    <string name="about_feature_strat">Stratigraphy &amp; time</string>
+    <string name="about_feature_strat_desc">CONISS zonation / cohort / spectral / rose</string>
+    <string name="about_feature_offline">100%% offline</string>
+    <string name="about_feature_offline_desc">No network · no collection · no storage permission</string>
+    <string name="about_tech">Tech stack</string>
+    <string name="about_tech_kotlin">Kotlin + Compose</string>
+    <string name="about_tech_kotlin_desc">Material 3 / vector graphics</string>
+    <string name="about_tech_chaquopy">Chaquopy</string>
+    <string name="about_tech_chaquopy_desc">Embedded Python · 3 ABIs</string>
+    <string name="about_tech_algo">Algorithm</string>
+    <string name="about_tech_algo_desc">NumPy + SciPy + scikit-learn</string>
+    <string name="about_tech_arch">Architecture</string>
+    <string name="about_tech_arch_desc">Single Activity · Compose · DataStore</string>
+    <string name="about_tech_sdk">SDK</string>
+    <string name="about_tech_sdk_desc">minSdk 24 · target 34</string>
+    <string name="about_legal">Legal &amp; links</string>
+    <string name="about_github_link">GitHub repo</string>
+    <string name="about_desktop_link">Desktop PaleoAST</string>
+    <string name="about_copyright">© 2026 PaleoAST · Apache 2.0</string>
+
+    <!-- Changelog screen -->
+    <string name="changelog_title">Changelog</string>
+    <string name="changelog_subtitle">PaleoAST Android version history</string>
+    <string name="changelog_v050_title">Industrial-grade refactor + critical bug fixes</string>
+
+    <!-- Privacy screen -->
+    <string name="privacy_title">Privacy Policy</string>
+    <string name="privacy_subtitle">PaleoAST is 100%% transparent about your data</string>
+    <string name="privacy_offline_badge">100%% offline · zero data collection</string>
+    <string name="privacy_offline_desc">PaleoAST Android never accesses the network, never collects usage data, never uploads analysis results. All data you load stays locally on your device.</string>
+    <string name="privacy_network">Network access</string>
+    <string name="privacy_network_desc">The app does not request INTERNET permission, nor uses cleartext / HTTPS traffic. AndroidManifest explicitly disables network, network_security_config.xml double-locks it.</string>
+    <string name="privacy_storage">Local storage</string>
+    <string name="privacy_storage_desc">Data is written only to private app directories (context.filesDir / cacheDir). Uninstalling the app automatically deletes all data. Android 12+ backup rules whitelist only the files you actively export.</string>
+    <string name="privacy_analytics">Analytics</string>
+    <string name="privacy_analytics_desc">No Firebase / No Crashlytics / No third-party SDKs. No tracking / A/B testing / device fingerprinting.</string>
+    <string name="privacy_dependencies">Dependencies &amp; licenses</string>
+    <string name="privacy_dependencies_desc">Only Chaquopy (LGPL) + Apache 2.0 / MIT open-source components. Algorithm layer comes from desktop PaleoAST (Apache 2.0).</string>
+    <string name="privacy_opensource">Open source commitment</string>
+    <string name="privacy_opensource_desc">Full source code is public on GitHub, the algorithm is identical to this app, and any third party can independently audit it. Privacy promises are kept in code, not in words.</string>
+
+    <!-- DataView screen -->
+    <string name="data_subtitle">Import / preview / summarize loaded sample matrices</string>
+    <string name="data_action_import">Import file</string>
+    <string name="data_action_demo">Sample data</string>
+    <string name="data_action_clear">Clear</string>
+    <string name="data_export_report">Export report</string>
+    <string name="data_no_data">No data yet</string>
+    <string name="data_no_data_desc">Import a CSV/Excel/TPS/Newick file from the toolbar, or load sample data to start</string>
+    <string name="data_preview">Data preview</string>
+    <string name="data_recent">Recent data</string>
+    <string name="data_recent_count_format">Recent %1$d datasets</string>
+    <string name="data_recent_meta_format">%1$d × %2$d matrix · %3$s</string>
+    <string name="data_no_loaded">Unnamed dataset</string>
+    <string name="data_dim_format">%1$d rows × %2$d cols</string>
+    <string name="data_stat_sum">Sum</string>
+    <string name="data_stat_missing">Missing</string>
+    <string name="data_stat_mean">Mean</string>
+    <string name="data_stat_range">Range</string>
+    <string name="data_action_more_rows">… %1$d more rows (%2$d total)</string>
+
+    <!-- PCADemo screen -->
+    <string name="pca_demo_subtitle">Fisher\'s iris dataset · 150 samples · 4 features</string>
+    <string name="pca_demo_feature_sepal_length">Sepal length</string>
+    <string name="pca_demo_feature_sepal_width">Sepal width</string>
+    <string name="pca_demo_feature_petal_length">Petal length</string>
+    <string name="pca_demo_feature_petal_width">Petal width</string>
+    <string name="pca_demo_loading">Loading iris data…</string>
+    <string name="pca_demo_input_data">Input data</string>
+    <string name="pca_demo_shape_format">Shape: %1$d × %2$d  |  Features: %3$s</string>
+    <string name="pca_demo_preview_title">First 5 sample preview:</string>
+    <string name="pca_demo_compute_error">Compute error: %1$s</string>
+    <string name="pca_demo_result_title">PCA Result</string>
+    <string name="pca_demo_method_format">Method: %1$s  |  Components: %2$d</string>
+    <string name="pca_demo_cumulative">Cumulative</string>
+    <string name="pca_demo_biplot">PCA Biplot</string>
+    <string name="pca_demo_caption">Each point = one iris sample  |  X = PC1  |  Y = PC2</string>
+    <string name="pca_demo_run_pca">Run PCA</string>
+
+    <!-- OrdinationScreen -->
+    <string name="ord_title">Ordination analysis</string>
+    <string name="ord_subtitle">PCA · PCoA · NMDS — 4D to 2D, see sample clustering</string>
+    <string name="ord_no_data">No data loaded</string>
+    <string name="ord_no_data_desc">Please import a CSV or load sample data from the Data tab first</string>
+    <string name="ord_pca_label">Run PCA</string>
+    <string name="ord_pcoa_label">Run PCoA</string>
+    <string name="ord_nmds_label">Run NMDS</string>
+    <string name="ord_pca_loading">Computing PCA…</string>
+    <string name="ord_pcoa_loading">Computing PCoA…</string>
+    <string name="ord_nmds_loading">NMDS iterating (4 random inits)…</string>
+    <string name="ord_pca_result">PCA Result</string>
+    <string name="ord_pcoa_result">PCoA Result</string>
+    <string name="ord_nmds_result">NMDS Result</string>
+    <string name="ord_pca_subtitle_format">Method: %1$s  ·  %2$dD  ·  %3$d samples</string>
+    <string name="ord_pcoa_subtitle_format">%1$d samples  ·  %2$s distance</string>
+    <string name="ord_nmds_subtitle">Non-metric multidimensional scaling  ·  preserves ordering</string>
+    <string name="ord_biplot_loadings">PCA biplot + 95%% confidence ellipses + loading arrows</string>
+    <string name="ord_pcoa_plot">PCoA plot + 95%% confidence ellipses</string>
+    <string name="ord_nmds_plot">NMDS plot + 95%% confidence ellipses</string>
+    <string name="ord_pca_wait_desc_format">%1$d × %2$d data ready, tap \"Run PCA\"</string>
+    <string name="ord_pcoa_wait_desc">PCoA accepts a distance matrix, ideal for non-Euclidean distances (Bray-Curtis, Jaccard)</string>
+    <string name="ord_nmds_wait_desc">NMDS preserves sample ordering, no linear-distance assumption, ideal for ecological data</string>
+    <string name="ord_axis1">Axis 1</string>
+    <string name="ord_axis2">Axis 2</string>
+    <string name="ord_cumulative">Cumulative</string>
+    <string name="ord_distance">Distance</string>
+    <string name="ord_stress">Stress</string>
+    <string name="ord_quality">Quality</string>
+    <string name="ord_iterations">Iterations</string>
+    <string name="ord_converged">Converged</string>
+    <string name="ord_stress_excellent">Excellent</string>
+    <string name="ord_stress_good">Good</string>
+    <string name="ord_stress_fair">Fair</string>
+    <string name="ord_stress_poor">Poor</string>
+    <string name="ord_yes">Yes</string>
+    <string name="ord_no">No</string>
+    <string name="ord_pca_components">Components:</string>
+    <string name="ord_standardize">Standardize:</string>
+    <string name="ord_distance_label">Distance:</string>
+    <string name="ord_export_png">Export PNG</string>
+    <string name="ord_loadings_title_format">Loading vectors (PC1, PC2) — %1$d features</string>
+    <string name="ord_loading_arrow_format">f%1$d(|%2$s|, %3$d°)</string>
+    <string name="ord_share_png">Share PNG</string>
+    <string name="ord_share_pdf">Share PDF</string>
+    <string name="ord_export_pdf">Export PDF</string>
+    <string name="ord_axis_pc1_with_var">PC1 (%1$.1f%%)</string>
+    <string name="ord_axis_pc2_with_var">PC2 (%1$.1f%%)</string>
+    <string name="ord_show_heatmap">Show distance matrix heatmap</string>
+    <string name="ord_hide_heatmap">Hide distance matrix heatmap</string>
+    <string name="heatmap_title">Distance / dissimilarity heatmap</string>
+    <string name="heatmap_no_data">Run PCoA first to compute the distance matrix</string>
+    <string name="heatmap_subsample_format">Showing %1$d × %1$d (full %2$d × %2$d, stride %3$d)</string>
+    <string name="heatmap_full_format">%1$d × %1$d full matrix</string>
+
+    <!-- AdvancedAnalysisScreen 26 Tabs -->
+    <string name="adv_title">Advanced analysis</string>
+    <string name="adv_subtitle">26 advanced multivariate / ecology / morpho / phylogeny / strat / spatial tools</string>
+    <string name="adv_kbd_hint">Keyboard: ←/→ switch tab  ·  Space/Enter run</string>
+    <string name="adv_pdf_generated">PDF generated: %1$s</string>
+    <string name="adv_pdf_failed">PDF export failed: %1$s</string>
+    <string name="adv_not_ready_title">No data loaded</string>
+    <string name="adv_not_ready_desc">Please load or import data from the Data tab first</string>
+    <string name="adv_waiting_format">Ready — %1$s</string>
+    <string name="adv_computing_format">Computing %1$s…</string>
+    <string name="adv_param_distance">Distance</string>
+    <string name="adv_param_method">Method</string>
+    <string name="adv_param_n_env">Env variables</string>
+    <string name="adv_param_n_zones">Zones</string>
+    <string name="adv_param_n_specimens">Specimens</string>
+    <string name="adv_param_n_landmarks">Landmarks</string>
+    <string name="adv_param_dim">Dimensions</string>
+    <string name="adv_param_harmonics">Harmonics</string>
+    <string name="adv_param_n_shapes">Shapes</string>
+    <string name="adv_param_n_points">Points</string>
+    <string name="adv_param_n_bins">Bins</string>
+    <string name="adv_param_n_components">Components</string>
+    <string name="adv_param_n_freqs">Frequencies</string>
+    <string name="adv_param_n_radii">Radii</string>
+    <string name="adv_param_column">Column</string>
+    <string name="adv_param_env_hint">Env vars</string>
+    <string name="adv_param_env_label">Environment matrix (optional)</string>
+    <string name="adv_param_env_placeholder">1.0,2.0
+3.0,4.0
+... (rows = samples)</string>
+    <string name="adv_param_method_name">Model</string>
+    <string name="adv_param_col">Column</string>
+    <string name="adv_param_strategy">Strategy</string>
+    <string name="adv_param_subset_rows">Subset rows</string>
+    <string name="adv_param_subset_cols">Subset cols</string>
+    <string name="adv_param_subset_format">Subset (%1$d/%2$d)</string>
+    <string name="adv_records_format">Fossil records (origination, extinction): %1$s</string>
+    <string name="adv_intervals_format">Time bins (start, end): %1$s</string>
+
+    <string name="tab_anosim">ANOSIM</string>
+    <string name="tab_anosim_subtitle_format">Clarke 1993 — %1$d samples, auto-infer 2 groups</string>
+    <string name="tab_anosim_run">Run ANOSIM</string>
+    <string name="tab_anosim_empty_format">Analysis of similarities (Clarke 1993) — uses %1$d samples to auto-infer 2 groups</string>
+
+    <string name="tab_permanova">PERMANOVA</string>
+    <string name="tab_permanova_subtitle_format">Anderson 2001 — %1$d-sample permutation test</string>
+    <string name="tab_permanova_run">Run PERMANOVA</string>
+    <string name="tab_permanova_empty">Permutational multivariate ANOVA (Anderson 2001) — F-test + p-value</string>
+
+    <string name="tab_cca">CCA</string>
+    <string name="tab_cca_subtitle_format">ter Braak 1986 — %1$d samples + synthetic env variables</string>
+    <string name="tab_cca_run">Run CCA</string>
+    <string name="tab_cca_empty">Canonical correspondence analysis (ter Braak 1986) — species-environment relations</string>
+
+    <string name="tab_lda">LDA</string>
+    <string name="tab_lda_subtitle_format">Fisher 1936 — %1$d samples, auto-infer 2 groups</string>
+    <string name="tab_lda_run">Run LDA</string>
+    <string name="tab_lda_empty">Linear discriminant analysis (Fisher 1936) — finds the max between-group separation direction</string>
+    <string name="tab_lda_loading">Computing LDA…</string>
+
+    <string name="tab_univariate">Univariate</string>
+    <string name="tab_univariate_sub_format">%1$d samples — %2$s statistics</string>
+    <string name="tab_univariate_run_format">Run %1$s</string>
+    <string name="tab_univariate_empty">Univariate statistics — describe / t-test / ANOVA / Kruskal / normality</string>
+    <string name="uni_sub_describe">Describe</string>
+    <string name="uni_sub_ttest">t-test</string>
+    <string name="uni_sub_anova">ANOVA</string>
+    <string name="uni_sub_kruskal">Kruskal</string>
+    <string name="uni_sub_normality">Normality</string>
+    <string name="adv_param_subanalysis">Sub-analysis</string>
+
+    <string name="tab_beta">Beta diversity</string>
+    <string name="tab_beta_subtitle_format">Baselga 2012 — %1$d samples</string>
+    <string name="tab_beta_run">Run Beta diversity</string>
+    <string name="tab_beta_empty">Beta diversity partitioning (Baselga 2012) — turnover / nestedness</string>
+    <string name="tab_beta_loading">Computing Beta diversity…</string>
+
+    <string name="tab_coniss">CONISS</string>
+    <string name="tab_coniss_subtitle_format">Grimm 1987 — %1$d-sample constrained clustering</string>
+    <string name="tab_coniss_run">Run CONISS</string>
+    <string name="tab_coniss_empty">Constrained incremental sum-of-squares clustering (Grimm 1987) — for fossil abundance biostratigraphy</string>
+    <string name="tab_coniss_loading">Running CONISS clustering…</string>
+    <string name="tab_coniss_result_format">CONISS result (n_zones=%1$d)</string>
+
+    <string name="tab_cohort">Cohort survival</string>
+    <string name="tab_cohort_subtitle">Foote boundary-crossing method — fossil cohort survival / origination / extinction rates</string>
+    <string name="tab_cohort_run">Run Cohort</string>
+    <string name="tab_cohort_empty">Foote boundary-crossing method — fossil cohort survival / origination / extinction rates</string>
+
+    <string name="tab_allometry">Allometry</string>
+    <string name="tab_allometry_subtitle_format">log(trait) = a + b·log(size) — %1$d specimens × %2$d landmarks × %3$dD</string>
+    <string name="tab_allometry_subtitle_user">User data %1$d rows × %2$d cols · reshape as %3$dD landmarks</string>
+    <string name="tab_allometry_run">Run Allometry</string>
+    <string name="tab_allometry_empty">Allometric regression — R², F-test, isometry p-value</string>
+    <string name="tab_allometry_loading">Running allometric regression…</string>
+
+    <string name="tab_efa">EFA Elliptic Fourier</string>
+    <string name="tab_efa_subtitle">Kuhl &amp; Giardina 1982 — synthetic circular contour (50 points)</string>
+    <string name="tab_efa_subtitle_user">User data %1$d rows × %2$d cols · first 2 cols as 2D contour</string>
+    <string name="tab_efa_run">Run EFA</string>
+    <string name="tab_efa_empty">Elliptic Fourier descriptors — closed-contour reconstruction + harmonic reconstruction</string>
+    <string name="tab_efa_loading">Decomposing EFA harmonics…</string>
+
+    <string name="tab_eigenshape">Eigenshape</string>
+    <string name="tab_eigenshape_subtitle">Lohmann 1983 — phi-function angle function</string>
+    <string name="tab_eigenshape_subtitle_user">User data %1$d rows × %2$d cols · each row as EFA coefficient vector</string>
+    <string name="tab_eigenshape_run">Run Eigenshape</string>
+    <string name="tab_eigenshape_empty">Eigenshape analysis — cumulative angle change along the contour</string>
+    <string name="tab_eigenshape_loading">Extracting eigenshape features…</string>
+
+    <string name="tab_relwarps">RelWarps</string>
+    <string name="tab_relwarps_subtitle">Bookstein 1991 — thin-plate spline relative warps analysis</string>
+    <string name="tab_relwarps_subtitle_user">User data %1$d rows × %2$d cols · each row as landmark config</string>
+    <string name="tab_relwarps_run">Run RelWarps</string>
+    <string name="tab_relwarps_empty">Relative warps analysis — affine + non-affine component decomposition</string>
+    <string name="tab_relwarps_loading">Fitting thin-plate splines…</string>
+
+    <string name="tab_ancestral">Ancestral state</string>
+    <string name="tab_ancestral_subtitle">Felsenstein 1985 — BM/OU model ancestral reconstruction</string>
+    <string name="adv_param_newick">Newick tree</string>
+    <string name="adv_param_newick_label">Newick tree text</string>
+    <string name="adv_param_newick_hint">((A:0.1,B:0.2):0.3,C:0.4);</string>
+    <string name="adv_param_traits">Trait values</string>
+    <string name="adv_param_traits_label">Trait values (A:0.5,B:0.7,...)</string>
+    <string name="adv_param_traits_hint">taxon:value, separated by comma/newline</string>
+    <string name="adv_newick_default">((A:0.1,B:0.2):0.3,(C:0.4,D:0.5):0.6,E:0.7);</string>
+    <string name="adv_traits_default">A:0.5,B:0.6,C:0.7,D:0.8,E:0.9</string>
+    <string name="tab_ancestral_run">Run Ancestral</string>
+    <string name="tab_ancestral_empty">Ancestral state reconstruction — BM Brownian motion + OU Ornstein-Uhlenbeck</string>
+    <string name="tab_ancestral_loading">Reconstructing ancestral states…</string>
+
+    <string name="tab_phyloanova">PhyloANOVA</string>
+    <string name="tab_phyloanova_subtitle">Garland et al. 1993 — phylogenetic comparative ANOVA</string>
+    <string name="adv_param_groups">Groups</string>
+    <string name="adv_param_groups_label">Groups (A:grp1,B:grp2,...)</string>
+    <string name="adv_param_groups_hint">taxon:group, separated by comma/newline</string>
+    <string name="adv_groups_default">A:1,B:1,C:2,D:2,E:2</string>
+    <string name="tab_phyloanova_run">Run Phylo ANOVA</string>
+    <string name="tab_phyloanova_empty">Phylogenetic ANOVA — permutation test comparing group means</string>
+    <string name="tab_phyloanova_loading">Running Phylo ANOVA permutations…</string>
+
+    <string name="tab_she">SHE</string>
+    <string name="tab_she_subtitle">Buzas &amp; Hayek 1998 — species richness information analysis</string>
+    <string name="tab_she_subtitle_format">Buzas &amp;amp; Hayek 1998 · %1$d sample abundances</string>
+    <string name="tab_she_run">Run SHE</string>
+    <string name="tab_she_empty">SHE analysis — S species / H information / e evenness vs. sample size</string>
+    <string name="tab_she_loading">Cumulative SHE analysis…</string>
+
+    <string name="tab_abundance">Abundance</string>
+    <string name="tab_abundance_subtitle">Whittaker 1965 — species abundance distribution fitting</string>
+    <string name="tab_abundance_subtitle_user">User data %1$d rows × %2$d cols · selected col as abundance vector</string>
+    <string name="tab_abundance_subtitle_format">Whittaker 1965 · %1$d samples</string>
+    <string name="tab_abundance_run">Run Abundance</string>
+    <string name="tab_abundance_empty">Abundance distribution fitting — geometric / log / broken-stick / Zipf-Mandelbrot</string>
+    <string name="tab_abundance_loading">Fitting 4 distributions…</string>
+
+    <string name="tab_simper">SIMPER</string>
+    <string name="tab_simper_subtitle">Clarke 1993 — between-group species contribution decomposition</string>
+    <string name="tab_simper_run">Run SIMPER</string>
+    <string name="tab_simper_empty">SIMPER — average dissimilarity + species contribution %</string>
+    <string name="tab_simper_loading">SIMPER decomposition…</string>
+
+    <string name="tab_spectral">Spectral</string>
+    <string name="tab_spectral_subtitle">Lomb-Scargle periodogram — unevenly-sampled period detection</string>
+    <string name="tab_spectral_subtitle_user">User data %1$d rows × %2$d cols · first 2 cols as (time, value)</string>
+    <string name="tab_spectral_run">Run Spectral</string>
+    <string name="tab_spectral_empty">Lomb-Scargle spectrum — find dominant period in uneven time series</string>
+    <string name="tab_spectral_loading">Computing Lomb-Scargle…</string>
+
+    <string name="tab_ripley">Ripley K</string>
+    <string name="tab_ripley_subtitle">Ripley 1977 — 2D spatial point-pattern analysis</string>
+    <string name="tab_ripley_subtitle_user">User data %1$d rows × %2$d cols · first 2 cols as (x, y) coords</string>
+    <string name="tab_ripley_run">Run Ripley K</string>
+    <string name="tab_ripley_empty">Ripley K function — complete spatial randomness (CSR) test</string>
+    <string name="tab_ripley_loading">Estimating Ripley K envelope…</string>
+
+    <string name="tab_rose">Rose diagram</string>
+    <string name="tab_rose_subtitle">Azimuth binning — paleocurrent / tectonic stress analysis</string>
+    <string name="tab_rose_subtitle_user">User data %1$d rows × %2$d cols · selected col as angles</string>
+    <string name="tab_rose_run">Run Rose</string>
+    <string name="tab_rose_empty">Rose diagram binning — angular distribution + length weighting</string>
+    <string name="tab_rose_loading">Binning rose…</string>
+
+    <string name="tab_impute">Impute</string>
+    <string name="tab_impute_subtitle">Missing value imputation — mean / median / KNN / MICE</string>
+    <string name="tab_impute_subtitle_format">Impute missing · %1$d rows of data</string>
+    <string name="tab_impute_run">Run Impute</string>
+    <string name="tab_impute_empty">Missing value imputation — 4 methods compared</string>
+    <string name="tab_impute_loading">Imputing…</string>
+
+    <string name="tab_transform">Transform</string>
+    <string name="tab_transform_subtitle">Hellinger / log / sqrt / Box-Cox</string>
+    <string name="tab_transform_subtitle_format">Hellinger / log / sqrt · %1$d rows of data</string>
+    <string name="tab_transform_run">Run Transform</string>
+    <string name="tab_transform_empty">Data transformation — 4 common ecological transforms</string>
+    <string name="tab_transform_loading">Transforming…</string>
+
+    <string name="tab_subset">Subset</string>
+    <string name="tab_subset_subtitle">Row / column slicing — large-dataset sampling</string>
+    <string name="tab_subset_run">Run Subset</string>
+    <string name="tab_subset_empty">Data slicing — extract sub-matrix by row / column index</string>
+    <string name="tab_subset_loading">Slicing…</string>
+
+    <string name="tab_missing">Missing</string>
+    <string name="tab_missing_subtitle">Missing-value statistics — row / column missing-rate heatmap</string>
+    <string name="tab_missing_subtitle_format">Missing value summary · %1$d rows of data</string>
+    <string name="tab_missing_run">Run Missing</string>
+    <string name="tab_missing_empty">Missing-value summary — missing rate + pattern + position</string>
+    <string name="tab_missing_loading">Analyzing missing values…</string>
+
+    <string name="tab_pca_label">PCA</string>
+    <string name="tab_pcoa_label">PCoA</string>
+    <string name="tab_nmds_label">NMDS</string>
+
+    <!-- AdvancedAnalysisScreen 24 Tab subtitles (shown in scrollable tab row alongside name) -->
+    <string name="adv_tab_anosim_subtitle">between-group similarity</string>
+    <string name="adv_tab_permanova_subtitle">permutational MANOVA</string>
+    <string name="adv_tab_cca_subtitle">canonical correspondence</string>
+    <string name="adv_tab_lda_subtitle">linear discriminant</string>
+    <string name="adv_tab_univariate_subtitle">univariate stats</string>
+    <string name="adv_tab_beta_subtitle">beta diversity</string>
+    <string name="adv_tab_coniss_subtitle">constrained clustering</string>
+    <string name="adv_tab_cohort_subtitle">cohort survival</string>
+    <string name="adv_tab_allometry_subtitle">allometry</string>
+    <string name="adv_tab_efa_subtitle">elliptic Fourier</string>
+    <string name="adv_tab_eigenshape_subtitle">eigenshape</string>
+    <string name="adv_tab_relwarps_subtitle">relative warps</string>
+    <string name="adv_tab_ancestral_subtitle">ancestral states</string>
+    <string name="adv_tab_phyloanova_subtitle">phylogenetic ANOVA</string>
+    <string name="adv_tab_she_subtitle">Buzas &amp; Hayek</string>
+    <string name="adv_tab_abundance_subtitle">species abundance</string>
+    <string name="adv_tab_simper_subtitle">between-group contribution</string>
+    <string name="adv_tab_spectral_subtitle">Lomb-Scargle</string>
+    <string name="adv_tab_ripley_subtitle">spatial point pattern</string>
+    <string name="adv_tab_rose_subtitle">rose diagram</string>
+    <string name="adv_tab_impute_subtitle">missing imputation</string>
+    <string name="adv_tab_transform_subtitle">data transform</string>
+    <string name="adv_tab_subset_subtitle">data slicing</string>
+    <string name="adv_tab_missing_subtitle">missing summary</string>
+    <string name="adv_tab_dtw_subtitle">DTW</string>
+    <string name="adv_tab_paleoenv_subtitle">Paleoenv</string>
+    <string name="tab_dtw">DTW dynamic time warping</string>
+    <string name="tab_dtw_user">User data %1$d rows × %2$d cols · pick 2 cols as 2 sequences</string>
+    <string name="tab_dtw_run">Run DTW</string>
+    <string name="tab_dtw_empty">Sakoe-Chiba 1978 — optimal alignment of unequal-length sequences</string>
+    <string name="tab_paleoenv">Paleoenv paleo-environment</string>
+    <string name="tab_paleoenv_user">User data %1$d rows × %2$d cols · CA/CCA reconstruction</string>
+    <string name="tab_paleoenv_run">Run Paleoenv</string>
+    <string name="tab_paleoenv_empty">Quantitative paleo-environment reconstruction (CA / CCA)</string>
+
+    <!-- StratigraphyScreen -->
+    <string name="strat_title">Stratigraphy</string>
+    <string name="strat_tab_coniss">CONISS</string>
+    <string name="strat_tab_spectral">Spectral</string>
+    <string name="strat_tab_isotope">Isotope</string>
+    <string name="strat_tab_markov">Markov</string>
+    <string name="strat_tab_rose">Rose</string>
+    <string name="strat_user_matrix">User data %1$d rows × %2$d cols</string>
+    <string name="strat_coniss_title">CONISS constrained clustering</string>
+    <string name="strat_coniss_run">Run CONISS</string>
+    <string name="strat_coniss_empty">Constrained incremental clustering on user matrix</string>
+    <string name="strat_spectral_user">User data %1$d rows × %2$d cols · first 2 cols as (time, value)</string>
+    <string name="strat_spectral_run">Run Lomb-Scargle</string>
+    <string name="strat_spectral_empty">Periodogram for unevenly-sampled time series</string>
+    <string name="strat_isotope_user">User data %1$d rows × %2$d cols · 3 cols (time/δ13C/δ18O)</string>
+    <string name="strat_isotope_run">Run Isotope</string>
+    <string name="strat_isotope_empty">Isotope trend + excursion detection + moving average</string>
+    <string name="strat_markov_user">User data %1$d rows · col 0 as facies sequence</string>
+    <string name="strat_markov_run">Run Markov</string>
+    <string name="strat_markov_empty">Markov chain transition probabilities for facies</string>
+    <string name="strat_rose_user">User data %1$d rows × %2$d cols · pick col as angles</string>
+    <string name="strat_rose_run">Run Rose</string>
+    <string name="strat_rose_empty">Rose diagram for directional data</string>
+    <string name="strat_n_zones">Zones</string>
+    <string name="strat_n_freqs">Frequencies</string>
+    <string name="strat_window">Window</string>
+    <string name="strat_tab_correlation">Correlation</string>
+    <string name="strat_tab_biostrat">Biostrat</string>
+    <string name="strat_tab_arma">ARMA</string>
+    <string name="strat_correlation_title">Stratigraphic correlation</string>
+    <string name="strat_correlation_user">User-supplied 2+ sections (depth, age)</string>
+    <string name="strat_correlation_run">Run correlation</string>
+    <string name="strat_correlation_empty">Multi-section depth-age curve correlation</string>
+    <string name="strat_biostrat_title">Biostratigraphy</string>
+    <string name="strat_biostrat_user">User-supplied taxon FAD/LAD ranges</string>
+    <string name="strat_biostrat_run">Run</string>
+    <string name="strat_biostrat_empty">UA (Unitary Associations) / RASC (Ranking And Scaling)</string>
+    <string name="strat_biostrat_method">Method</string>
+    <string name="strat_arma_title">ARMA time-series forecast</string>
+    <string name="strat_arma_user">User-supplied time series</string>
+    <string name="strat_arma_run">Run ARMA</string>
+    <string name="strat_arma_empty">Box-Jenkins ARMA(p, q) — trend / cycle / residual</string>
+    <string name="strat_spectral_title">Lomb-Scargle spectrum</string>
+    <string name="strat_isotope_title">Isotope trend</string>
+    <string name="strat_markov_title">Markov chain</string>
+    <string name="strat_rose_title">Rose diagram</string>
+    <string name="strat_subtitle">CONISS clustering · Lomb-Scargle spectral analysis · isotopes</string>
+    <string name="strat_spectral_desc">Detect periodic signals from unevenly-sampled time series — ideal for fossil-abundance data</string>
+    <string name="strat_btn_demo">Generate demo spectrum</string>
+    <string name="strat_loading">Computing Lomb-Scargle spectrum…</string>
+    <string name="strat_wait_desc">Spectral analysis: periodicity detection, Milankovitch cycles, etc.</string>
+    <string name="strat_more_tools">More stratigraphy tools</string>
+    <string name="strat_tool_coniss">CONISS constrained incremental clustering — in Advanced analysis → CONISS</string>
+    <string name="strat_tool_rose">Directional statistics (Mean Angle / V test) — in Advanced analysis → Rose</string>
+    <string name="strat_tool_isotope">Isotope δ¹³C / δ¹⁸O series analysis — isotope API ready</string>
+    <string name="strat_tool_markov">Markov-chain state transitions — markov_run API ready</string>
+    <string name="strat_spectrum_result">Spectrum result</string>
+    <string name="strat_peak_period_format">Peak period: %1$.2f (time units)</string>
+    <string name="strat_chip_peak">Peak</string>
+    <string name="strat_chip_period">Period</string>
+    <string name="strat_chip_count">Bins</string>
+    <string name="strat_x_label">Frequency</string>
+
+    <!-- Generic components -->
+    <string name="value_yes">Yes</string>
+    <string name="value_no">No</string>
+    <string name="value_none">—</string>
+    <string name="value_dash">—</string>
+    <string name="format_no_data">No data</string>
+    <string name="format_row_index">Row %1$d</string>
+    <string name="newick_parse_error">Newick parse failed: check parentheses matching and branch-length format</string>
+    <string name="newick_empty_tree">Empty tree (no leaves)</string>
+    <string name="plot_reset_hint">Pinch to zoom · Drag to pan · Double-tap to reset</string>
+    <string name="plot_point_format">(%1$s, %2$s) · %3$s</string>
+    <string name="plot_show_labels">Show labels</string>
+    <string name="plot_hide_labels">Hide labels</string>
+    <string name="table_copied">Copied %1$d rows × %2$d cols to clipboard</string>
+    <string name="action_copy_all">Copy all</string>
+    <string name="table_copied_one_row">Copied 1 row to clipboard</string>
+    <string name="table_copied_one_cell">Copied 1 cell to clipboard</string>
+    <string name="table_sort_asc">↑</string>
+    <string name="table_sort_desc">↓</string>
+    <string name="table_row_count_format">%1$d rows × %2$d cols</string>
+    <string name="table_col_copied_format">%1$s (%2$d) → clipboard</string>
+    <string name="result_expand">Expand</string>
+    <string name="result_collapse">Collapse</string>
+    <string name="result_truncated_format">…%1$d more (%2$s)</string>
+
+    <!-- MorphometricsScreen -->
+    <string name="morpho_title">Morphometrics</string>
+    <string name="morpho_subtitle">Procrustes (GPA) · Thin-plate spline (TPS) · Deformation visualization</string>
+    <string name="morpho_tab_2d">2D GPA</string>
+    <string name="morpho_tab_3d">3D GPA</string>
+    <string name="morpho_tab_tps">TPS</string>
+    <string name="morpho_tab_3d_gpa">3D GPA</string>
+    <string name="morpho_tab_3d_tps">3D TPS</string>
+    <string name="morpho_gpa3d_title">3D GPA morphometrics</string>
+    <string name="morpho_gpa3d_user">User data %1$d rows × %2$d cols · each row as (n/3, 3) landmark</string>
+    <string name="morpho_gpa3d_run">Run 3D GPA</string>
+    <string name="morpho_gpa3d_empty">3D Generalized Procrustes Analysis (Gower 1975)</string>
+    <string name="morpho_tps3d_title">3D TPS deformation</string>
+    <string name="morpho_tps3d_user">User data %1$d rows × %2$d cols · row 0/1 as source/target</string>
+    <string name="morpho_tps3d_run">Run 3D TPS</string>
+    <string name="morpho_tps3d_empty">Thin-Plate Spline (Bookstein 1989) — 3D warp</string>
+    <string name="morpho_gpa_2d_title">2D Procrustes Analysis (GPA)</string>
+    <string name="morpho_gpa_3d_title">3D Procrustes Analysis (GPA3D)</string>
+    <string name="morpho_gpa_desc">Align multiple samples\' landmark points to a common coordinate frame, removing translation/rotation/scale differences</string>
+    <string name="morpho_demo_landmarks">Use demo data (4 trilobite specimens × 8 landmarks)</string>
+    <string name="morpho_run_gpa">Run GPA</string>
+    <string name="morpho_reset">Reset</string>
+    <string name="morpho_loading">GPA iterative alignment…</string>
+    <string name="morpho_wait_title">Ready to run</string>
+    <string name="morpho_wait_desc">GPA iteratively fits Procrustes to find the consensus shape across all samples</string>
+    <string name="morpho_gpa_result_title">GPA alignment result</string>
+    <string name="morpho_result_meta">%1$d specimens × %2$d landmarks (%3$s)</string>
+    <string name="morpho_dim_2d">2D</string>
+    <string name="morpho_dim_3d">3D</string>
+    <string name="morpho_specimen_n">Specimen %1$d</string>
+    <string name="morpho_centroid_size_format">Centroid size = %1$.3f</string>
+    <string name="morpho_projection_format">%1$s-%2$s projection</string>
+    <string name="morpho_no_data">No data</string>
+    <string name="morpho_tps_title">Thin-plate spline (TPS)</string>
+    <string name="morpho_tps_desc">Phase 3 not yet available. Requires draggable reference points / live deformation grid. Please use the desktop PaleoAST</string>
+
+    <!-- DiversityScreen -->
+    <string name="div_title">Ecology</string>
+    <string name="div_subtitle">Shannon / Simpson / Chao1 / Pielou + rarefaction curve</string>
+    <string name="div_no_data_title">No data loaded</string>
+    <string name="div_no_data_desc">Load abundance data from the Data tab first, then return here</string>
+    <string name="div_run">Run</string>
+    <string name="div_reset">Reset</string>
+    <string name="div_loading">Computing diversity indices…</string>
+    <string name="div_wait_title">Ready to run</string>
+    <string name="div_wait_desc">Computes per-sample/per-assemblage diversity indices, suitable for presence/absence or abundance matrices</string>
+    <string name="div_avg_title">Mean diversity indices</string>
+    <string name="div_avg_subtitle">Average over %1$d samples/assemblages</string>
+    <string name="div_chip_shannon">Shannon H\'</string>
+    <string name="div_chip_simpson">Simpson 1-D</string>
+    <string name="div_chip_chao1">Chao1</string>
+    <string name="div_chip_pielou">Pielou J</string>
+    <string name="div_chip_margalef">Margalef</string>
+    <string name="div_per_sample">Per-sample (first 10)</string>
+    <string name="div_rarefaction_title">Rarefaction curve</string>
+    <string name="div_rarefaction_subtitle">Based on sample 1 — expected richness vs sample size</string>
+    <string name="div_x_label">Sample size (N)</string>
+    <string name="div_row_format">H\'=%1$s  D=%2$s  S=%3$d</string>
+
+    <!-- MacroEvoScreen -->
+    <string name="macro_title">Macroevolution</string>
+    <string name="macro_tab_fbd">FBD</string>
+    <string name="macro_tab_dynamics">Dynamics</string>
+    <string name="macro_tab_evorate">Evo rate</string>
+    <string name="macro_tab_extinction">Extinction</string>
+    <string name="macro_fbd_params">FBD config: t=%1$.0fMa λ=%2$s μ=%3$s ψ=%4$s</string>
+    <string name="macro_fbd_loading">FBD simulation…</string>
+    <string name="macro_fbd_result_title">FBD simulation result (user-configured)</string>
+    <string name="macro_dynamics_user">User data %1$d rows × %2$d cols · first 2 cols as (time, diversity)</string>
+    <string name="macro_dynamics_run">Run Dynamics</string>
+    <string name="macro_dynamics_title">Diversity dynamics</string>
+    <string name="macro_dynamics_empty">Curve fitting for diversity time series (logistic / exponential / linear)</string>
+    <string name="macro_evorate_user">User data %1$d rows × %2$d cols · pick col %3 as trait (1D)</string>
+    <string name="macro_evorate_run">Run Evolution Rate</string>
+    <string name="macro_evorate_title">Evolution rate</string>
+    <string name="macro_evorate_empty">Multivariate evolution rate from user time series</string>
+    <string name="macro_extinction_user">User-entered %1$d LAD positions</string>
+    <string name="macro_extinction_run">Run Extinction CI</string>
+    <string name="macro_extinction_title">Extinction confidence interval</string>
+    <string name="macro_extinction_empty">Extinction rate CI from LAD positions (Marshall 1990)</string>
+    <string name="macro_time_span">Time span (Ma)</string>
+    <string name="macro_birth_rate">Birth rate λ</string>
+    <string name="macro_death_rate">Death rate μ</string>
+    <string name="macro_fossil_rate">Sampling rate ψ</string>
+    <string name="macro_seed">Random seed</string>
+    <string name="macro_model">Model</string>
+    <string name="macro_sampling_interval">Sampling interval</string>
+    <string name="macro_detection_prob">Detection prob</string>
+    <string name="macro_lads_hint">LAD positions (comma-separated): %1$s</string>
+    <string name="macro_tab_survival">Survival</string>
+    <string name="macro_survival_title">Survival analysis</string>
+    <string name="macro_survival_user">%1$s — user input (time, event) data</string>
+    <string name="macro_survival_run">Run</string>
+    <string name="macro_survival_empty">Kaplan-Meier / Log-rank / Cox PH (user input)</string>
+    <string name="macro_survival_subanalysis">Sub-analysis</string>
+    <string name="macro_survival_km">Kaplan-Meier</string>
+    <string name="macro_survival_logrank">Log-rank</string>
+    <string name="macro_survival_cox">Cox PH</string>
+    <string name="macro_subtitle">FBD simulation · cohort survival · diversity dynamics · evolutionary rates</string>
+    <string name="macro_fbd_title">FBD fossilized birth-death process</string>
+    <string name="macro_fbd_run">Run FBD</string>
+    <string name="macro_fbd_empty">FBD (Fossilized Birth-Death) Gillespie simulation — user-configured params</string>
+    <string name="macro_fbd_desc">Fossil preservation + birth-death stochastic simulation — watch lineage diversity change over time</string>
+    <string name="macro_run_fbd">Run FBD simulation</string>
+    <string name="macro_loading">FBD Monte Carlo simulation…</string>
+    <string name="macro_wait_title">Ready to run</string>
+    <string name="macro_wait_desc">FBD (Fossilized Birth-Death) simulates lineage diversity + fossil sampling</string>
+    <string name="macro_result_title">FBD simulation result</string>
+    <string name="macro_result_meta">%1$d time steps  ·  peak diversity %2$d</string>
+    <string name="macro_chip_peak">Peak</string>
+    <string name="macro_chip_final">Final</string>
+    <string name="macro_chip_occurrences">Occurrences</string>
+    <string name="macro_chip_duration">Duration</string>
+    <string name="macro_duration_format">%1$.1f Ma</string>
+    <string name="macro_x_label">Time (Ma)</string>
+
+    <!-- PhylogenyScreen -->
+    <string name="phylo_title">Phylogeny</string>
+    <string name="phylo_tab_upgma">UPGMA</string>
+    <string name="phylo_tab_nj">NJ</string>
+    <string name="phylo_tab_newick">Newick</string>
+    <string name="phylo_upgma_title">UPGMA phylogenetic tree</string>
+    <string name="phylo_upgma_user_hint">User data %1$d rows · first N cols auto-used as distance matrix</string>
+    <string name="phylo_dist_matrix_label">Distance matrix (rows comma-separated)</string>
+    <string name="phylo_dist_matrix_hint">0.0,1.5,2.3
+1.5,0.0,1.8
+2.3,1.8,0.0</string>
+    <string name="phylo_nj_title">Neighbor-Joining phylogenetic tree</string>
+    <string name="phylo_nj_user_hint">User data %1$d rows · first N cols auto-used as distance matrix</string>
+    <string name="phylo_newick_title">Parse Newick text</string>
+    <string name="phylo_newick_input_label">Newick text</string>
+    <string name="phylo_newick_default">((A:0.1,B:0.2):0.3,(C:0.4,D:0.5):0.6,E:0.7);</string>
+    <string name="phylo_run_upgma">Run UPGMA</string>
+    <string name="phylo_run_nj">Run NJ</string>
+    <string name="phylo_run_parse">Parse Newick</string>
+    <string name="phylo_tab_parsimony">Parsimony</string>
+    <string name="phylo_tab_consensus">Consensus</string>
+    <string name="phylo_tab_pic">PIC</string>
+    <string name="phylo_tab_blomberg">Blomberg K</string>
+    <string name="phylo_parsimony_title">Fitch parsimony score</string>
+    <string name="phylo_parsimony_user">User-supplied Newick tree + discrete character sequences</string>
+    <string name="phylo_parsimony_run">Compute parsimony</string>
+    <string name="phylo_parsimony_empty">Fitch 1981 — minimum number of changes</string>
+    <string name="phylo_consensus_title">Consensus tree (Strict / Majority-rule)</string>
+    <string name="phylo_consensus_user">User-supplied 2+ Newick trees</string>
+    <string name="phylo_consensus_run">Compute consensus</string>
+    <string name="phylo_consensus_empty">Derive shared topology from multiple trees</string>
+    <string name="phylo_consensus_threshold">Threshold</string>
+    <string name="phylo_parsimony_data_hint">Data loaded: %1$d rows (can paste into sequences field)</string>
+    <string name="phylo_newick_hint">((A:0.1,B:0.2):0.3,C:0.4);</string>
+    <string name="phylo_pic_title">Phylogenetic Independent Contrasts (PIC)</string>
+    <string name="phylo_pic_user">Newick tree + continuous traits (in leaf order)</string>
+    <string name="phylo_pic_traits_label">Traits (each line: name,value)</string>
+    <string name="phylo_pic_traits_hint">A,2.3\nB,3.1\nC,1.8\nD,4.2\nE,2.9</string>
+    <string name="phylo_pic_run">Compute PIC</string>
+    <string name="phylo_pic_empty">Felsenstein 1985 — independent contrasts after removing phylogenetic autocorrelation</string>
+    <string name="phylo_blomberg_title">Blomberg K phylogenetic signal</string>
+    <string name="phylo_blomberg_user">Newick tree + continuous traits + permutation test</string>
+    <string name="phylo_blomberg_n_perm">Permutations</string>
+    <string name="phylo_blomberg_run">Compute K</string>
+    <string name="phylo_blomberg_empty">Blomberg et al. 2003 — trait vs phylogeny correlation (K&gt;1 = strong phylogenetic conservatism)</string>
+    <string name="phylo_tree_title">Phylogenetic tree</string>
+    <string name="phylo_n_taxa_format">Leaves: %1$d</string>
+    <string name="phylo_newick_label">Newick: %1$s</string>
+    <string name="phylo_subtitle">UPGMA distance-based tree building — from distance matrix or Newick text</string>
+    <string name="phylo_matrix_meta">%1$d taxa  ·  %2$d×%3$d distance matrix</string>
+    <string name="phylo_reset">Reset</string>
+    <string name="phylo_loading">UPGMA clustering…</string>
+    <string name="phylo_wait_title">Ready to run</string>
+    <string name="phylo_wait_desc">UPGMA (Unweighted Pair Group Method with Arithmetic Mean) is the most common distance-based tree-building method</string>
+
+    <!-- ExportRepository (export report) -->
+    <string name="exp_share_subject">Share %1$s</string>
+    <string name="exp_report_title">PaleoAST analysis report</string>
+    <string name="exp_heading_overview">Data overview</string>
+    <string name="exp_overview_content">Shape: %1$d rows × %2$d cols\nColumns: %3$s\nRows (first 5): %4$s</string>
+    <string name="exp_heading_pca">PCA analysis</string>
+    <string name="exp_pca_content">Method: %1$s\nPC1 explained: %2$.2f%%\nPC2 explained: %3$.2f%%\nCumulative (PC1+PC2): %4$.2f%%</string>
+    <string name="exp_heading_diversity">Diversity indices (mean)</string>
+    <string name="exp_diversity_content">Sample count: %1$d\nShannon H\': %2$.3f\nSimpson 1-D: %3$.3f\nChao1: %4$.1f\nPielou J: %5$.3f</string>
+
+    <!-- AppRepository (import/error) -->
+    <string name="app_repo_unsupported_format">File \'%1$s\' is not a tabular format (looks like %2$s). Please use the matching module to import.</string>
+    <string name="app_repo_magic_mismatch">File \'%1$s\' does not match extension \'%2$s\' (detected %3$s). Please use the correct module, or rename the file.</string>
+    <string name="app_repo_empty_file">File \'%1$s\' is empty and cannot be imported.</string>
+    <string name="app_repo_io_error">Failed to read file \'%1$s\': %2$s. Check storage space / permissions / whether the file is locked by another app.</string>
+    <string name="app_repo_permission_denied">Permission denied for file \'%1$s\'. Check Storage permission in system settings, or re-select the file.</string>
+    <string name="app_repo_oom">File \'%1$s\' is too large for available memory. Try splitting the file or reducing the number of columns.</string>
+    <string name="app_repo_invalid_uri">Invalid file URI \'%1$s\': %2$s. Please re-select the file.</string>
+
+    <!-- DemoData (internal error) -->
+    <string name="demo_pair_error">Each pair must contain 2 numbers: %1$s</string>
+
+    <!-- LazyTable (usage hint) -->
+    <string name="table_hint">· long-press row = copy row  ·  click cell = copy cell  ·  click header = sort  ·  long-press header = copy column</string>
+    <string name="table_view_50">50 rows</string>
+    <string name="table_view_200">200 rows</string>
+    <string name="table_view_all">All</string>
+
+    <!-- ChangelogScreen (What's New) -->
+    <string name="changelog_badge_new">NEW</string>
+    <string name="changelog_share">Share Update</string>
+    <string name="changelog_share_subject_format">PaleoAST Android v%1$s released</string>
+    <string name="changelog_share_body_format">PaleoAST Android v%1$s is out. See in-app Changelog screen for details.</string>
+    <string name="changelog_v072_title">v0.7.2 · "Professional-Grade Engineering Polish"</string>
+    <string name="changelog_v072_section1">P0 Fixes</string>
+    <string name="changelog_v072_item1">FileTypeDetector magic-number validation — reject misnamed Newick/XLSX</string>
+    <string name="changelog_v072_item2">LazyTable long-press haptic + 200ms visual flash</string>
+    <string name="changelog_v072_item3">ScatterPlot n>1000 uses drawPoints batch render (5x faster)</string>
+    <string name="changelog_v072_section2">Engineering</string>
+    <string name="changelog_v072_item4">ABI splits — single-arch APK 22-26 MB (35-43%% smaller than 39.66 MB universal)</string>
+    <string name="changelog_v072_item5">24 Advanced Tabs now use AutoChart (5 viz types auto-selected)</string>
+    <string name="changelog_v072_item6">4 new Android Instrumentation tests (22 cases)</string>
+    <string name="changelog_v072_item7">Startup Profile for cold-start optimization</string>
+    <string name="changelog_v072_item8">Chaquopy Python lazy import (numpy/scipy deferred to first callApi)</string>
+    <string name="changelog_v072_section3">Testing</string>
+    <string name="changelog_v072_item9">Unit tests 147 → 217 (+47%) — Test/Code 0.16 → 0.23</string>
+    <string name="changelog_v072_item10">KnownVulnerabilitiesTest (6 cases) — lightweight CVE scan</string>
+    <string name="changelog_v072_item11">macrobenchmark module framework ready (needs real device to run)</string>
+
+    <!-- v0.7.3 (2026-08-12) — Industrial pipeline + test coverage 0.43 -->
+    <string name="changelog_v073_title">v0.7.3 — "Industrial pipeline + Test/Code to 0.43"</string>
+    <string name="changelog_v073_section1">CI / Static Analysis</string>
+    <string name="changelog_v073_item1">GitHub Actions CI — Ubuntu · JDK 17 · assembleDebug + testDebugUnitTest + lintDebug</string>
+    <string name="changelog_v073_item2">Release workflow — tag-triggered 4-ABI APK + AAB + SHA256 + GitHub Release</string>
+    <string name="changelog_v073_item3">PR / Issue templates — i18n / KDoc / pytest checklist enforced</string>
+    <string name="changelog_v073_item4">detekt 1.23.7 static analysis + baseline — new violations fail the build</string>
+    <string name="changelog_v073_section2">Test coverage (329 cases, +51%%)</string>
+    <string name="changelog_v073_item5">ModelsSerializationTest 20 cases — full fromMap 9 defensive paths</string>
+    <string name="changelog_v073_item6">RecentProjectListLogicTest 15 cases — list JSON + unicode + dedup</string>
+    <string name="changelog_v073_item7">AnalysisResultMappingTest 13 cases — sealed class + variance + map chain</string>
+    <string name="changelog_v073_item8">StringResourceParityTest 10 cases — zh/en 1:1 + format placeholder parity</string>
+    <string name="changelog_v073_item9">AppRepositoryStateTest 10 cases — StateFlow transitions + async setter side effects</string>
+    <string name="changelog_v073_section3">KDoc + Engineering</string>
+    <string name="changelog_v073_item10">Public API KDoc polish (all AppRepository / AnalysisRepository setters)</string>
+    <string name="changelog_v073_item11">Test/Code 0.23 → 0.43 — far beyond 0.30 industrial threshold, in 0.40-0.50 excellent range</string>
+    <string name="changelog_v080_title">v0.8.0 · "All fixes: 24 real-data tabs + 14 P2 algorithms + 7 orphan APIs"</string>
+    <string name="changelog_v080_item1">P0: 15/24 Advanced Tabs now use AppRepository.data (replacing DemoData feed)</string>
+    <string name="changelog_v080_item2">P0: Stratigraphy/MacroEvo/Phylogeny 3 screens rewritten with real data + user input</string>
+    <string name="changelog_v080_item3">P0: Ancestral/PhyloAnova Tabs add Newick + trait + group text inputs</string>
+    <string name="changelog_v080_item4">P1: Removed Python duplicate defs (lda_run / newick_parse), enable strict validation</string>
+    <string name="changelog_v080_item5">P1: 5 orphan APIs wired to UI (evolutionRateRun / isotopeSeries / markovRun / diversityDynamics / extinctionConfidence)</string>
+    <string name="changelog_v080_item6">P2: Ported 14 desktop modules → 15 new APIs (DTW/Paleoenv/Fitch/Heuristic/Consensus/Survival/Correlation/Biostrat/ARMA/Morpho3D)</string>
+    <string name="changelog_v080_item7">P2: MorphometricsScreen adds 3D GPA + 3D TPS Tabs</string>
+    <string name="changelog_v080_item8">P2: AdvancedAnalysisScreen adds DTW + Paleoenv Tabs</string>
+    <string name="changelog_v080_item9">345/345 Kotlin unit tests + 45/45 PC pytest + 24/24 PC script = 414/414 all passing</string>
+    <string name="changelog_v080_item10">i18n 728/728 zh/en 1:1 + versionCode 9→10, versionName 0.7.4→0.8.0</string>
+    <string name="error_no_data">No data (load from Data tab first)</string>
+    <string name="error_nj_min_taxa">NJ needs at least 3 taxa</string>
+    <string name="error_consensus_min_trees">Need at least 2 trees</string>
+    <string name="error_parsimony_min_seq">Need at least 1 sequence (taxon:state)</string>
+    <string name="error_newick_required">Please enter a Newick tree</string>
+    <string name="error_traits_min_3">Trait table needs at least 3 valid (name,value) pairs</string>
+    <string name="error_correlation_min_sections">Need at least 2 non-empty sections</string>
+    <string name="error_biostrat_min_taxa">Need at least 1 taxon with FAD/LAD range</string>
+    <string name="error_arma_min_data">Need at least 1 data point</string>
+    <string name="error_extinction_min_lads">Need at least 1 LAD position</string>
+    <string name="error_survival_g1_mismatch">G1 times/events length mismatch or empty</string>
+    <string name="error_cox_mismatch">times and covariates length mismatch</string>
+    <string name="error_dist_matrix_format">Distance matrix format error: need N×N symmetric matrix</string>
+    <string name="error_min_2_taxa">Need at least 2 taxa</string>
+    <string name="strat_correlation_s1_label">Section 1 (depth,age per line)</string>
+    <string name="strat_correlation_s2_label">Section 2 (depth,age per line)</string>
+    <string name="strat_biostrat_ranges_label">Ranges (taxon, FAD, LAD per line)</string>
+    <string name="strat_arma_series_label">Time series (comma-separated)</string>
+    <string name="strat_arma_p_label">p (AR order)</string>
+    <string name="strat_arma_q_label">q (MA order)</string>
+    <string name="macro_survival_g1_times">G1 times</string>
+    <string name="macro_survival_g1_events">G1 events (1=event, 0=censored)</string>
+    <string name="macro_survival_g2_times">G2 times</string>
+    <string name="macro_survival_g2_events">G2 events</string>
+    <string name="macro_survival_covariates">Covariate matrix (each row = 1 subject, comma-separated covariates)</string>
+    <string name="phylo_parsimony_sequences_label">Sequences (taxon:state,...)</string>
+    <string name="phylo_consensus_newicks_label">Newick trees (one per line)</string>
+    <string name="adv_result_suffix">Result</string>
+    <string name="phylo_tree_a11y">Phylogenetic tree with %1$d taxa</string>
+    <string name="changelog_v080_section1">P0 all fixed</string>
+    <string name="changelog_v080_section2">P1 + P2 all fixed</string>
+    <string name="changelog_v080_section3">Verification and release</string>
+
+    <!-- v0.7.4 (2026-08-12) — Industrial-grade: drop demo, real catch, real group inference -->
+    <string name="changelog_v074_title">v0.7.4 — "Industrial-grade: drop demo, real catch, real group"</string>
+    <string name="changelog_v074_section1">Demo removed (P0)</string>
+    <string name="changelog_v074_item1">Deleted PCADemoScreen.kt (370 lines of demo code) — entire screen was demo</string>
+    <string name="changelog_v074_item2">HomeScreen \"Run PCA Demo\" button replaced with \"Start your analysis\" (guide to Data → Ordination → Export)</string>
+    <string name="changelog_v074_item3">DataViewScreen \"Try Demo Data\" button removed — real SAF import only</string>
+    <string name="changelog_v074_section2">catch tightened + real group inference</string>
+    <string name="changelog_v074_item4">AppRepository.importFile catch split into IOException / SecurityException / OutOfMemoryError / IllegalArgumentException — each surfaces a specific i18n hint</string>
+    <string name="changelog_v074_item5">ExportRepository 4 catches split into specific exceptions (file / permission / state)</string>
+    <string name="changelog_v074_item6">RecentProject JSON parse catches narrowed to org.json.JSONException</string>
+    <string name="changelog_v074_item7">DemoData.inferBinaryGroups/ThreeGroups now extract group from rowLabels alpha token (site_A_001 → A), with hard-split fallback</string>
+    <string name="changelog_v074_section3">Real verification + tests</string>
+    <string name="changelog_v074_item8">PC-side pytest real-run: 45 pytest + 24 script = 69 cases pass (Python 3.14 + numpy/scipy/sklearn)</string>
+    <string name="changelog_v074_item9">DemoDataInferenceTest 16 new cases (group inference / heuristics / mixed CJK / fallback)</string>
+
+    <!-- v0.7.1 — hardcoded Chinese version history snapshot -->
+    <string name="changelog_v071_title">P0 fixes + 24-Tab visualization + ABI splits + Android Instrumentation + Startup Profile</string>
+    <string name="changelog_v071_section1">🆕 P0 Fixes</string>
+    <string name="changelog_v071_item1">FileTypeDetector magic number validation + 30 tests</string>
+    <string name="changelog_v071_item2">LazyTable long-press haptic + 200ms visual flash</string>
+    <string name="changelog_v071_item3">ScatterPlot n>1000 switches to drawPoints batch rendering</string>
+    <string name="changelog_v071_section2">📦 ABI Splits</string>
+    <string name="changelog_v071_item4">splits.abi { arm64-v8a / armeabi-v7a / x86_64 }</string>
+    <string name="changelog_v071_item5">Single-arch APK 22-26 MB (35-43%% smaller than 39.66 MB universal)</string>
+    <string name="changelog_v071_item6">universal APK 39.68 MB (sideload fallback)</string>
+    <string name="changelog_v071_section3">📊 24-Tab Real Visualizations</string>
+    <string name="changelog_v071_item7">AutoChart auto-selects 5 viz types (heatmap/scatter/bar/line/histogram)</string>
+    <string name="changelog_v071_item8">LineChart / BarChart / Histogram new components</string>
+    <string name="changelog_v071_section4">🧪 Tests</string>
+    <string name="changelog_v071_item9">Unit 147 (90 → +57, +63%%)</string>
+    <string name="changelog_v071_item10">Android 22 (4 classes)</string>
+    <string name="changelog_v071_item11">PC pytest 72 (33+15+24)</string>
+
+    <!-- v0.7.0 -->
+    <string name="changelog_v070_title">Full industrial-grade + i18n + Accessibility + Keyboard + PDF + Heatmap + Crash Logger</string>
+    <string name="changelog_v070_section1">🎯 Complete i18n</string>
+    <string name="changelog_v070_item1">516 zh + 516 en 1:1 aligned (3-layer i18n model)</string>
+    <string name="changelog_v070_item2">24 Advanced Tabs all use i18n</string>
+    <string name="changelog_v070_section2">♿ Accessibility</string>
+    <string name="changelog_v070_item3">ScatterPlot / NewickCladogram / Ordination Biplot add contentDescription</string>
+    <string name="changelog_v070_item4">Keyboard nav: Advanced Tab ←/→ / Ordination ←/→</string>
+    <string name="changelog_v070_section3">📄 PDF Export</string>
+    <string name="changelog_v070_item5">PlotPdfExporter — Compose Canvas → A4 PDF</string>
+    <string name="changelog_v070_item6">AnalysisTab auto-connect export (24 Tabs zero-code change)</string>
+    <string name="changelog_v070_section4">🔥 Heatmap</string>
+    <string name="changelog_v070_item7">HeatmapView real rendering (bilinear interpolation + n>80 sub-sample)</string>
+    <string name="changelog_v070_item8">PCoA + Heatmap integrated distance matrix display</string>
+    <string name="changelog_v070_section5">🐛 CrashLogger</string>
+    <string name="changelog_v070_item9">Lightweight local crash log (no Firebase/Sentry, 100%% offline)</string>
+    <string name="changelog_v070_item10">Keeps last 5 crash-*.log files, business can actively call logNonFatal()</string>
+
+    <!-- v0.6.0 -->
+    <string name="changelog_v060_title">Industrial-grade UI + Complete Interaction</string>
+    <string name="changelog_v060_section1">🎨 Material 3 Theme Unified</string>
+    <string name="changelog_v060_item1">Amber + Teal palette + PlotPalette 10 colors</string>
+    <string name="changelog_v060_item2">Compose Navigation 5 top-level Tabs + 2 secondary</string>
+
+    <!-- v0.5.0 (i18n title already exists) -->
+    <string name="changelog_v050_section1">🎯 Refactor</string>
+    <string name="changelog_v050_item1">AnalysisTab common Composable extracted, 24 Tabs from 1659 → 644 lines (-60%%)</string>
+    <string name="changelog_v050_item2">Newick real parsing + NewickCladogram real topology + real branch lengths</string>
+    <string name="changelog_v050_item3">ErrorBoundary truly catches sub-scope coroutine exceptions (LocalErrorSink + CoroutineExceptionHandler)</string>
+    <string name="changelog_v050_item4">PreferencesRepository.addRecentProject timestamp-ordered (JSON serialization)</string>
+    <string name="changelog_v050_item5">DemoData factory extracted — 11 generators managing demo data for 24 Tabs</string>
+    <string name="changelog_v050_item6">Tab switch AnimatedContent fade (200-300ms)</string>
+    <string name="changelog_v050_item7">PCA loadings shape fixed (k × p) — Python implementation vs API comment inconsistency resolved</string>
+    <string name="changelog_v050_section2">🆕 New Features</string>
+    <string name="changelog_v050_item8">tps_parse / newick_load — file import auto-routes by extension (TPS/Newick use dedicated parsers)</string>
+    <string name="changelog_v050_item9">SAF file picker mime list expanded to 7 types</string>
+    <string name="changelog_v050_item10">AppRepository.importFile rejects wrong-type files with clear i18n error</string>
+    <string name="changelog_v050_section3">🆕 Tests</string>
+    <string name="changelog_v050_item11">NewickTest 15 cases (parser coverage)</string>
+    <string name="changelog_v050_item12">RecentProjectTest 5 cases (JSON serialization)</string>
+    <string name="changelog_v050_item13">BridgeEndToEndTest fixes 2 previously failing cases (fixture mismatch + PCA loadings)</string>
+
+    <!-- v0.4.1 -->
+    <string name="changelog_v041_title">Deep Code Review + Critical Bug Fixes</string>
+    <string name="changelog_v041_section1">🐛 Critical Bugs</string>
+    <string name="changelog_v041_item1">Bridge parsing crash (P0) — PyObject.toString() returns Python repr that JSONObject cannot parse. Whole app runtime cannot get data. Fixed by using PyObject.toJava(Map::class.java) for native conversion</string>
+    <string name="changelog_v041_item2">Theme switch ineffective (P0) — SettingsScreen did not receive themeMode/onThemeChange parameters</string>
+    <string name="changelog_v041_item3">PaleoASTApp internal onThemeChange self-loop (repeatedly writes DataStore)</string>
+    <string name="changelog_v041_item4">PCADemoScreen dead code + SheTab messy DoubleArray+ArrayList cleanup</string>
+    <string name="changelog_v041_section2">🆕 Tests</string>
+    <string name="changelog_v041_item5">BridgeConversionTest 8 cases (toKotlinValue / toKotlinMap various scenarios)</string>
+    <string name="changelog_v041_item6">ModelsFromBridgeTest 10 cases (Models.fromMap correctness on bridge output)</string>
+
+    <!-- v0.4.0 -->
+    <string name="changelog_v040_title">100%% Desktop-Aligned Port</string>
+    <string name="changelog_v040_section1">🎉 Major Update</string>
+    <string name="changelog_v040_item1">100%% algorithm alignment with desktop PaleoAST — 28 analysis APIs all available</string>
+    <string name="changelog_v040_item2">24 UI Tabs all wired (ScrollableTabRow)</string>
+    <string name="changelog_v040_section2">🆕 15 New Analysis APIs</string>
+    <string name="changelog_v040_item3">Morphometrics: efa_run / eigenshape_run / relative_warps_run</string>
+    <string name="changelog_v040_item4">Phylogeny: ancestral_states_run / phylo_anova_run</string>
+    <string name="changelog_v040_item5">Ecology: she_run / abundance_models_run</string>
+    <string name="changelog_v040_item6">Statistics: simper_run</string>
+    <string name="changelog_v040_item7">Stratigraphy: spectral_run (real Lomb-Scargle)</string>
+    <string name="changelog_v040_item8">Spatial: ripley_k_run / rose_diagram_run</string>
+    <string name="changelog_v040_item9">Data preprocessing: impute_missing_run / transform_run / subset_data_run / missing_summary_run</string>
+
+    <!-- v0.3.0 -->
+    <string name="changelog_v030_title">Full Version</string>
+    <string name="changelog_v030_section1">🎉</string>
+    <string name="changelog_v030_item1">9 new analysis UI screens: ANOSIM / PERMANOVA / CCA / LDA / Univariate / BetaDiv / CONISS / Cohort / Allometry</string>
+    <string name="changelog_v030_item2">24 new Python APIs (100%% desktop passing)</string>
+
+    <!-- v0.1.0 -->
+    <string name="changelog_v010_title">Initial Release</string>
+    <string name="changelog_v010_section1">🎉</string>
+    <string name="changelog_v010_item1">Kotlin + Chaquopy embedded Python kernel</string>
+    <string name="changelog_v010_item2">PCA / PCoA / NMDS / Diversity / Rarefaction / Matrix summary</string>
+    <string name="changelog_v010_item3">Material 3 UI + Compose navigation</string>
+    <string name="changelog_v010_item4">Chaquopy JNI integration (3 ABIs: arm64-v8a / armeabi-v7a / x86_64)</string>
+
+    <!-- Language settings -->
+    <string name="settings_language_title">Language / 语言</string>
+    <string name="settings_language_desc">Select app UI language (app restart required)</string>
+    <string name="settings_language_follow_system">Follow system (System default)</string>
+    <string name="settings_language_zh">简体中文</string>
+    <string name="settings_language_en">English</string>
+</resources>

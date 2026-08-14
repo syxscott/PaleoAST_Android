@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+        PaleoAST Android lint 配置
+
+        禁用的检查 (理由写在每个 id 后面):
+        - UnusedResources: Kotlin Color.kt 已经有等价的品牌色定义,
+                          colors.xml 重复定义保留作资源库 (未来可能 SplashScreen / Drawable 用)
+        - GradleDependency / NewerVersionAvailable: 已知, AGP 9.3.1 + Kotlin 2.0.21 + Compose BOM
+        - UseTomlInstead: 暂未迁移到 TOML, Gradle 10 之前不强制
+        - AndroidGradlePluginVersion: 固定 AGP 9.3.1, 不自动升级
+        - PluralsCandidate: values-en/strings.xml 用 "1 row" / "2 rows" 单复数, 简单格式已够用,
+                            暂不引入 <plurals> 资源 (会让 strings.xml 翻倍)
+        - Typos: "PC1" / "strat" 等术语在 PCA/古生物学是标准用法, 不是拼写错误
+    -->
+    <issue id="UnusedResources" severity="ignore" />
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="UseTomlInstead" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="OldTargetApi" severity="ignore" />
+    <issue id="ObsoleteSdkInt" severity="ignore" />
+    <issue id="PluralsCandidate" severity="ignore" />
+    <issue id="Typos" severity="ignore" />
+    <issue id="UseKtx" severity="ignore" />
+</lint>

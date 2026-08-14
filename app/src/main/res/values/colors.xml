@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand: 古生物地层色 — 暖琥珀 + 深青 -->
+    <color name="brand_amber_50">#FFFEF7E6</color>
+    <color name="brand_amber_100">#FFFEF0C7</color>
+    <color name="brand_amber_200">#FFFDE08A</color>
+    <color name="brand_amber_300">#FFFCCF4D</color>
+    <color name="brand_amber_400">#FFF9B91F</color>
+    <color name="brand_amber_500">#FFE0A411</color>
+    <color name="brand_amber_600">#FFB98008</color>
+    <color name="brand_amber_700">#FF8C5E04</color>
+    <color name="brand_amber_800">#FF5F3F02</color>
+    <color name="brand_amber_900">#FF3D2801</color>
+
+    <color name="brand_teal_50">#FFE6F6F5</color>
+    <color name="brand_teal_100">#FFC2EAE7</color>
+    <color name="brand_teal_200">#FF8FD5D0</color>
+    <color name="brand_teal_300">#FF52BAB3</color>
+    <color name="brand_teal_400">#FF1F9F97</color>
+    <color name="brand_teal_500">#FF0B7B75</color>
+    <color name="brand_teal_600">#FF065F5B</color>
+    <color name="brand_teal_700">#FF054A47</color>
+    <color name="brand_teal_800">#FF053634</color>
+    <color name="brand_teal_900">#FF022523</color>
+
+    <!-- Neutrals (深色) -->
+    <color name="neutral_950">#FF0A0B0E</color>
+    <color name="neutral_900">#FF12141A</color>
+    <color name="neutral_850">#FF1A1D25</color>
+    <color name="neutral_800">#FF222631</color>
+    <color name="neutral_700">#FF2E3340</color>
+    <color name="neutral_600">#FF475065</color>
+    <color name="neutral_500">#FF6B7488</color>
+    <color name="neutral_400">#FF8E96A8</color>
+    <color name="neutral_300">#FFB0B7C5</color>
+    <color name="neutral_200">#FFCFD4DE</color>
+    <color name="neutral_100">#FFE8EBF1</color>
+    <color name="neutral_50">#FFF6F8FB</color>
+    <color name="neutral_0">#FFFFFFFF</color>
+
+    <!-- 语义色 -->
+    <color name="status_error">#FFE04F4F</color>
+    <color name="status_warning">#FFF59E0B</color>
+    <color name="status_success">#FF22C55E</color>
+    <color name="status_info">#FF3B82F6</color>
+</resources>

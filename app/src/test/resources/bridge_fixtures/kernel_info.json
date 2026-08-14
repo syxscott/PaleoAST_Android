@@ -1,0 +1,8 @@
+{
+  "paleoast_version": "0.1.0",
+  "python_version": "3.14.6",
+  "numpy_version": "2.5.1",
+  "scipy_version": "1.18.0",
+  "sklearn_version": "1.9.0",
+  "platform": "Android (Chaquopy)"
+}
