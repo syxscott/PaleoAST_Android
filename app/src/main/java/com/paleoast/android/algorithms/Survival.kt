@@ -40,7 +40,7 @@ data class KmResult(
 }
 
 object KaplanMeier {
-    fun compute(durations: List<Double>, events: List<Int>): KmResult {
+    fun compute(durations: List<Double>, events: List<Int>): PaleoResult<KmResult> = PaleoResult.of("kaplan_meier.run") {
         val n = durations.size
         require(events.size == n)
         // pair (t, e) 并按 t 升序
@@ -76,7 +76,7 @@ object KaplanMeier {
             atRisk -= (d + c)
             i += d + c
         }
-        return KmResult(timePoints, survival, ciLower, ciUpper, n, nEvents, median)
+        KmResult(timePoints, survival, ciLower, ciUpper, n, nEvents, median)
     }
 }
 
@@ -96,12 +96,12 @@ data class LogRankResult(
 }
 
 object LogRank {
-    fun test(durations: List<Double>, events: List<Int>, groups: List<String>): LogRankResult {
+    fun test(durations: List<Double>, events: List<Int>, groups: List<String>): PaleoResult<LogRankResult> = PaleoResult.of("log_rank.run") {
         val n = durations.size
         require(events.size == n && groups.size == n)
         val uniqueGroups = groups.distinct()
         val g = uniqueGroups.size
-        if (g < 2) return LogRankResult(0.0, 0, 1.0, uniqueGroups)
+        if (g < 2) return@of LogRankResult(0.0, 0, 1.0, uniqueGroups)
         // 收集所有 unique event time
         val eventTimes = durations.indices.filter { events[it] == 1 }.map { durations[it] }.distinct().sorted()
         // O = sum_g d_g, E = sum_g d * (n_g / n)
@@ -139,7 +139,7 @@ object LogRank {
         var chiSq = 0.0
         for (i in 0 until g) for (j in 0 until g) chiSq += diff[i] * vInv[i][j] * diff[j]
         val pVal = 1.0 - SurvivalUtils.chiSquareCdf(chiSq.coerceAtLeast(0.0), (g - 1).toDouble())
-        return LogRankResult(chiSq, g - 1, pVal, uniqueGroups)
+        LogRankResult(chiSq, g - 1, pVal, uniqueGroups)
     }
 }
 

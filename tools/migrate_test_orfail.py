@@ -26,6 +26,10 @@ ALGOS = {
     "Gpa2D.run": "gpa2d.run",
     "Tps2D.fit": "tps2d.fit",
     "RelativeWarps.run": "relative_warps.run",
+    "TreeBuilders.upgma": "distance_upgma",
+    "TreeBuilders.neighborJoining": "nj.run",
+    "KaplanMeier.compute": "kaplan_meier.run",
+    "LogRank.test": "log_rank.run",
 }
 
 def find_call_end(lines, start_line_idx, start_col):

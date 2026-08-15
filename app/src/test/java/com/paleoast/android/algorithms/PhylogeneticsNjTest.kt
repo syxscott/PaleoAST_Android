@@ -51,7 +51,7 @@ class PhylogeneticsNjTest {
             listOf(4.0, 2.0, 0.0)
         )
         val labels = listOf("A", "B", "C")
-        val r = TreeBuilders.neighborJoining(dist, labels)
+        val r = TreeBuilders.neighborJoining(dist, labels).orFail("nj.run")
         assertEquals(3, countLeaves(r.newick))
         // 分支长度都应非负
         val bls = allBranchLengths(r.newick)
@@ -78,7 +78,7 @@ class PhylogeneticsNjTest {
             listOf(5.0, 5.0, 4.0, 0.0)
         )
         val labels = listOf("A", "B", "C", "D")
-        val r = TreeBuilders.neighborJoining(dist, labels)
+        val r = TreeBuilders.neighborJoining(dist, labels).orFail("nj.run")
         assertEquals(4, countLeaves(r.newick))
         // 分支长度非负
         for (bl in allBranchLengths(r.newick)) {
@@ -109,7 +109,7 @@ class PhylogeneticsNjTest {
             listOf(8.0, 8.0, 6.0, 4.5, 0.0)
         )
         val labels = listOf("A", "B", "C", "D", "E")
-        val r = TreeBuilders.neighborJoining(dist, labels)
+        val r = TreeBuilders.neighborJoining(dist, labels).orFail("nj.run")
         assertEquals(5, countLeaves(r.newick))
         // 关键: 所有分支长度都 ≥ 0 (修正后)
         for (bl in allBranchLengths(r.newick)) {
@@ -172,7 +172,7 @@ class PhylogeneticsNjTest {
             dist[i][j] = d; dist[j][i] = d
         }
         val labels = leaves.map { it.name }
-        val r = TreeBuilders.neighborJoining(dist.map { it.toList() }, labels)
+        val r = TreeBuilders.neighborJoining(dist.map { it.toList() }, labels).orFail("nj.run")
         assertEquals(5, countLeaves(r.newick))
         for (bl in allBranchLengths(r.newick)) {
             assertTrue("BL ≥ 0: $bl", bl >= 0.0)
@@ -181,7 +181,7 @@ class PhylogeneticsNjTest {
 
     @Test
     fun nj_single_taxon() {
-        val r = TreeBuilders.neighborJoining(listOf(listOf(0.0)), listOf("A"))
+        val r = TreeBuilders.neighborJoining(listOf(listOf(0.0)), listOf("A")).orFail("nj.run")
         assertEquals(1, countLeaves(r.newick))
     }
 
@@ -190,7 +190,7 @@ class PhylogeneticsNjTest {
         val r = TreeBuilders.neighborJoining(listOf(
             listOf(0.0, 3.0),
             listOf(3.0, 0.0)
-        ), listOf("A", "B"))
+        ), listOf("A", "B")).orFail("nj.run")
         assertEquals(2, countLeaves(r.newick))
         // 2-taxa 树: BL = 3.0/2 = 1.5 for each leaf
         val tree = Newick.parse(r.newick).first()
@@ -211,7 +211,7 @@ class PhylogeneticsNjTest {
             listOf(1.8, 1.6, 1.5, 0.0, 0.8),
             listOf(2.0, 1.9, 1.7, 0.8, 0.0)
         )
-        val r = TreeBuilders.neighborJoining(dist, listOf("sp1", "sp2", "sp3", "sp4", "sp5"))
+        val r = TreeBuilders.neighborJoining(dist, listOf("sp1", "sp2", "sp3", "sp4", "sp5")).orFail("nj.run")
         assertEquals(5, countLeaves(r.newick))
         for (bl in allBranchLengths(r.newick)) {
             assertTrue("BL ≥ 0: $bl", bl >= 0.0)

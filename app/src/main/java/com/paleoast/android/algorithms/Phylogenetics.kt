@@ -43,11 +43,11 @@ data class TreeResult(
 
 object TreeBuilders {
 
-    fun upgma(distanceMatrix: List<List<Double>>, labels: List<String>): TreeResult {
+    fun upgma(distanceMatrix: List<List<Double>>, labels: List<String>): PaleoResult<TreeResult> = PaleoResult.of("distance_upgma") {
         val n = distanceMatrix.size
         require(labels.size == n) { "labels size != matrix size" }
         if (n == 1) {
-            return TreeResult(Newick.toNewick(NewickNode.Leaf(labels[0])) + ";", "upgma", 1)
+            return@of TreeResult(Newick.toNewick(NewickNode.Leaf(labels[0])) + ";", "upgma", 1)
         }
         // 全局 dist 矩阵 (n + n-1) × (n + n-1) — 预分配支持合并
         val maxSize = 2 * n
@@ -119,7 +119,7 @@ object TreeBuilders {
         var rootId = -1
         for (i in 0 until maxSize) if (isActive[i]) { rootId = i; break }
         val newick = Newick.toNewick(nodes[rootId]!!) + ";"
-        return TreeResult(newick, "upgma", n)
+        TreeResult(newick, "upgma", n)
     }
 
     /**
@@ -127,10 +127,10 @@ object TreeBuilders {
      * 修正规则: 若 blI < 0 或 blJ < 0, 两者都置 0, 多余的距离加到另一边
      * 文献: Saitou & Nei 1987; Studier & Keppler 1988; Gascuel 1997
      */
-    fun neighborJoining(distanceMatrix: List<List<Double>>, labels: List<String>): TreeResult {
+    fun neighborJoining(distanceMatrix: List<List<Double>>, labels: List<String>): PaleoResult<TreeResult> = PaleoResult.of("nj.run") {
         val n = distanceMatrix.size
         require(labels.size == n)
-        if (n == 1) return TreeResult(Newick.toNewick(NewickNode.Leaf(labels[0])) + ";", "nj", 1)
+        if (n == 1) return@of TreeResult(Newick.toNewick(NewickNode.Leaf(labels[0])) + ";", "nj", 1)
         if (n == 2) {
             val bl = distanceMatrix[0][1] / 2.0
             val root = NewickNode.Internal(
@@ -141,7 +141,7 @@ object TreeBuilders {
                 ),
                 null
             )
-            return TreeResult(Newick.toNewick(root) + ";", "nj", 2)
+            return@of TreeResult(Newick.toNewick(root) + ";", "nj", 2)
         }
         val maxSize = 2 * n + 1
         val dist = Array(maxSize) { i ->
@@ -215,7 +215,7 @@ object TreeBuilders {
             val bl = dist[a][b] / 2.0
             root = NewickNode.Internal(null, listOf(withBL(nodes[a]!!, bl), withBL(nodes[b]!!, bl)), null)
         }
-        return TreeResult(Newick.toNewick(root) + ";", "nj", n)
+        TreeResult(Newick.toNewick(root) + ";", "nj", n)
     }
 
     private fun withBL(node: NewickNode, bl: Double): NewickNode = when (node) {

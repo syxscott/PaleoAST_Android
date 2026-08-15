@@ -17,7 +17,7 @@ class SurvivalTest {
         val r = KaplanMeier.compute(
             durations = listOf(5.0, 6.0, 6.0, 2.0, 4.0, 4.0),
             events = listOf(1, 1, 0, 1, 0, 1)
-        )
+        ).orFail("kaplan_meier.run")
         assertEquals(6, r.n)
         // First survival is 1.0
         assertEquals(1.0, r.survival[0], 1e-12)
@@ -38,7 +38,7 @@ class SurvivalTest {
         val r = KaplanMeier.compute(
             durations = listOf(1.0, 2.0, 3.0),
             events = listOf(0, 0, 0)
-        )
+        ).orFail("kaplan_meier.run")
         // All censored → no events → survival stays at 1
         assertEquals(0, r.nEvents)
         for (s in r.survival) {
@@ -51,7 +51,7 @@ class SurvivalTest {
         val r = KaplanMeier.compute(
             durations = listOf(1.0, 2.0, 3.0),
             events = listOf(1, 1, 1)
-        )
+        ).orFail("kaplan_meier.run")
         assertEquals(3, r.nEvents)
         // First event at t=1: S = 1 - 1/3 = 0.6666
         assertEquals(2.0 / 3.0, r.survival[1], 1e-9)
@@ -65,7 +65,7 @@ class SurvivalTest {
         val r = KaplanMeier.compute(
             durations = listOf(1.0, 3.0, 3.0, 3.0, 5.0, 7.0),
             events = listOf(0, 1, 1, 1, 1, 1)
-        )
+        ).orFail("kaplan_meier.run")
         assertNotNull("median should be found", r.median)
         // Median is the time when S drops to 0.5
         // At t=3, 3 events out of at_risk → S(3) = ?
@@ -80,7 +80,7 @@ class SurvivalTest {
             durations = listOf(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0),
             events = listOf(1, 1, 1, 0, 1, 0, 1, 1),
             groups = listOf("A", "A", "A", "A", "B", "B", "B", "B")
-        )
+        ).orFail("log_rank.run")
         assertEquals(1, r.df)
         // Statistic should be positive (groups differ)
         assertTrue("chi2 > 0: ${r.statistic}", r.statistic > 0)
@@ -94,7 +94,7 @@ class SurvivalTest {
             durations = listOf(1.0, 2.0, 3.0),
             events = listOf(1, 1, 1),
             groups = listOf("A", "A", "A")
-        )
+        ).orFail("log_rank.run")
         assertEquals(0.0, r.statistic, 0.0)
         assertEquals(1.0, r.pValue, 0.0)
     }

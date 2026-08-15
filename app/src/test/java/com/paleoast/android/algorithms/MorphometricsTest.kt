@@ -35,7 +35,7 @@ class MorphometricsTest {
         // v1.4.0+: 返回 PaleoResult.Failure 而不是 throw IllegalArgumentException
         val r = Gpa2D.run(listOf(listOf(1.0, 2.0, 3.0)))
         assertTrue("should be Failure: $r", r.isFailure)
-        assertTrue("algorithm=gpa2d.run: ${r.errorOrNull()?.algorithm}", r.errorOrNull()?.algorithm == "gpa2d.run")
+        assertEquals("gpa2d.run", r.errorOrNull()?.algorithm)
     }
 
     @Test

@@ -341,12 +341,12 @@ object PaleoPython {
     private fun dispatchTpsParse(args: Array<out Any?>) = ApiResult.Success(
         TpsParser.parse((args[0] as? String) ?: error("path")).toMap()
     )
-    private fun dispatchNj(args: Array<out Any?>) = ApiResult.Success(
-        TreeBuilders.neighborJoining(toDoubleMatrix(args[0], "dist"), toStringList(args[1], "labels")).toMap()
-    )
-    private fun dispatchUpgma(args: Array<out Any?>) = ApiResult.Success(
-        TreeBuilders.upgma(toDoubleMatrix(args[0], "dist"), toStringList(args[1], "labels")).toMap()
-    )
+    private fun dispatchNj(args: Array<out Any?>) = TreeBuilders.neighborJoining(
+        toDoubleMatrix(args[0], "dist"), toStringList(args[1], "labels")
+    ).toApiResult { it.toMap() }
+    private fun dispatchUpgma(args: Array<out Any?>) = TreeBuilders.upgma(
+        toDoubleMatrix(args[0], "dist"), toStringList(args[1], "labels")
+    ).toApiResult { it.toMap() }
     private fun dispatchFitch(args: Array<out Any?>) = ApiResult.Success(
         Fitch.run(parseNewickString((args[0] as? String) ?: ""), toStringList(args[1], "alignment")).toMap()
     )
@@ -378,12 +378,12 @@ object PaleoPython {
             toStringList(args[2], "groups")).toMap()
     )
 
-    private fun dispatchKaplanMeier(args: Array<out Any?>) = ApiResult.Success(
-        KaplanMeier.compute(toDoubleList(args[0], "durations"), toIntList(args[1], "events")).toMap()
-    )
-    private fun dispatchLogRank(args: Array<out Any?>) = ApiResult.Success(
-        LogRank.test(toDoubleList(args[0], "durations"), toIntList(args[1], "events"), toStringList(args[2], "groups")).toMap()
-    )
+    private fun dispatchKaplanMeier(args: Array<out Any?>) = KaplanMeier.compute(
+        toDoubleList(args[0], "durations"), toIntList(args[1], "events")
+    ).toApiResult { it.toMap() }
+    private fun dispatchLogRank(args: Array<out Any?>) = LogRank.test(
+        toDoubleList(args[0], "durations"), toIntList(args[1], "events"), toStringList(args[2], "groups")
+    ).toApiResult { it.toMap() }
     private fun dispatchCoxPh(args: Array<out Any?>) = CoxPh.fit(
         toDoubleList(args[0], "durations"),
         toIntList(args[1], "events"),

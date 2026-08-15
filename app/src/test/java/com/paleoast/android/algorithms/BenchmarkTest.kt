@@ -336,7 +336,7 @@ class BenchmarkTest {
     private fun benchKaplanMeier(n: Int) {
         val (durations, events, _) = genSurvival(n)
         time("KaplanMeier.compute", n) {
-            val r = KaplanMeier.compute(durations, events)
+            val r = KaplanMeier.compute(durations, events).orFail("kaplan_meier.run")
             assertTrue(r.timePoints.isNotEmpty())
         }
     }
