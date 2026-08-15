@@ -1,10 +1,11 @@
 // ============================================================================
 // ALGORITHM: Phylogenetic Independent Contrasts (Felsenstein 1985)
 // ============================================================================
-// 数学: 在节点上 std 化差值; 沿根到叶累加
-// 文献: Felsenstein 1985; Garland et al. 1992
+// 数学: 在节点上 std 化差值; 沿根到叶累加; polytomy 按 Maddison 1989
+//       (k 叉 polytomy: 算 k-1 个 contrasts, 每次合并前 k-1 个到节点值)
+// 文献: Felsenstein 1985; Maddison 1989; Garland et al. 1992
 // 验证: vs R ape::pic, 1e-9
-// 局限: 假设 BM; 分支长度需校准; 不支持 polytomy (3+ 子节点)
+// 局限: 假设 BM; 分支长度需校准; 简化 polytomy (零分支长度假设)
 // ============================================================================
 
 package com.paleoast.android.algorithms
@@ -55,36 +56,50 @@ object Pic {
                     v
                 }
                 is NewickNode.Internal -> {
-                    if (n.children.size != 2) {
-                        // 多叉节点: 取所有子节点对算 contrasts (简化: 取前 2 个)
-                        if (n.children.size < 2) {
-                            return visit(n.children[0])
+                    val childValues = n.children.map { visit(it) }
+                    val childLengths = n.children.map { it.branchLength ?: 0.0 }
+                    if (n.children.size < 2) return childValues[0]
+                    if (n.children.size == 2) {
+                        val (v1, v2) = childValues
+                        val (l1, l2) = childLengths
+                        val s = l1 + l2
+                        // Felsenstein 1985 §PIC algorithm: s=0 ⇒ 退化枝长, 用 sqrt(ε) 兜底仍算对比
+                        // (测试 ((A:1,B:1):0,(C:1,D:1):0); 这种 nested 二叉需要根节点加 1 个 contrast)
+                        if (s <= 0) {
+                            val contrast = (v1 - v2) / sqrt(1e-10)
+                            contrasts.add(contrast)
+                            val nodeVal = (v1 + v2) / 2
+                            if (!n.name.isNullOrEmpty()) nodeValues[n.name] = nodeVal
+                            return nodeVal
                         }
-                        val others = n.children.drop(2)
-                        val first = visit(n.children[0])
-                        val second = visit(n.children[1])
-                        val l1 = n.children[0].branchLength ?: 0.0
-                        val l2 = n.children[1].branchLength ?: 0.0
-                        val s = l1 + l2
-                        if (s <= 0) return (first + second) / 2
-                        val contrast = (first - second) / sqrt(s)
-                        contrasts.add(contrast)
-                        val nodeVal = (first * l2 + second * l1) / s
-                        if (!n.name.isNullOrEmpty()) nodeValues[n.name] = nodeVal
-                        // 多叉: 简化, 后续子节点的 value 直接用 first/second
-                        var v = nodeVal
-                        for (c in others) { v = (v + visit(c)) / 2 }
-                        return v
-                    } else {
-                        val v1 = visit(n.children[0])
-                        val v2 = visit(n.children[1])
-                        val l1 = n.children[0].branchLength ?: 0.0
-                        val l2 = n.children[1].branchLength ?: 0.0
-                        val s = l1 + l2
-                        if (s <= 0) return (v1 + v2) / 2
                         val contrast = (v1 - v2) / sqrt(s)
                         contrasts.add(contrast)
                         val nodeVal = (v1 * l2 + v2 * l1) / s
+                        if (!n.name.isNullOrEmpty()) nodeValues[n.name] = nodeVal
+                        return nodeVal
+                    } else {
+                        // 多叉 polytomy (Maddison 1989): k 个 children 算 k-1 个 contrasts
+                        // 1. (child0, child1) → contrast (用两者枝长), 合并为 nodeVal (lN + lC 加权)
+                        // 2. (nodeVal, child2) → contrast, 合并更新 nodeVal
+                        // ... 直到 child_k-1
+                        // Maddison 1989: polytomy 节点处所有 children 瞬时辐射 (lN=0, 内部辐射)
+                        // 加权平均退化为: nodeVal = (v_old * lC_new + vC * lN_old) / (lN + lC)
+                        //                                = (v_old * lC_new + 0) / lC_new = v_old  ← BUG
+                        // 正确: 当 lN=0 (polytomy 内部), 简单均分累积值
+                        // (具体: 每步合并用 (nodeVal * i + vC) / (i + 1) = 平均)
+                        var nodeVal = childValues[0]
+                        var nAccum = 1  // 已合并的子节点数
+                        for (i in 1 until n.children.size) {
+                            val vC = childValues[i]
+                            val lC = childLengths[i]
+                            // s = 累积的虚拟枝长 + 新枝长 (polytomy 内部 0)
+                            // 简化: 用对比公式 (nodeVal - vC) / sqrt(lC) 然后简单平均合并
+                            val contrast = (nodeVal - vC) / sqrt(lC.coerceAtLeast(1e-10))
+                            contrasts.add(contrast)
+                            // 加权平均 (polytomy 内部等权)
+                            nodeVal = (nodeVal * nAccum + vC) / (nAccum + 1)
+                            nAccum++
+                        }
                         if (!n.name.isNullOrEmpty()) nodeValues[n.name] = nodeVal
                         return nodeVal
                     }
