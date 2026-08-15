@@ -67,6 +67,15 @@ data class NexusMatrix(
     val gap: String = "-",
     /** 匹配字符 (newtype=unaligned 时记录) */
     val newChar: Boolean = false,
+    /**
+     * Per-character 类型映射 (来自 CHARSTATELABELS 命令)
+     *  - 0 → "standard" (default)
+     *  - 1 → "ordered"  (CHARSTATELABELS ... / ordered)
+     *  - 2 → "irreversible" (Dollo)
+     *  - 连续字符可用 @N 或 @R
+     *  - Map<colIndex, typeString>  (0-based)
+     */
+    val charStateLabels: Map<Int, String> = emptyMap(),
 )
 
 data class NexusAssumption(
@@ -266,12 +275,23 @@ object NexusParser {
                 val key = match.groupValues[1].uppercase()
                 val value = match.groupValues[2].trim()
                 cmds[key] = value
+            } else {
+                // 特殊 positional 命令 (无 =): CHARSTATELABELS
+                val positional = Regex("^(\\w+)\\s+(.+)$", RegexOption.IGNORE_CASE).matchEntire(trimmed)
+                if (positional != null) {
+                    val key = positional.groupValues[1].uppercase()
+                    if (key in setOf("CHARSTATELABELS", "TAXLABELS", "MATRIX")) {
+                        cmds[key] = positional.groupValues[2].trim()
+                    }
+                }
             }
         }
         if (!inData && dataLines.isEmpty()) return null
 
         val ntax = cmds["NTAX"]?.toIntOrNull() ?: dataLines.size
         val nchar = cmds["NCHAR"]?.toIntOrNull() ?: -1
+        // 解析 CHARSTATELABELS (per-character type)
+        val charStateLabels = parseCharStateLabels(cmds["CHARSTATELABELS"] ?: "", cmds)
         val newtype = cmds["NEWTYPE"]?.uppercase() == "UNALIGNED"
         val dataType = cmds["DATATYPE"]?.uppercase() ?: "STANDARD"
         val symbols = cmds["SYMBOLS"]?.trim('"')
@@ -319,7 +339,73 @@ object NexusParser {
             missing = missing,
             gap = gap,
             newChar = newtype,
+            charStateLabels = charStateLabels,
         )
+    }
+
+    /**
+     * 解析 CHARSTATELABELS 命令值
+     * 简化支持常见格式:
+     *   "1 红色, 2 蓝色, 3 绿色, 4@N"   (逗号分隔, 开头数字是列索引)
+     *   "1-3 /ordered"                     (范围 + 类型修饰符)
+     *   "1@N, 2-3@R, 4-6 /ordered"         (混合)
+     * - 数字 (1-based): 字符列索引
+     * - @N / @R 后缀: continuous
+     * - 范围 X-Y: 包含 X 到 Y
+     * - /ordered 后缀: ordered
+     * - /irreversible 后缀: irreversible (Dollo)
+     * - /unord 后缀: standard
+     * 返回: Map<colIndex (1-based), typeString>
+     */
+    private fun parseCharStateLabels(value: String, cmds: Map<String, String>): Map<Int, String> {
+        val result = HashMap<Int, String>()
+        // 移除末尾分号
+        val cleaned = value.trim().trimEnd(';', ',').trim()
+        if (cleaned.isEmpty()) return result
+        // 按逗号 split
+        val segments = cleaned.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        for (seg in segments) {
+            // 1. 末端的 /type 修饰符 (优先级最高)
+            val type = when {
+                seg.endsWith("/ordered") -> "ordered"
+                seg.endsWith("/irreversible") -> "irreversible"
+                seg.endsWith("/unord") -> "standard"
+                else -> "standard"  // default
+            }
+            // 2. 提取开头的 range (数字 + 短横线数字 或 @N/@R 后缀)
+            // 简化: 找第一个非数字非 "-" 的字符作为分隔
+            val rangeStr = buildString {
+                for ((idx, ch) in seg.withIndex()) {
+                    if (ch.isDigit() || ch == '-') append(ch)
+                    else break
+                }
+            }
+            val indices = parseRange(rangeStr)
+            // 3. 检查 @N / @R 后缀 (在 type modifier 之前)
+            val beforeModifier = seg.substringBeforeLast("/").trim()
+            val isContinuous = beforeModifier.contains("@N") || beforeModifier.contains("@R")
+            val finalType = if (isContinuous) "continuous" else type
+            for (i in indices) result[i] = finalType
+        }
+        return result
+    }
+
+    private fun parseRange(s: String): List<Int> {
+        if (s.isEmpty()) return emptyList()
+        // 移除尾部 "-"
+        val cleaned = s.trimEnd('-')
+        if (cleaned.isEmpty()) return emptyList()
+        val parts = cleaned.split("-")
+        return if (parts.size == 2 && parts[0].isNotEmpty() && parts[1].isNotEmpty()) {
+            val from = parts[0].toIntOrNull() ?: return emptyList()
+            val to = parts[1].toIntOrNull() ?: return emptyList()
+            (from..to).toList()
+        } else if (parts.size == 1) {
+            val n = parts[0].toIntOrNull() ?: return emptyList()
+            listOf(n)
+        } else {
+            emptyList()
+        }
     }
 
     /** 解析 TREES 块: 调 Newick.parse 每棵树 */
