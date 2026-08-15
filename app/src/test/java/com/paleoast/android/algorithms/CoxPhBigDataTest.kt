@@ -35,7 +35,7 @@ class CoxPhBigDataTest {
         val covariates = (0 until n).map { listOf(gaussian(rng) * 2.0 + 5.0) }
 
         val startMs = System.currentTimeMillis()
-        val res = CoxPh.fit(durations, events, covariates)
+        val res = CoxPh.fit(durations, events, covariates).orFail("coxph.fit")
         val elapsedMs = System.currentTimeMillis() - startMs
 
         // 算法应该收敛 (β 在合理范围)
@@ -63,7 +63,7 @@ class CoxPhBigDataTest {
         val covariates = (0 until n).map { listOf(gaussian(rng)) }
 
         val startMs = System.currentTimeMillis()
-        val res = CoxPh.fit(durations, events, covariates)
+        val res = CoxPh.fit(durations, events, covariates).orFail("coxph.fit")
         val elapsedMs = System.currentTimeMillis() - startMs
 
         assertTrue("Time ${elapsedMs}ms < 200ms for 1K samples", elapsedMs < 200)
@@ -80,7 +80,7 @@ class CoxPhBigDataTest {
         val events = (0 until n).map { if (rng.nextDouble() < 0.7) 1 else 0 }
         val covariates = (0 until n).map { listOf(gaussian(rng) * 2.0 + 5.0) }
 
-        val res = CoxPh.fit(durations, events, covariates)
+        val res = CoxPh.fit(durations, events, covariates).orFail("coxph.fit")
 
         assertTrue("β finite: ${res.beta[0]}", res.beta[0].isFinite())
         assertTrue("|β| < 8 (boundary): ${res.beta[0]}", kotlin.math.abs(res.beta[0]) < 8.0)

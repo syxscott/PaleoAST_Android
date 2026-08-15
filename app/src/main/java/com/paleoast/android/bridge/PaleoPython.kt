@@ -288,25 +288,23 @@ object PaleoPython {
         ).toMap()
     )
 
-    private fun dispatchPca(args: Array<out Any?>) = ApiResult.Success(
-        Pca.run(toDoubleMatrix(args[0], "data"),
-            (args.getOrNull(1) as? Number)?.toInt() ?: 2,
-            (args.getOrNull(2) as? Boolean) ?: true).toMap()
-    )
-    private fun dispatchPcoa(args: Array<out Any?>) = ApiResult.Success(
-        Pcoa.run(toDoubleMatrix(args[0], "dist"),
-            toStringList(args.getOrNull(1), "labels"),
-            (args.getOrNull(2) as? Number)?.toInt() ?: 2).toMap()
-    )
-    private fun dispatchNmds(args: Array<out Any?>) = ApiResult.Success(
-        Nmds.run(
-            distanceMatrix = toDoubleMatrix(args[0], "dist"),
-            nDimensions = (args.getOrNull(1) as? Number)?.toInt() ?: 2,
-            maxIterations = (args.getOrNull(2) as? Number)?.toInt() ?: 100,
-            stressFormula = (args.getOrNull(3) as? String) ?: "raw_stress",
-            nRestarts = (args.getOrNull(4) as? Number)?.toInt() ?: 1,
-        ).toMap()
-    )
+    private fun dispatchPca(args: Array<out Any?>) = Pca.run(
+        toDoubleMatrix(args[0], "data"),
+        (args.getOrNull(1) as? Number)?.toInt() ?: 2,
+        (args.getOrNull(2) as? Boolean) ?: true
+    ).toApiResult { it.toMap() }
+    private fun dispatchPcoa(args: Array<out Any?>) = Pcoa.run(
+        toDoubleMatrix(args[0], "dist"),
+        toStringList(args.getOrNull(1), "labels"),
+        (args.getOrNull(2) as? Number)?.toInt() ?: 2
+    ).toApiResult { it.toMap() }
+    private fun dispatchNmds(args: Array<out Any?>) = Nmds.run(
+        distanceMatrix = toDoubleMatrix(args[0], "dist"),
+        nDimensions = (args.getOrNull(1) as? Number)?.toInt() ?: 2,
+        maxIterations = (args.getOrNull(2) as? Number)?.toInt() ?: 100,
+        stressFormula = (args.getOrNull(3) as? String) ?: "raw_stress",
+        nRestarts = (args.getOrNull(4) as? Number)?.toInt() ?: 1,
+    ).toApiResult { it.toMap() }
 
     private fun dispatchRarefaction(args: Array<out Any?>) = ApiResult.Success(
         Rarefaction.compute(toDoubleList(args[0], "abundances"),
@@ -386,9 +384,11 @@ object PaleoPython {
     private fun dispatchLogRank(args: Array<out Any?>) = ApiResult.Success(
         LogRank.test(toDoubleList(args[0], "durations"), toIntList(args[1], "events"), toStringList(args[2], "groups")).toMap()
     )
-    private fun dispatchCoxPh(args: Array<out Any?>) = ApiResult.Success(
-        CoxPh.fit(toDoubleList(args[0], "durations"), toIntList(args[1], "events"), toDoubleMatrix(args[2], "covariates")).toMap()
-    )
+    private fun dispatchCoxPh(args: Array<out Any?>) = CoxPh.fit(
+        toDoubleList(args[0], "durations"),
+        toIntList(args[1], "events"),
+        toDoubleMatrix(args[2], "covariates")
+    ).toApiResult { it.toMap() }
     private fun dispatchCohort(args: Array<out Any?>) = ApiResult.Success(
         CohortSurvivorship.compute(toDoubleList(args[0], "ages"),
             (args.getOrNull(1) as? Number)?.toInt() ?: 10).toMap()
@@ -470,21 +470,23 @@ object PaleoPython {
             (args.getOrNull(2) as? Number)?.toInt() ?: 2).toMap()
     )
 
-    private fun dispatchUnivariate(args: Array<out Any?>) = ApiResult.Success(
-        Univariate.summary(toDoubleMatrix(args[0], "data"), toStringList(args.getOrNull(1), "cols")).toMap()
-    )
-    private fun dispatchNormality(args: Array<out Any?>) = ApiResult.Success(
-        Normality.test(toDoubleList(args[0], "values")).toMap()
-    )
-    private fun dispatchTTest(args: Array<out Any?>) = ApiResult.Success(
-        TTest.welch(toDoubleList(args[0], "x"), toDoubleList(args[1], "y")).toMap()
-    )
-    private fun dispatchAnova(args: Array<out Any?>) = ApiResult.Success(
-        Anova.oneway((args[0] as List<Any?>).map { toDoubleList(it, "g") }).toMap()
-    )
-    private fun dispatchKruskal(args: Array<out Any?>) = ApiResult.Success(
-        Kruskal.test((args[0] as List<Any?>).map { toDoubleList(it, "g") }).toMap()
-    )
+    private fun dispatchUnivariate(args: Array<out Any?>) = Univariate.summary(
+        toDoubleMatrix(args[0], "data"),
+        toStringList(args.getOrNull(1), "cols")
+    ).toApiResult { it.toMap() }
+    private fun dispatchNormality(args: Array<out Any?>) = Normality.test(
+        toDoubleList(args[0], "values")
+    ).toApiResult { it.toMap() }
+    private fun dispatchTTest(args: Array<out Any?>) = TTest.welch(
+        toDoubleList(args[0], "x"),
+        toDoubleList(args[1], "y")
+    ).toApiResult { it.toMap() }
+    private fun dispatchAnova(args: Array<out Any?>) = Anova.oneway(
+        (args[0] as List<Any?>).map { toDoubleList(it, "g") }
+    ).toApiResult { it.toMap() }
+    private fun dispatchKruskal(args: Array<out Any?>) = Kruskal.test(
+        (args[0] as List<Any?>).map { toDoubleList(it, "g") }
+    ).toApiResult { it.toMap() }
 
     private fun dispatchConiss(args: Array<out Any?>) = ApiResult.Success(
         Coniss.run(toDoubleMatrix(args[0], "data"),

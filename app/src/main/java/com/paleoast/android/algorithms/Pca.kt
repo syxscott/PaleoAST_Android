@@ -59,7 +59,7 @@ object Pca {
         data: List<List<Double>>,
         nComponents: Int = 2,
         standardize: Boolean = true,
-    ): PcaResult {
+    ): PaleoResult<PcaResult> = PaleoResult.of("pca") {
         require(data.size >= 2) { "Need at least 2 rows, got ${data.size}" }
         require(data[0].size >= 2) { "Need at least 2 cols, got ${data[0].size}" }
         val n = data.size
@@ -138,7 +138,7 @@ object Pca {
         val evr = sortedEigenvalues.map { it / totalVar }
         val cumVar = evr.runningFold(0.0) { acc, v -> acc + v }.drop(1)
 
-        return PcaResult(
+        PcaResult(
             scores = scores.map { it.toList() },
             loadings = loadings.map { it.toList() },
             eigenvalues = sortedEigenvalues,

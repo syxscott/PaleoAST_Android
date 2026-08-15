@@ -184,7 +184,7 @@ class BenchmarkTest {
     private fun benchPca(n: Int) {
         val x = genClusteredData(n, p=10)
         time("Pca.run", n) {
-            val r = Pca.run(x, nComponents = 2, standardize = true)
+            val r = Pca.run(x, nComponents = 2, standardize = true).orFail("pca")
             assertTrue(r.scores.size == n)
         }
     }
@@ -195,7 +195,7 @@ class BenchmarkTest {
     private fun benchPcoa(n: Int) {
         val d = genDistanceMatrix(n, p=10)
         time("Pcoa.run", n) {
-            val r = Pcoa.run(d, nComponents = 2)
+            val r = Pcoa.run(d, nComponents = 2).orFail("pcoa")
             assertTrue(r.coordinates.size == n)
         }
     }
@@ -205,7 +205,7 @@ class BenchmarkTest {
     private fun benchNmds(n: Int, maxIter: Int) {
         val d = genDistanceMatrix(n, p=10)
         time("Nmds.run", n) {
-            val r = Nmds.run(d, nDimensions = 2, maxIterations = maxIter)
+            val r = Nmds.run(d, nDimensions = 2, maxIterations = maxIter).orFail("nmds")
             assertNotNull(r.coordinates)
         }
     }
@@ -287,7 +287,7 @@ class BenchmarkTest {
     private fun benchUnivariate(n: Int) {
         val x = genClusteredData(n, p=10)
         time("Univariate.summary", n) {
-            val r = Univariate.summary(x)
+            val r = Univariate.summary(x).orFail("univariate.summary")
             assertEquals(10, r.mean.size)
         }
     }
@@ -299,7 +299,7 @@ class BenchmarkTest {
         val a = List(n) { Random(42).nextGaussian() }
         val b = List(n) { Random(99).nextGaussian() + 0.5 }
         time("TTest.welch", n) {
-            val r = TTest.welch(a, b)
+            val r = TTest.welch(a, b).orFail("ttest.welch")
             assertNotNull(r.pValue)
         }
     }
@@ -314,7 +314,7 @@ class BenchmarkTest {
             List(perGroup) { Random(42L + gi).nextGaussian() + gi.toDouble() }
         }
         time("Anova.oneway", n) {
-            val r = Anova.oneway(groups)
+            val r = Anova.oneway(groups).orFail("anova.oneway")
             assertTrue(r.f > 0)
         }
     }
@@ -395,7 +395,7 @@ class BenchmarkTest {
             listOf(rng.nextGaussian(), rng.nextGaussian(), rng.nextGaussian())
         }
         time("CoxPh.fit", n) {
-            val r = CoxPh.fit(durations, events, covariates)
+            val r = CoxPh.fit(durations, events, covariates).orFail("coxph.fit")
             assertEquals(3, r.beta.size)
         }
     }

@@ -265,7 +265,7 @@ object Efa {
      * 验证: vs R psych::principal + varimax, 1e-6 (期望因子载荷的 |max| 接近)
      */
     fun run(data: List<List<Double>>, nFactors: Int = 2): EfaResult {
-        val pca = Pca.run(data, nComponents = nFactors, standardize = true)
+        val pca = Pca.run(data, nComponents = nFactors, standardize = true).getOrElse { return@run EfaResult(emptyList(), emptyList(), emptyList(), 0, "varimax") }
         val rotatedLoadings = varimaxRotate(pca.loadings, maxIter = 100, tol = 1e-8)
         // scores 在旋转后不变量 = loadings^T × data  (旋转矩阵正交)
         // 简化: 重新计算 scores via 旋转后的 loadings
@@ -386,7 +386,7 @@ data class RelativeWarpsResult(
 object RelativeWarps {
     fun run(landmarks: List<List<Double>>, nWarps: Int = 2): RelativeWarpsResult {
         val gpa = Gpa2D.run(landmarks)
-        val pca = Pca.run(gpa.alignedShapes, nComponents = nWarps, standardize = false)
+        val pca = Pca.run(gpa.alignedShapes, nComponents = nWarps, standardize = false).getOrElse { return RelativeWarpsResult(emptyList(), emptyList(), emptyList()) }
         return RelativeWarpsResult(pca.scores, pca.loadings, pca.explainedVarianceRatio)
     }
 }

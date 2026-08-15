@@ -58,7 +58,7 @@ object Pcoa {
         distanceMatrix: List<List<Double>>,
         labels: List<String> = emptyList(),
         nComponents: Int = 2,
-    ): PcoaResult {
+    ): PaleoResult<PcoaResult> = PaleoResult.of("pcoa") {
         require(distanceMatrix.isNotEmpty()) { "Empty distance matrix" }
         val n = distanceMatrix.size
         require(distanceMatrix.all { it.size == n }) { "Distance matrix must be square" }
@@ -109,7 +109,7 @@ object Pcoa {
         val ev = topEigenvalues.map { kotlin.math.max(it, 0.0) / totalVar }
         val cumVar = ev.runningFold(0.0) { acc, v -> acc + v }.drop(1)
 
-        return PcoaResult(
+        PcoaResult(
             coordinates = coordinates.map { it.toList() },
             eigenvalues = topEigenvalues,
             explainedVariance = ev,

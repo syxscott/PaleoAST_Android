@@ -49,7 +49,7 @@ class RBaselineTest {
         // 用 PcaTest 自己的 iris-like 数据 (5 samples × 4 features, R-verified)
         // 实际: 用 R 的 iris 全部 150 samples 重新计算
         val irisData = loadIrisData()
-        val kotlinResult = Pca.run(irisData, nComponents = 4, standardize = true)
+        val kotlinResult = Pca.run(irisData, nComponents = 4, standardize = true).orFail("pca")
 
         // 比较 eigenvalues (4 个)
         for (i in 0 until 4) {
@@ -194,7 +194,7 @@ class RBaselineTest {
                 coxSection.getJSONArray("covariates").getJSONArray(i).getDouble(j)
             }
         }
-        val r = CoxPh.fit(durations, events, covariates)
+        val r = CoxPh.fit(durations, events, covariates).orFail("coxph.fit")
         // 只验证符号 (R 和我们都用 Nelder-Mead, 可能数值不同)
         val signExpected = if (betaExpected as Double > 0) 1 else -1
         val signActual = if (r.beta[0] > 0) 1 else -1

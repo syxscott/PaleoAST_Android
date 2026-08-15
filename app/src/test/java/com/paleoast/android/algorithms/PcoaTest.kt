@@ -43,7 +43,7 @@ class PcoaTest {
 
     @Test
     fun eigenvalues_match_python_reference() {
-        val r = Pcoa.run(distanceMatrix, nComponents = 2)
+        val r = Pcoa.run(distanceMatrix, nComponents = 2).orFail("pcoa")
         for (i in 0..1) {
             assertEquals(
                 "eigenvalue[$i]",
@@ -54,7 +54,7 @@ class PcoaTest {
 
     @Test
     fun coordinates_match_python_reference_up_to_sign() {
-        val r = Pcoa.run(distanceMatrix, nComponents = 2)
+        val r = Pcoa.run(distanceMatrix, nComponents = 2).orFail("pcoa")
         // PCoA 特征向量符号是任意的 (EigenDecomposition 在某些实现里会 sign-flip)
         // 比较 |coordinates| 即可
         for (i in 0 until 5) {
@@ -71,21 +71,21 @@ class PcoaTest {
 
     @Test
     fun explained_variance_ratios_sum_to_one() {
-        val r = Pcoa.run(distanceMatrix, nComponents = 2)
+        val r = Pcoa.run(distanceMatrix, nComponents = 2).orFail("pcoa")
         val sum = r.explainedVariance.sum()
         assertEquals(1.0, sum, 1e-9)
     }
 
     @Test
     fun cumulative_variance_final_equals_total() {
-        val r = Pcoa.run(distanceMatrix, nComponents = 2)
+        val r = Pcoa.run(distanceMatrix, nComponents = 2).orFail("pcoa")
         assertEquals(1.0, r.cumulativeVariance.last(), 1e-9)
     }
 
     @Test
     fun euclidean_distance_matrix_reconstruction_is_accurate() {
         // 验证: 给定 PCoA 坐标, 重建出的欧氏距离应该约等于输入 D
-        val r = Pcoa.run(distanceMatrix, nComponents = 2)
+        val r = Pcoa.run(distanceMatrix, nComponents = 2).orFail("pcoa")
         val n = 5
         var maxErr = 0.0
         for (i in 0 until n) {
@@ -113,7 +113,7 @@ class PcoaTest {
 
     @Test
     fun default_labels_are_generated() {
-        val r = Pcoa.run(distanceMatrix)  // no labels
+        val r = Pcoa.run(distanceMatrix).orFail("pcoa")  // no labels
         // 默认 label 应该是 sample_0..sample_4
         assertEquals(5, r.labels.size)
         assertEquals("sample_0", r.labels[0])
@@ -123,7 +123,7 @@ class PcoaTest {
     @Test
     fun custom_labels_are_preserved() {
         val labels = listOf("A", "B", "C", "D", "E")
-        val r = Pcoa.run(distanceMatrix, labels = labels, nComponents = 2)
+        val r = Pcoa.run(distanceMatrix, labels = labels, nComponents = 2).orFail("pcoa")
         assertEquals(labels, r.labels)
     }
 }

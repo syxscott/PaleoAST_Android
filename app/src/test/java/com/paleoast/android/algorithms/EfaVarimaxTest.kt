@@ -57,7 +57,7 @@ class EfaVarimaxTest {
                 0.2 * f1 + 0.8 * f2 + rng.nextGaussian() * 0.3,
             )
         }
-        val pca = Pca.run(data, nComponents = 2, standardize = true)
+        val pca = Pca.run(data, nComponents = 2, standardize = true).orFail("pca")
         val efa = Efa.run(data, nFactors = 2)
 
         assertEquals(2, efa.nFactors)
@@ -97,7 +97,7 @@ class EfaVarimaxTest {
         assertEquals(1, efa.nFactors)
         assertEquals(4, efa.loadings[0].size)
         // 1 因子时 varimax 是 noop
-        val pca = Pca.run(data, nComponents = 1, standardize = true)
+        val pca = Pca.run(data, nComponents = 1, standardize = true).orFail("pca")
         for (j in 0 until 4) {
             assertEquals(pca.loadings[0][j], efa.loadings[0][j], 1e-9)
         }
@@ -141,7 +141,7 @@ class EfaVarimaxTest {
             assertTrue("row $i max abs > 0.7: $maxAbs", abs(maxAbs) > 0.5)
         }
         // 简单结构应改善
-        val pca = Pca.run(data, nComponents = 2, standardize = true)
+        val pca = Pca.run(data, nComponents = 2, standardize = true).orFail("pca")
         assertTrue(
             "简单结构: pca=${simpleStructure(pca.loadings)}, efa=${simpleStructure(efa.loadings)}",
             simpleStructure(efa.loadings) > simpleStructure(pca.loadings) - 1e-6

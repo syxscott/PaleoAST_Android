@@ -34,7 +34,7 @@ class PcaTest {
 
     @Test
     fun correlation_eigenvalues_match_numpy() {
-        val r = Pca.run(data, nComponents = 4, standardize = true)
+        val r = Pca.run(data, nComponents = 4, standardize = true).orFail("pca")
         val expected = listOf(1.8997749857283868, 1.0883773977416578, 0.8344350639523185, 0.17741255257763602)
         for (i in 0 until 4) {
             assertEquals(
@@ -46,14 +46,14 @@ class PcaTest {
 
     @Test
     fun correlation_explained_variance_ratio_sum_to_one() {
-        val r = Pca.run(data, nComponents = 4, standardize = true)
+        val r = Pca.run(data, nComponents = 4, standardize = true).orFail("pca")
         val sum = r.explainedVarianceRatio.sum()
         assertEquals("explained_variance sums to 1", 1.0, sum, 1e-9)
     }
 
     @Test
     fun correlation_cumulative_variance_increases() {
-        val r = Pca.run(data, nComponents = 4, standardize = true)
+        val r = Pca.run(data, nComponents = 4, standardize = true).orFail("pca")
         val c = r.cumulativeVariance
         assertEquals("first cumulative == first ratio", r.explainedVarianceRatio[0], c[0], 1e-9)
         for (i in 1 until c.size) {
@@ -66,7 +66,7 @@ class PcaTest {
     @Test
     fun correlation_loadings_orthonormal() {
         // loadings[k][p] 的行向量是单位正交的
-        val r = Pca.run(data, nComponents = 4, standardize = true)
+        val r = Pca.run(data, nComponents = 4, standardize = true).orFail("pca")
         val k = r.loadings.size
         val p = r.loadings[0].size
         for (i in 0 until k) {
@@ -84,15 +84,15 @@ class PcaTest {
 
     @Test
     fun correlation_method_label() {
-        val r = Pca.run(data, nComponents = 2, standardize = true)
+        val r = Pca.run(data, nComponents = 2, standardize = true).orFail("pca")
         assertEquals("correlation", r.method)
-        val r2 = Pca.run(data, nComponents = 2, standardize = false)
+        val r2 = Pca.run(data, nComponents = 2, standardize = false).orFail("pca")
         assertEquals("covariance", r2.method)
     }
 
     @Test
     fun correlation_mean_and_std_vectors() {
-        val r = Pca.run(data, nComponents = 2, standardize = true)
+        val r = Pca.run(data, nComponents = 2, standardize = true).orFail("pca")
         // mean 应该 = data 列均值
         val expectedMean = listOf(1.5, 1.1666666666666667, 1.5, 1.5)  // 1.5, 7/6, 1.5, 1.5
         for (i in 0 until 4) {
@@ -109,7 +109,7 @@ class PcaTest {
 
     @Test
     fun covariance_eigenvalues_sum_to_total_variance() {
-        val r = Pca.run(data, nComponents = 4, standardize = false)
+        val r = Pca.run(data, nComponents = 4, standardize = false).orFail("pca")
         // 协方差 PCA 特征值之和 = 总方差 (列方差之和, ddof=1)
         // 列方差: 1.1, 1.36666..., 1.1, 1.1  (n-1=5)
         val expectedTotal = 1.1 + 1.3666666666666667 + 1.1 + 1.1
@@ -119,7 +119,7 @@ class PcaTest {
 
     @Test
     fun covariance_uses_only_centering() {
-        val r = Pca.run(data, nComponents = 2, standardize = false)
+        val r = Pca.run(data, nComponents = 2, standardize = false).orFail("pca")
         // standardize=false 时, std_vector 全部为 1.0
         for (s in r.stdVector) {
             assertEquals(1.0, s, 1e-12)

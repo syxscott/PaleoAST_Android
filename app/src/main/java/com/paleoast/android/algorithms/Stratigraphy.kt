@@ -603,7 +603,7 @@ object Eigenshape {
         val nPts = 100
         val resampled = phis.map { resample(it, nPts) }
         // PCA
-        val pca = Pca.run(resampled.map { it.toList() }, nComponents = nComponents, standardize = true)
+        val pca = Pca.run(resampled.map { it.toList() }, nComponents = nComponents, standardize = true).getOrElse { return EigenshapeResult(resampled.map { it.toList() }, emptyList(), emptyList()) }
         return EigenshapeResult(resampled.map { it.toList() }, pca.scores, pca.explainedVarianceRatio)
     }
     /**

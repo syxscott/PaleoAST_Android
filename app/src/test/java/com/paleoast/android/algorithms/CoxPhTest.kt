@@ -21,7 +21,7 @@ class CoxPhTest {
             listOf(0.5), listOf(1.0), listOf(1.5), listOf(2.0), listOf(2.5),
             listOf(3.0), listOf(3.5), listOf(4.0), listOf(4.5), listOf(5.0)
         )
-        val r = CoxPh.fit(durations, events, covariates)
+        val r = CoxPh.fit(durations, events, covariates).orFail("coxph.fit")
         // exp(beta) should be > 1 (positive association: high covariate = high hazard)
         assertTrue("exp(beta) > 1: ${r.expBeta[0]}", r.expBeta[0] > 1.0)
         // p in [0, 1]
@@ -41,23 +41,21 @@ class CoxPhTest {
         val covariates = listOf(
             listOf(1.0), listOf(2.0), listOf(3.0), listOf(4.0), listOf(5.0)
         )
-        val r = CoxPh.fit(durations, events, covariates)
+        val r = CoxPh.fit(durations, events, covariates).orFail("coxph.fit")
         assertTrue("logLik finite: ${r.logLikelihood}", r.logLikelihood.isFinite())
         assertTrue("AIC finite: ${r.aic}", r.aic.isFinite())
     }
 
     @Test
-    fun coxph_size_mismatch_throws() {
-        try {
-            CoxPh.fit(
-                durations = listOf(1.0, 2.0),
-                events = listOf(1, 1),
-                covariates = listOf(listOf(1.0), listOf(2.0), listOf(3.0))
-            )
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(true)
-        }
+    fun coxph_size_mismatch_returns_failure() {
+        // v1.4.0+: 返回 PaleoResult.Failure 而不是 throw IllegalArgumentException
+        val r = CoxPh.fit(
+            durations = listOf(1.0, 2.0),
+            events = listOf(1, 1),
+            covariates = listOf(listOf(1.0), listOf(2.0), listOf(3.0))
+        )
+        assertTrue("should be Failure: $r", r.isFailure)
+        assertEquals("coxph.fit", r.errorOrNull()?.algorithm)
     }
 
     @Test
@@ -69,7 +67,7 @@ class CoxPhTest {
                 listOf(0.5), listOf(1.0), listOf(1.5), listOf(2.0), listOf(2.5),
                 listOf(3.0), listOf(3.5), listOf(4.0), listOf(4.5), listOf(5.0)
             )
-        )
+        ).orFail("coxph.fit")
         val m = r.toMap()
         assertEquals(true, m["ok"])
         assertEquals(10, m["n"])

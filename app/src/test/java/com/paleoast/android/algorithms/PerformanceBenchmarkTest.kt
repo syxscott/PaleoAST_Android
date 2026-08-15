@@ -34,7 +34,7 @@ class PerformanceBenchmarkTest {
         val n = 1000; val p = 10
         val data = List(n) { List(p) { gaussian(rng) } }
         val t0 = System.currentTimeMillis()
-        val r = Pca.run(data, nComponents = 3, standardize = true)
+        val r = Pca.run(data, nComponents = 3, standardize = true).orFail("pca")
         val elapsed = System.currentTimeMillis() - t0
         assertTrue("PCA result valid: scores=${r.scores.size}", r.scores.size == n)
         assertTrue("PCA 1000×10 < 5s: ${elapsed}ms", elapsed < 5000)
@@ -51,7 +51,7 @@ class PerformanceBenchmarkTest {
             dist[i][j] = d; dist[j][i] = d
         }
         val t0 = System.currentTimeMillis()
-        val r = Pcoa.run(dist.map { it.toList() }, nComponents = 2)
+        val r = Pcoa.run(dist.map { it.toList() }, nComponents = 2).orFail("pcoa")
         val elapsed = System.currentTimeMillis() - t0
         assertTrue("PCoA coordinates valid: ${r.coordinates.size}", r.coordinates.size == n)
         assertTrue("PCoA 200×200 < 10s: ${elapsed}ms", elapsed < 10000)
@@ -95,7 +95,7 @@ class PerformanceBenchmarkTest {
         val data = List(n) { List(p) { rng.nextGaussian() } }
         val labels = List(n) { "G${it % 3}" }
         val t0 = System.currentTimeMillis()
-        val r = Manova.oneway(data, labels)
+        val r = Manova.oneway(data, labels).orFail("manova.oneway")
         val elapsed = System.currentTimeMillis() - t0
         assertTrue("Manova p in [0,1]: ${r.wilksP}", r.wilksP in 0.0..1.0)
         assertTrue("MANOVA 500×5 < 10s: ${elapsed}ms", elapsed < 10000)

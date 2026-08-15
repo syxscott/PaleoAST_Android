@@ -51,8 +51,8 @@ data class UnivariateSummaryResult(
 }
 
 object Univariate {
-    fun summary(data: List<List<Double>>, columnNames: List<String> = emptyList()): UnivariateSummaryResult {
-        if (data.isEmpty()) return UnivariateSummaryResult(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+    fun summary(data: List<List<Double>>, columnNames: List<String> = emptyList()): PaleoResult<UnivariateSummaryResult> = PaleoResult.of("univariate.summary") {
+        if (data.isEmpty()) return@of UnivariateSummaryResult(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
         val p = data[0].size
         val cols = if (columnNames.size == p) columnNames else (0 until p).map { "col_$it" }
         val means = DoubleArray(p)
@@ -96,7 +96,7 @@ object Univariate {
                 } else { skews[j] = 0.0; kurts[j] = 0.0 }
             } else { stds[j] = 0.0; skews[j] = 0.0; kurts[j] = 0.0 }
         }
-        return UnivariateSummaryResult(
+        UnivariateSummaryResult(
             columnNames = cols, n = ns.toList(), mean = means.toList(), std = stds.toList(),
             min = mins.toList(), q25 = q25s.toList(), median = medians.toList(), q75 = q75s.toList(),
             max = maxs.toList(), skewness = skews.toList(), kurtosis = kurts.toList()
@@ -119,7 +119,7 @@ data class TTestResult(val t: Double, val df: Double, val pValue: Double, val me
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "t" to t, "df" to df, "p_value" to pValue, "mean1" to mean1, "mean2" to mean2)
 }
 object TTest {
-    fun welch(x: List<Double>, y: List<Double>): TTestResult {
+    fun welch(x: List<Double>, y: List<Double>): PaleoResult<TTestResult> = PaleoResult.of("ttest.welch") {
         val n1 = x.size; val n2 = y.size
         val m1 = x.average(); val m2 = y.average()
         val v1 = if (n1 > 1) x.sumOf { (it - m1).let { d -> d * d } } / (n1 - 1) else 0.0
@@ -128,7 +128,7 @@ object TTest {
         val t = (m1 - m2) / se
         val df = (v1 / n1 + v2 / n2).let { num -> num * num / ((v1 / n1).let { it * it } / (n1 - 1) + (v2 / n2).let { it * it } / (n2 - 1)) }
         val p = 2.0 * (1.0 - normalCdf(abs(t)))
-        return TTestResult(t, df, p, m1, m2)
+        TTestResult(t, df, p, m1, m2)
     }
 }
 
@@ -137,7 +137,7 @@ data class AnovaResult(val f: Double, val dfAmong: Int, val dfWithin: Int, val p
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "f" to f, "df_among" to dfAmong, "df_within" to dfWithin, "p_value" to pValue)
 }
 object Anova {
-    fun oneway(groups: List<List<Double>>): AnovaResult {
+    fun oneway(groups: List<List<Double>>): PaleoResult<AnovaResult> = PaleoResult.of("anova.oneway") {
         val k = groups.size
         val all = groups.flatten()
         val n = all.size
@@ -156,7 +156,7 @@ object Anova {
             val fDist = FDistribution(dfA.toDouble(), dfW.toDouble())
             1.0 - fDist.cumulativeProbability(f)
         } else 1.0
-        return AnovaResult(f, dfA, dfW, p)
+        AnovaResult(f, dfA, dfW, p)
     }
 }
 
@@ -165,7 +165,7 @@ data class KruskalResult(val h: Double, val df: Int, val pValue: Double) {
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "h" to h, "df" to df, "p_value" to pValue)
 }
 object Kruskal {
-    fun test(groups: List<List<Double>>): KruskalResult {
+    fun test(groups: List<List<Double>>): PaleoResult<KruskalResult> = PaleoResult.of("kruskal.test") {
         val all = groups.flatMapIndexed { i, g -> g.map { it to i } }
         val n = all.size
         val sorted = all.sortedBy { it.first }
@@ -193,7 +193,7 @@ object Kruskal {
         h = (12.0 / (n * (n + 1.0))) * h - 3.0 * (n + 1)
         h *= tieCorr
         val p = 1.0 - SurvivalUtils.chiSquareCdf(h, (groups.size - 1).toDouble())
-        return KruskalResult(h, groups.size - 1, p)
+        KruskalResult(h, groups.size - 1, p)
     }
 }
 
@@ -202,9 +202,9 @@ data class NormalityResult(val K2: Double, val pValue: Double, val skew: Double,
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "k2" to K2, "p_value" to pValue, "skew" to skew, "kurt" to kurt)
 }
 object Normality {
-    fun test(values: List<Double>): NormalityResult {
+    fun test(values: List<Double>): PaleoResult<NormalityResult> = PaleoResult.of("normality.test") {
         val n = values.size
-        if (n < 8) return NormalityResult(0.0, 1.0, 0.0, 0.0)
+        if (n < 8) return@of NormalityResult(0.0, 1.0, 0.0, 0.0)
         val mean = values.average()
         val sd = sqrt(values.sumOf { (it - mean).let { d -> d * d } } / (n - 1))
         val skew = if (sd > 0) (n / ((n - 1.0) * (n - 2.0))) * values.sumOf { ((it - mean) / sd).let { x -> x * x * x } } else 0.0
@@ -224,7 +224,7 @@ object Normality {
         val z2 = (1.0 - 2.0 / (9.0 * a) - term.cbrt()) / sqrt(2.0 / (9.0 * a))
         val k2 = z1 * z1 + z2 * z2
         val p = 1.0 - SurvivalUtils.chiSquareCdf(k2, 2.0)
-        return NormalityResult(k2, p, skew, kurt)
+        NormalityResult(k2, p, skew, kurt)
     }
 }
 
@@ -284,7 +284,7 @@ object Manova {
      * @param data  n × p 矩阵 (n samples, p dependent variables)
      * @param groupLabels 长度 n 的 group 标签
      */
-    fun oneway(data: List<List<Double>>, groupLabels: List<String>): ManovaResult {
+    fun oneway(data: List<List<Double>>, groupLabels: List<String>): PaleoResult<ManovaResult> = PaleoResult.of("manova.oneway") {
         val n = data.size
         require(n >= 3) { "Need at least 3 samples, got $n" }
         require(groupLabels.size == n) { "groupLabels size (${groupLabels.size}) must equal data rows ($n)" }
@@ -374,7 +374,7 @@ object Manova {
         val eigs = eigenvaluesSymmetric(HEInv)
         val royLargest = eigs.maxOrNull() ?: 0.0
 
-        return ManovaResult(
+        ManovaResult(
             wilksLambda = wilksLambda,
             wilksF = wilksF,
             wilksDF1 = wilksDF1,

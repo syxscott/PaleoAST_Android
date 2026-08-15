@@ -64,7 +64,7 @@ object CoxPh {
         events: List<Int>,
         covariates: List<List<Double>>,
         maxIter: Int = 2000,
-    ): CoxPhResult {
+    ): PaleoResult<CoxPhResult> = PaleoResult.of("coxph.fit") {
         val n = durations.size
         require(events.size == n) { "events size != durations size" }
         require(covariates.size == n) { "covariates size != durations size" }
@@ -248,7 +248,7 @@ object CoxPh {
         val nEvents = events.count { it == 1 }
         val aic = 2.0 * p - 2.0 * logLik
 
-        return CoxPhResult(
+        CoxPhResult(
             beta = beta.toList(),
             expBeta = expBeta.toList(),
             se = se.toList(),

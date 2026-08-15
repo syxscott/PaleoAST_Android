@@ -24,7 +24,7 @@ class NmdsTest {
 
     @Test
     fun output_shapes() {
-        val r = Nmds.run(dm, nDimensions = 2, maxIterations = 100)
+        val r = Nmds.run(dm, nDimensions = 2, maxIterations = 100).orFail("nmds")
         assertEquals(5, r.coordinates.size)
         for (c in r.coordinates) {
             assertEquals(2, c.size)
@@ -33,14 +33,14 @@ class NmdsTest {
 
     @Test
     fun stress_is_finite_and_non_negative() {
-        val r = Nmds.run(dm, nDimensions = 2, maxIterations = 100)
+        val r = Nmds.run(dm, nDimensions = 2, maxIterations = 100).orFail("nmds")
         assertTrue("stress >= 0: ${r.stress}", r.stress >= 0.0)
         assertTrue("stress finite: ${r.stress}", r.stress.isFinite())
     }
 
     @Test
     fun stress_history_monotonic_decreasing_or_stable() {
-        val r = Nmds.run(dm, nDimensions = 2, maxIterations = 50)
+        val r = Nmds.run(dm, nDimensions = 2, maxIterations = 50).orFail("nmds")
         for (i in 1 until r.stressHistory.size) {
             // Each step should not increase stress dramatically
             // (some oscillation allowed but typically decreasing)
@@ -51,52 +51,50 @@ class NmdsTest {
 
     @Test
     fun stress_formula_default_is_raw_stress() {
-        val r = Nmds.run(dm, nDimensions = 2)
+        val r = Nmds.run(dm, nDimensions = 2).orFail("nmds")
         assertEquals("raw_stress", r.stressFormula)
     }
 
     @Test
     fun stress_formula_stress1_works() {
-        val r = Nmds.run(dm, nDimensions = 2, stressFormula = "stress_1")
+        val r = Nmds.run(dm, nDimensions = 2, stressFormula = "stress_1").orFail("nmds")
         assertEquals("stress_1", r.stressFormula)
         assertTrue(r.stress.isFinite())
     }
 
     @Test
     fun n_restarts_propagated() {
-        val r = Nmds.run(dm, nDimensions = 2, nRestarts = 5, seed = 42L)
+        val r = Nmds.run(dm, nDimensions = 2, nRestarts = 5, seed = 42L).orFail("nmds")
         assertEquals(5, r.nRestarts)
     }
 
     @Test
     fun determinism_same_seed() {
-        val r1 = Nmds.run(dm, nDimensions = 2, maxIterations = 50, seed = 42L)
-        val r2 = Nmds.run(dm, nDimensions = 2, maxIterations = 50, seed = 42L)
+        val r1 = Nmds.run(dm, nDimensions = 2, maxIterations = 50, seed = 42L).orFail("nmds")
+        val r2 = Nmds.run(dm, nDimensions = 2, maxIterations = 50, seed = 42L).orFail("nmds")
         assertEquals(r1.stress, r2.stress, 1e-9)
     }
 
     @Test
     fun different_seeds_different_but_close() {
-        val r1 = Nmds.run(dm, nDimensions = 2, maxIterations = 50, seed = 42L)
-        val r2 = Nmds.run(dm, nDimensions = 2, maxIterations = 50, seed = 7L)
+        val r1 = Nmds.run(dm, nDimensions = 2, maxIterations = 50, seed = 42L).orFail("nmds")
+        val r2 = Nmds.run(dm, nDimensions = 2, maxIterations = 50, seed = 7L).orFail("nmds")
         // Both should produce reasonable stress (under 0.5 for nice matrix)
         assertTrue("r1 stress ok: ${r1.stress}", r1.stress < 0.5)
         assertTrue("r2 stress ok: ${r2.stress}", r2.stress < 0.5)
     }
 
     @Test
-    fun empty_distance_matrix_throws() {
-        try {
-            Nmds.run(emptyList())
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("Empty distance matrix"))
-        }
+    fun empty_distance_matrix_returns_failure() {
+        // v1.4.0+: 返回 PaleoResult.Failure 而不是 throw IllegalArgumentException
+        val r = Nmds.run(emptyList())
+        assertTrue("should be Failure: $r", r.isFailure)
+        assertTrue("algorithm name: ${r.errorOrNull()?.algorithm}", r.errorOrNull()?.algorithm == "nmds")
     }
 
     @Test
     fun toMap_includes_expected_keys() {
-        val r = Nmds.run(dm, nDimensions = 2, maxIterations = 10)
+        val r = Nmds.run(dm, nDimensions = 2, maxIterations = 10).orFail("nmds")
         val m = r.toMap()
         assertEquals(true, m["ok"])
         assertNotNull(m["coordinates"])

@@ -21,7 +21,7 @@ class ManovaTest {
     fun manova_wilks_lambda_in_unit_interval() {
         val data = List(20) { i -> listOf(Math.sin(i * 0.5), Math.cos(i * 0.5)) }
         val labels = (0 until 20).map { if (it < 10) "A" else "B" }
-        val r = Manova.oneway(data, labels)
+        val r = Manova.oneway(data, labels).orFail("manova.oneway")
         assertTrue("Wilks in [0,1]: ${r.wilksLambda}", r.wilksLambda in 0.0..1.0)
         assertTrue("Pillai ≥ 0: ${r.pillaiTrace}", r.pillaiTrace >= -1e-10)
         assertTrue("Hotelling ≥ 0: ${r.hotellingTrace}", r.hotellingTrace >= -1e-10)
@@ -35,7 +35,7 @@ class ManovaTest {
         val labels = mutableListOf<String>()
         repeat(20) { data.add(listOf(0.0, 0.0)); labels.add("A") }
         repeat(20) { data.add(listOf(10.0, 10.0)); labels.add("B") }
-        val r = Manova.oneway(data, labels)
+        val r = Manova.oneway(data, labels).orFail("manova.oneway")
         assertTrue("Wilks → 0 (完全分离): ${r.wilksLambda}", r.wilksLambda < 0.05)
         assertTrue("Wilks p < 0.001: ${r.wilksP}", r.wilksP < 0.001)
     }
@@ -46,7 +46,7 @@ class ManovaTest {
         val rng = java.util.Random(42L)
         val data = List(30) { listOf(rng.nextGaussian(), rng.nextGaussian()) }
         val labels = List(30) { if (it < 15) "A" else "B" }
-        val r = Manova.oneway(data, labels)
+        val r = Manova.oneway(data, labels).orFail("manova.oneway")
         assertTrue("Wilks p > 0.05 (无差异): ${r.wilksP}", r.wilksP > 0.01)
     }
 
@@ -58,13 +58,13 @@ class ManovaTest {
             listOf(4.0), listOf(5.0), listOf(6.0)
         )
         val labels = listOf("A", "A", "A", "B", "B", "B")
-        val r = Manova.oneway(data, labels)
+        val r = Manova.oneway(data, labels).orFail("manova.oneway")
         // 与 Anova.oneway 对比
         val anovaGroups = listOf(
             listOf(1.0, 2.0, 3.0),
             listOf(4.0, 5.0, 6.0)
         )
-        val a = Anova.oneway(anovaGroups)
+        val a = Anova.oneway(anovaGroups).orFail("anova.oneway")
         // Wilks F 应 ≈ Anova F (单变量时)
         val relDiff = abs(r.wilksF - a.f) / maxOf(abs(a.f), 1e-12)
         assertTrue("Wilks F ≈ Anova F: wilksF=${r.wilksF}, anovaF=${a.f}, relDiff=$relDiff", relDiff < 0.5)
@@ -79,7 +79,7 @@ class ManovaTest {
         repeat(10) { data.add(listOf(rng.nextGaussian() + 0.0, rng.nextGaussian() + 0.0, rng.nextGaussian() + 0.0)); labels.add("A") }
         repeat(10) { data.add(listOf(rng.nextGaussian() + 5.0, rng.nextGaussian() + 5.0, rng.nextGaussian() + 5.0)); labels.add("B") }
         repeat(10) { data.add(listOf(rng.nextGaussian() - 5.0, rng.nextGaussian() - 5.0, rng.nextGaussian() - 5.0)); labels.add("C") }
-        val r = Manova.oneway(data, labels)
+        val r = Manova.oneway(data, labels).orFail("manova.oneway")
         assertEquals(3, r.nGroups)
         assertEquals(3, r.pVariables)
         assertTrue("Wilks p < 0.001: ${r.wilksP}", r.wilksP < 0.001)
@@ -92,7 +92,7 @@ class ManovaTest {
             listOf(5.0, 6.0), listOf(5.1, 6.1)
         )
         val labels = listOf("A", "A", "B", "B")
-        val r = Manova.oneway(data, labels)
+        val r = Manova.oneway(data, labels).orFail("manova.oneway")
         val m = r.toMap()
         assertTrue("ok", m["ok"] == true)
         assertTrue("wilks_lambda", m["wilks_lambda"] is Double)
@@ -105,11 +105,9 @@ class ManovaTest {
 
     @Test
     fun manova_invalid_input() {
-        try {
-            Manova.oneway(listOf(listOf(1.0)), listOf("A"))
-            assertTrue("Should throw on n<2", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(true)
-        }
+        // v1.4.0+: 返回 PaleoResult.Failure 而不是 throw IllegalArgumentException
+        val r = Manova.oneway(listOf(listOf(1.0)), listOf("A"))
+        assertTrue("Should fail on n<2: $r", r.isFailure)
+        assertEquals("manova.oneway", r.errorOrNull()?.algorithm)
     }
 }

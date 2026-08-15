@@ -22,7 +22,7 @@ class UnivariateTest {
 
     @Test
     fun summary_means_match_numpy() {
-        val r = Univariate.summary(summaryData)
+        val r = Univariate.summary(summaryData).orFail("univariate.summary")
         assertEquals(5, r.n[0])
         assertEquals(3.0, r.mean[0], 1e-12)
         assertEquals(30.0, r.mean[1], 1e-12)
@@ -31,7 +31,7 @@ class UnivariateTest {
 
     @Test
     fun summary_stds_match_numpy_ddof1() {
-        val r = Univariate.summary(summaryData)
+        val r = Univariate.summary(summaryData).orFail("univariate.summary")
         // Sample std (ddof=1): [1.58113883, 15.8113883, 158.113883]
         assertEquals(1.5811388300841898, r.std[0], 1e-12)
         assertEquals(15.811388300841896, r.std[1], 1e-12)
@@ -40,7 +40,7 @@ class UnivariateTest {
 
     @Test
     fun summary_min_max_median() {
-        val r = Univariate.summary(summaryData)
+        val r = Univariate.summary(summaryData).orFail("univariate.summary")
         // column 0: data=[1,2,3,4,5], min=1, max=5, median=3
         // column 1: data=[10,20,30,40,50], min=10, max=50, median=30
         // column 2: data=[100,200,300,400,500], min=100, max=500, median=300
@@ -58,7 +58,7 @@ class UnivariateTest {
     @Test
     fun summary_q25_q75() {
         // For 1,2,3,4,5: Q25=2, Q75=4 (linear interpolation, numpy default)
-        val r = Univariate.summary(summaryData)
+        val r = Univariate.summary(summaryData).orFail("univariate.summary")
         assertEquals(2.0, r.q25[0], 1e-12)
         assertEquals(4.0, r.q75[0], 1e-12)
         // For 10,20,30,40,50: Q25=20, Q75=40
@@ -69,7 +69,7 @@ class UnivariateTest {
     @Test
     fun summary_skewness_symmetric_is_zero() {
         // Symmetric data → skewness = 0
-        val r = Univariate.summary(summaryData)
+        val r = Univariate.summary(summaryData).orFail("univariate.summary")
         for (s in r.skewness) {
             assertEquals(0.0, s, 1e-12)
         }
@@ -82,7 +82,7 @@ class UnivariateTest {
             listOf(Double.NaN, 1.0),
             listOf(Double.NaN, 2.0),
         )
-        val r = Univariate.summary(bad)
+        val r = Univariate.summary(bad).orFail("univariate.summary")
         assertEquals(0, r.n[0])
         assertEquals(2, r.n[1])
         assertTrue(r.mean[0].isNaN())
@@ -96,7 +96,7 @@ class UnivariateTest {
             listOf(5.0, 2.0),
             listOf(5.0, 3.0),
         )
-        val r = Univariate.summary(data)
+        val r = Univariate.summary(data).orFail("univariate.summary")
         assertEquals(0.0, r.std[0], 0.0)
         assertEquals(0.0, r.skewness[0], 0.0)
         assertEquals(0.0, r.kurtosis[0], 0.0)
@@ -104,7 +104,7 @@ class UnivariateTest {
 
     @Test
     fun summary_empty_input_returns_empty_lists() {
-        val r = Univariate.summary(emptyList())
+        val r = Univariate.summary(emptyList()).orFail("univariate.summary")
         assertEquals(0, r.n.size)
     }
 
@@ -113,7 +113,7 @@ class UnivariateTest {
         val r = TTest.welch(
             listOf(1.0, 2.0, 3.0, 4.0, 5.0),
             listOf(2.0, 4.0, 6.0, 8.0, 10.0)
-        )
+        ).orFail("ttest.welch")
         // x mean = 3, y mean = 6
         assertEquals(3.0, r.mean1, 1e-12)
         assertEquals(6.0, r.mean2, 1e-12)
@@ -129,7 +129,7 @@ class UnivariateTest {
         val r = TTest.welch(
             listOf(1.0, 2.0, 3.0, 4.0, 5.0),
             listOf(1.0, 2.0, 3.0, 4.0, 5.0)
-        )
+        ).orFail("ttest.welch")
         assertEquals(0.0, r.t, 1e-12)
         // p ≈ 1 (null is true)
         assertTrue("p close to 1: ${r.pValue}", r.pValue > 0.9)
@@ -141,7 +141,7 @@ class UnivariateTest {
             listOf(1.0, 2.0, 3.0),
             listOf(3.0, 4.0, 5.0),
             listOf(5.0, 6.0, 7.0)
-        ))
+        )).orFail("anova.oneway")
         // k=3, n=9, df_a=2, df_w=6
         assertEquals(2, r.dfAmong)
         assertEquals(6, r.dfWithin)
@@ -156,7 +156,7 @@ class UnivariateTest {
             listOf(1.0, 2.0, 3.0),
             listOf(1.0, 2.0, 3.0),
             listOf(1.0, 2.0, 3.0)
-        ))
+        )).orFail("anova.oneway")
         assertEquals(0.0, r.f, 1e-12)
     }
 
@@ -165,7 +165,7 @@ class UnivariateTest {
         val r = Kruskal.test(listOf(
             listOf(1.0, 3.0, 5.0, 7.0, 9.0),
             listOf(2.0, 4.0, 6.0, 8.0, 10.0)
-        ))
+        )).orFail("kruskal.test")
         assertEquals(1, r.df)
         assertTrue("H > 0: ${r.h}", r.h > 0.0)
         assertTrue("p in [0,1]: ${r.pValue}", r.pValue in 0.0..1.0)
@@ -173,14 +173,14 @@ class UnivariateTest {
 
     @Test
     fun normality_requires_at_least_8() {
-        val r = Normality.test(listOf(1.0, 2.0, 3.0))
+        val r = Normality.test(listOf(1.0, 2.0, 3.0)).orFail("normality.test")
         assertEquals(0.0, r.K2, 0.0)
         assertEquals(1.0, r.pValue, 0.0)
     }
 
     @Test
     fun normality_returns_finite_values_for_symmetric_data() {
-        val r = Normality.test(listOf(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0))
+        val r = Normality.test(listOf(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0)).orFail("normality.test")
         // Symmetric data: skew ≈ 0
         assertEquals(0.0, r.skew, 1e-9)
         // K² should be small (data is normal-like)

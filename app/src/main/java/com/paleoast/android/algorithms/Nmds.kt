@@ -62,14 +62,24 @@ object Nmds {
         stressFormula: String = "raw_stress",
         nRestarts: Int = 1,
         seed: Long = 42L,
-    ): NmdsResult {
+    ): PaleoResult<NmdsResult> = PaleoResult.of("nmds") {
         require(distanceMatrix.isNotEmpty()) { "Empty distance matrix" }
         val n = distanceMatrix.size
         require(distanceMatrix.all { it.size == n }) { "Distance matrix must be square" }
         require(nDimensions in 1..n) { "nDimensions out of range" }
 
         // 1. PCoA 初始化
-        val pcoa = Pcoa.run(distanceMatrix, nComponents = nDimensions)
+        val pcoa = Pcoa.run(distanceMatrix, nComponents = nDimensions).getOrElse {
+            return@of NmdsResult(
+                coordinates = emptyList(),
+                stress = Double.NaN,
+                stressFormula = stressFormula,
+                nIterations = 0,
+                converged = false,
+                stressHistory = listOf(Double.NaN),
+                nRestarts = nRestarts,
+            )
+        }
         var bestX = pcoa.coordinates.map { it.toDoubleArray() }.toTypedArray()
         var bestStress = computeStress(distanceMatrix, bestX, stressFormula)
         var bestIters = 0
@@ -106,7 +116,7 @@ object Nmds {
             }
         }
 
-        return NmdsResult(
+        NmdsResult(
             coordinates = bestX.map { it.toList() },
             stress = bestStress,
             stressFormula = stressFormula,
