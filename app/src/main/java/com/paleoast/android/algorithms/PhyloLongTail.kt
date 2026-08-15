@@ -210,32 +210,170 @@ object MajorityConsensus {
     }
 }
 
-/** Heuristic search — NNI (nearest neighbor interchange) — v1.0.0-rc1 honest: 未实现, 标 simplified */
+/** Heuristic search — NNI (nearest neighbor interchange) + Fitch 评分 */
 data class HeuristicSearchResult(
     val newick: String,
     val score: Double,
     val nIterations: Int,
-    val simplified: Boolean = true,
-    val warning: String = "Simplified: returns start tree. NNI/SPR/TBR not implemented. Use PAUP* / phangorn for publication-grade."
+    val simplified: Boolean = false,
+    val method: String = "NNI",
+    val warning: String = "",
 ) {
     fun toMap(): Map<String, Any?> = mapOf(
         "ok" to true,
         "newick" to newick,
         "score" to score,
         "n_iterations" to nIterations,
+        "method" to method,
         "simplified" to simplified,
         "warning" to warning,
     )
 }
+
+/**
+ * NNI 启发式搜索 (Robinson 1971; Saitou & Nei 1987 改进)
+ *
+ * 算法:
+ *  1. 从 startTree 开始, 算 Fitch parsimony score
+ *  2. 找所有 internal edge (parent, child), child 是 internal node with 2 children
+ *  3. 对每个 edge 生成 2 个 NNI 邻居: 把 sibling 与 child 的一个子互换
+ *  4. 若 NNI 邻居 score 更低, 接受最佳改进, 重置 iter
+ *  5. 否则停止
+ *
+ * NNI 例子: parent (A, B) 中, B 是 child, B 有 children (X, Y)
+ *   之前: parent -> [A, B[X, Y]]
+ *   NNI 1: parent -> [A, B[sibling, X]],  X 移到 parent.children
+ *   NNI 2: parent -> [A, B[sibling, Y]],  Y 移到 parent.children
+ *
+ * 文献: Robinson 1971 J. Combinatorial Theory 11: 105-119
+ */
 object HeuristicSearch {
     fun run(startTree: NewickNode, alignment: List<String>, maxIter: Int = 10): HeuristicSearchResult {
-        val fitch = Fitch.run(startTree, alignment)
+        require(alignment.isNotEmpty()) { "Empty alignment" }
+        var current = startTree
+        var currentScore = Fitch.run(current, alignment).score
+        var iter = 0
+        var improved = true
+        while (improved && iter < maxIter) {
+            improved = false
+            iter++
+            // 找所有 internal edge (parent, child) where child has 2 children
+            val internalEdges = collectInternalEdges(current)
+            for ((parent, child) in internalEdges) {
+                if (parent !is NewickNode.Internal || child !is NewickNode.Internal) continue
+                if (child.children.size != 2) continue
+                val childIdx = parent.children.indexOf(child)
+                val siblingIdx = if (childIdx == 0) 1 else 0
+                val sibling = parent.children[siblingIdx]
+                val c1 = child.children[0]
+                val c2 = child.children[1]
+                // NNI 1: 用 c1 替换 sibling 位置, sibling 移到 child 的另一 child 位置
+                //   之前: parent = [sibling, child[c1, c2]]
+                //   NNI 1: parent = [c1, child[sibling, c2]]
+                val nni1 = applyNNI(current, parent, child, sibling, c1, isChildFirst = childIdx == 0)
+                val s1 = Fitch.run(nni1, alignment).score
+                if (s1 < currentScore) {
+                    current = nni1; currentScore = s1; improved = true; break
+                }
+                val nni2 = applyNNI(current, parent, child, sibling, c2, isChildFirst = childIdx == 0)
+                val s2 = Fitch.run(nni2, alignment).score
+                if (s2 < currentScore) {
+                    current = nni2; currentScore = s2; improved = true; break
+                }
+            }
+        }
         return HeuristicSearchResult(
-            newick = Newick.toNewick(startTree) + ";",
-            score = fitch.score.toDouble(),
-            nIterations = 0,
-            simplified = true,
+            newick = Newick.toNewick(current) + ";",
+            score = currentScore.toDouble(),
+            nIterations = iter,
         )
+    }
+
+    /**
+     * 收集所有 (parent, child) 对, child 是 internal node
+     * 注: root 的 children 也算 (虽然 root 没有 parent, 但其 internal children 是 NNI 候选)
+     */
+    private fun collectInternalEdges(root: NewickNode): List<Pair<NewickNode, NewickNode>> {
+        val result = mutableListOf<Pair<NewickNode, NewickNode>>()
+        fun visit(n: NewickNode, parent: NewickNode?) {
+            if (n is NewickNode.Internal) {
+                if (parent != null) result.add(parent to n)
+                for (c in n.children) visit(c, n)
+            }
+        }
+        // 从 root 开始, 但不把 root 自身作为 child
+        if (root is NewickNode.Internal) {
+            for (c in root.children) visit(c, root)
+        }
+        return result
+    }
+
+    /**
+     * 应用 NNI: 在 (parent, child) 边, 把 sibling 和 c1/c2 互换
+     *   before: parent.children = [a, child[b, c]]  (a is sibling, child.children = [b, c])
+     *   NNI with c=c: parent.children = [a, child[b, sibling]] -- WAIT, this is wrong
+     * 正确 NNI 拓扑重接:
+     *   before: parent -- sibling  (边1), parent -- child -- c1  (边2), child -- c2  (边3)
+     *   NNI 1 (interchange c1 和 sibling): parent -- c1, parent -- child -- sibling, child -- c2
+     *   即: parent.children = [c1, child'], child'.children = [sibling, c2]
+     */
+    private fun applyNNI(
+        root: NewickNode,
+        parent: NewickNode.Internal,
+        child: NewickNode.Internal,
+        sibling: NewickNode,
+        movedSubtree: NewickNode,  // 要从 child 移到 parent 的子
+        isChildFirst: Boolean,
+    ): NewickNode {
+        // 找到 root → parent 路径, 重建
+        val path = findPath(root, parent)
+        // path = [root, ..., grandparent, parent]
+        val newChild = NewickNode.Internal(
+            child.name,
+            buildList {
+                if (child.children[0] === movedSubtree) add(sibling) else add(child.children[0])
+                if (child.children[1] === movedSubtree) add(sibling) else add(child.children[1])
+            },
+            child.branchLength
+        )
+        // newParent.children = [movedSubtree, newChild] 或 [newChild, movedSubtree]
+        val newParentChildren = if (isChildFirst) {
+            listOf(movedSubtree, newChild)
+        } else {
+            listOf(newChild, movedSubtree)
+        }
+        val newParent = NewickNode.Internal(parent.name, newParentChildren, parent.branchLength)
+        // 重建从 root 到 newParent
+        return rebuildPath(root, path, newParent)
+    }
+
+    /** 找到 root 到 target 的路径 (含 root 和 target) */
+    private fun findPath(root: NewickNode, target: NewickNode): List<NewickNode> {
+        if (root === target) return listOf(root)
+        if (root !is NewickNode.Internal) return emptyList()
+        for (c in root.children) {
+            val sub = findPath(c, target)
+            if (sub.isNotEmpty()) return listOf(root) + sub
+        }
+        return emptyList()
+    }
+
+    /**
+     * 沿 path 替换最后一个节点 (target) 为 newNode
+     * path = [root, ..., parent, target]; 替换 target → newNode
+     */
+    private fun rebuildPath(root: NewickNode, path: List<NewickNode>, newNode: NewickNode): NewickNode {
+        if (path.size < 2) return newNode
+        // 从 path[-2] (parent of target) 重建, 替换其 children 中匹配 path[-1] 的为 newNode
+        val parentInPath = path[path.size - 2]
+        if (parentInPath !is NewickNode.Internal) return newNode
+        val newChildren = parentInPath.children.map { c -> if (c === path.last()) newNode else c }
+        val newParentInPath = NewickNode.Internal(
+            parentInPath.name, newChildren, parentInPath.branchLength
+        )
+        if (path.size == 2) return newParentInPath
+        // 递归: 沿 path 继续向上重建
+        return rebuildPath(root, path.dropLast(1), newParentInPath)
     }
 }
 
