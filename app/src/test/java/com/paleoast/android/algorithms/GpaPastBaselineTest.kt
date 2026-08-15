@@ -49,7 +49,7 @@ class GpaPastBaselineTest {
 
     @Test
     fun gpa_aligned_shapes_have_unit_centroid_size() {
-        val r = Gpa2D.run(testData)
+        val r = Gpa2D.run(testData).orFail("gpa2d.run")
         // 每个 aligned shape 的 centroid size = 1
         for ((i, s) in r.alignedShapes.withIndex()) {
             val cs = centroidSize(s)
@@ -59,14 +59,14 @@ class GpaPastBaselineTest {
 
     @Test
     fun gpa_mean_shape_has_unit_centroid_size() {
-        val r = Gpa2D.run(testData)
+        val r = Gpa2D.run(testData).orFail("gpa2d.run")
         val meanCs = centroidSize(r.meanShape)
         assertTrue("mean cs = 1.0 (actual: $meanCs)", abs(meanCs - 1.0) < 1e-3)
     }
 
     @Test
     fun gpa_converges() {
-        val r = Gpa2D.run(testData)
+        val r = Gpa2D.run(testData).orFail("gpa2d.run")
         assertTrue("converged: ${r.converged}", r.converged)
         assertTrue("iterations < maxIter: ${r.nIterations}", r.nIterations < 50)
     }
@@ -74,7 +74,7 @@ class GpaPastBaselineTest {
     @Test
     fun gpa_centroid_sizes_preserved_across_specimens() {
         // GPA: 原始 centroid size 应保留 (sizes 字段) — 用于后续 shape 距离计算
-        val r = Gpa2D.run(testData)
+        val r = Gpa2D.run(testData).orFail("gpa2d.run")
         assertEquals(5, r.centroidSizes.size)
         for (cs in r.centroidSizes) {
             assertTrue("centroid size > 0: $cs", cs > 0)
@@ -92,8 +92,8 @@ class GpaPastBaselineTest {
                 if (j % 2 == 0) -shape[j + 1] else shape[j - 1]
             }.toList()
         }
-        val r1 = Gpa2D.run(testData)
-        val r2 = Gpa2D.run(rotated)
+        val r1 = Gpa2D.run(testData).orFail("gpa2d.run")
+        val r2 = Gpa2D.run(rotated).orFail("gpa2d.run")
         // 计算 Procrustes distance over all orientations
         // 1) 找最优 2D 旋转 + 是否反射
         val k = r1.meanShape.size / 2
@@ -125,8 +125,8 @@ class GpaPastBaselineTest {
         val translated = testData.map { shape ->
             shape.mapIndexed { j, v -> v + (if (j % 2 == 0) 100.0 else 200.0) }
         }
-        val r1 = Gpa2D.run(testData)
-        val r2 = Gpa2D.run(translated)
+        val r1 = Gpa2D.run(testData).orFail("gpa2d.run")
+        val r2 = Gpa2D.run(translated).orFail("gpa2d.run")
         // mean shapes 应相同 (旋转对齐后, 平移不变)
         var maxDiff = 0.0
         for (i in r1.meanShape.indices) {
@@ -140,8 +140,8 @@ class GpaPastBaselineTest {
     fun gpa_scale_invariant_to_unit_size() {
         // 缩放不影响 (GPA normalize 到 unit size)
         val scaled = testData.map { shape -> shape.map { it * 5.0 } }
-        val r1 = Gpa2D.run(testData)
-        val r2 = Gpa2D.run(scaled)
+        val r1 = Gpa2D.run(testData).orFail("gpa2d.run")
+        val r2 = Gpa2D.run(scaled).orFail("gpa2d.run")
         var maxDiff = 0.0
         for (i in r1.meanShape.indices) {
             val d = abs(r1.meanShape[i] - r2.meanShape[i])
@@ -156,7 +156,7 @@ class GpaPastBaselineTest {
         // scipy.mean shape 前 6 元素: [-0.024, 0.167, 0.076, 0.015, 0.123, -0.078]
         // scipy 归一化 mean shape 到 unit centroid size, GPA 同样
         // 由于 mean 可能差一个全局旋转/反射, 计算 Procrustes 距离 (min over 2D rotation)
-        val r = Gpa2D.run(testData)
+        val r = Gpa2D.run(testData).orFail("gpa2d.run")
         // GPA invariants: unit centroid size, all shapes near mean
         val meanCs = centroidSize(r.meanShape)
         assertTrue("mean unit cs: $meanCs", abs(meanCs - 1.0) < 1e-3)
@@ -180,7 +180,7 @@ class GpaPastBaselineTest {
     @Test
     fun gpa_procrustes_distance_reasonable() {
         // Procrustes 距离 (sum of squared differences between aligned shapes and mean)
-        val r = Gpa2D.run(testData)
+        val r = Gpa2D.run(testData).orFail("gpa2d.run")
         var totalVar = 0.0
         for (s in r.alignedShapes) {
             var sq = 0.0
@@ -195,7 +195,7 @@ class GpaPastBaselineTest {
     fun gpa_single_specimen_returns_itself() {
         // 单 specimen: 应当 = 自己 (centered + unit size)
         val single = listOf(listOf(1.0, 2.0, 3.0, 4.0, 5.0, 6.0))
-        val r = Gpa2D.run(single)
+        val r = Gpa2D.run(single).orFail("gpa2d.run")
         assertEquals(1, r.alignedShapes.size)
         val s = r.alignedShapes[0]
         val cs = centroidSize(s)
@@ -207,7 +207,7 @@ class GpaPastBaselineTest {
         // 两个完全相同 (centered + unit size) 的 shape: aligned 应 ≈ 同一个 shape
         val s = listOf(0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0)  // unit square
         val data = listOf(s, s, s)
-        val r = Gpa2D.run(data)
+        val r = Gpa2D.run(data).orFail("gpa2d.run")
         // 每个 aligned shape 应当彼此接近 (差 ≤ 0.05)
         for (i in 0 until 3) for (j in i + 1 until 3) {
             var sq = 0.0
@@ -222,7 +222,7 @@ class GpaPastBaselineTest {
 
     @Test
     fun gpa_to_map_includes_all_fields() {
-        val r = Gpa2D.run(testData)
+        val r = Gpa2D.run(testData).orFail("gpa2d.run")
         val m = r.toMap()
         assertTrue("ok", m["ok"] == true)
         assertTrue("aligned_shapes", m["aligned_shapes"] is List<*>)

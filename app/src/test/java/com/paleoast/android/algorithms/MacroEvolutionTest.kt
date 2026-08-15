@@ -150,7 +150,7 @@ class MacroEvolutionTest {
             listOf(0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0),
             listOf(0.1, 0.0, 1.1, 0.0, 1.1, 1.0, 0.0, 1.0)
         )
-        val r = RelativeWarps.run(landmarks, nWarps = 1)
+        val r = RelativeWarps.run(landmarks, nWarps = 1).orFail("relative_warps.run")
         assertEquals(2, r.scores.size)
         for (s in r.scores) {
             assertEquals(1, s.size)

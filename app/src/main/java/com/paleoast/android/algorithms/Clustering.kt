@@ -71,7 +71,7 @@ object Clustering {
         method: String = "ward",
         metric: String = "euclidean",
         nClusters: Int = 2,
-    ): ClusteringResult {
+    ): PaleoResult<ClusteringResult> = PaleoResult.of("clustering.run") {
         require(values.size >= 2) { "Need at least 2 samples, got ${values.size}" }
         require(values[0].isNotEmpty()) { "Need at least 1 feature" }
         require(nClusters in 1..values.size) {
@@ -97,7 +97,7 @@ object Clustering {
         // 5. Cophenetic 相关系数
         val coph = copheneticCorrelation(effectiveD, linkage, n)
 
-        return ClusteringResult(
+        ClusteringResult(
             nSamples = n,
             method = method,
             metric = effectiveMetric,
@@ -122,7 +122,7 @@ object Clustering {
         k: Int,
         maxIter: Int = 100,
         seed: Long = 42L,
-    ): KMeansResult {
+    ): PaleoResult<KMeansResult> = PaleoResult.of("clustering.kmeans") {
         require(values.size >= k) { "n_samples (${values.size}) < k ($k)" }
         val n = values.size
         val p = values[0].size
@@ -190,7 +190,7 @@ object Clustering {
             }
             inertia = newI
         }
-        return KMeansResult(
+        KMeansResult(
             nSamples = n,
             k = k,
             nIter = maxIter,

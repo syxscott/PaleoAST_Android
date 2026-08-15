@@ -48,7 +48,7 @@ data class GpaResult(
 }
 
 object Gpa2D {
-    fun run(landmarks: List<List<Double>>, maxIter: Int = 50, tol: Double = 1e-6): GpaResult {
+    fun run(landmarks: List<List<Double>>, maxIter: Int = 50, tol: Double = 1e-6): PaleoResult<GpaResult> = PaleoResult.of("gpa2d.run") {
         val n = landmarks.size
         val p = landmarks[0].size  // 2 * k_landmarks
         require(p % 2 == 0) { "landmarks must be 2D (2*k)" }
@@ -91,7 +91,7 @@ object Gpa2D {
             if (kotlin.math.abs(prevMeanSize - meanSize) < tol) { converged = true; break }
             prevMeanSize = meanSize
         }
-        return GpaResult(
+        GpaResult(
             alignedShapes = centered.map { it.toList() },
             meanShape = mean.toList(),
             centroidSizes = sizes.toList(),
@@ -159,13 +159,13 @@ object Tps2D {
         sourceX: List<List<Double>>,
         targetY: List<List<Double>>,
         queryPoints: List<List<Double>> = emptyList(),
-    ): TpsResult {
+    ): PaleoResult<TpsResult> = PaleoResult.of("tps2d.fit") {
         val n = sourceX.size
         require(targetY.size == n)
         require(sourceX.all { it.size == 2 })
         require(targetY.all { it.size == 2 })
         if (n < 3) {
-            return TpsResult(sourceX, targetY, queryPoints.map { listOf(0.0, 0.0) }, 0.0)
+            return@of TpsResult(sourceX, targetY, queryPoints.map { listOf(0.0, 0.0) }, 0.0)
         }
         // K matrix: K[i][j] = U(r) = r² log r
         val kMat = Array(n) { DoubleArray(n) }
@@ -208,7 +208,7 @@ object Tps2D {
         // bend energy: W^T · K · W (x, y 方向之和)
         var be = 0.0
         for (i in 0 until n) for (j in 0 until n) be += wx[i] * kMat[i][j] * wx[j] + wy[i] * kMat[i][j] * wy[j]
-        return TpsResult(sourceX, targetY, predicted.toList(), be)
+        TpsResult(sourceX, targetY, predicted.toList(), be)
     }
 
     private fun solveLinear(a: Array<DoubleArray>, b: DoubleArray): DoubleArray {

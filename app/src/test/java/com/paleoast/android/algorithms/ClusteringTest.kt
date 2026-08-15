@@ -39,7 +39,7 @@ class ClusteringTest {
 
     @Test
     fun hierarchical_3clusters_k3_labelsAre0_1_2() {
-        val r = Clustering.run(threeClusters, method = "ward", metric = "euclidean", nClusters = 3)
+        val r = Clustering.run(threeClusters, method = "ward", metric = "euclidean", nClusters = 3).orFail("clustering.run")
         assertEquals(9, r.nSamples)
         assertEquals(3, r.nClusters)
         assertEquals(9, r.labels.size)
@@ -51,7 +51,7 @@ class ClusteringTest {
 
     @Test
     fun hierarchical_ward_recovers_3_clusters_correctly() {
-        val r = Clustering.run(threeClusters, method = "ward", metric = "euclidean", nClusters = 3)
+        val r = Clustering.run(threeClusters, method = "ward", metric = "euclidean", nClusters = 3).orFail("clustering.run")
         // 应该把相邻的 3 个点分到同一簇
         // 索引: A={0,1,2}, B={3,4,5}, C={6,7,8}
         val labelMap = (0 until 9).groupBy { r.labels[it] }
@@ -80,7 +80,7 @@ class ClusteringTest {
 
     @Test
     fun hierarchical_distance_matrix_is_symmetric() {
-        val r = Clustering.run(threeClusters, method = "average", metric = "euclidean", nClusters = 2)
+        val r = Clustering.run(threeClusters, method = "average", metric = "euclidean", nClusters = 2).orFail("clustering.run")
         val d = r.distanceMatrix
         for (i in d.indices) {
             for (j in d.indices) {
@@ -92,7 +92,7 @@ class ClusteringTest {
 
     @Test
     fun hierarchical_linkage_matrix_shape() {
-        val r = Clustering.run(threeClusters, method = "complete", metric = "euclidean", nClusters = 2)
+        val r = Clustering.run(threeClusters, method = "complete", metric = "euclidean", nClusters = 2).orFail("clustering.run")
         // n-1 = 8 行
         assertEquals(8, r.linkageMatrix.size)
         for (row in r.linkageMatrix) {
@@ -102,7 +102,7 @@ class ClusteringTest {
 
     @Test
     fun hierarchical_cophenetic_correlation_in_range() {
-        val r = Clustering.run(threeClusters, method = "average", metric = "euclidean", nClusters = 3)
+        val r = Clustering.run(threeClusters, method = "average", metric = "euclidean", nClusters = 3).orFail("clustering.run")
         // Cophenetic 相关系数应在 [-1, 1]
         assertTrue("coph in [-1,1]: ${r.copheneticCorrelation}",
             r.copheneticCorrelation in -1.0..1.0)
@@ -111,14 +111,14 @@ class ClusteringTest {
     @Test
     fun hierarchical_bray_curtis_metric() {
         // 物种丰度 (3 簇)
-        val r = Clustering.run(threeClusters, method = "average", metric = "bray_curtis", nClusters = 3)
+        val r = Clustering.run(threeClusters, method = "average", metric = "bray_curtis", nClusters = 3).orFail("clustering.run")
         assertEquals("bray_curtis", r.metric)
         assertEquals(9, r.nSamples)
     }
 
     @Test
     fun hierarchical_k1_assigns_all_to_cluster_zero() {
-        val r = Clustering.run(threeClusters, method = "ward", metric = "euclidean", nClusters = 1)
+        val r = Clustering.run(threeClusters, method = "ward", metric = "euclidean", nClusters = 1).orFail("clustering.run")
         assertEquals(1, r.nClusters)
         for (l in r.labels) assertEquals(0, l)
     }
@@ -129,7 +129,7 @@ class ClusteringTest {
 
     @Test
     fun kmeans_recovers_3_clusters() {
-        val r = Clustering.kMeans(threeClusters, k = 3, maxIter = 100, seed = 42L)
+        val r = Clustering.kMeans(threeClusters, k = 3, maxIter = 100, seed = 42L).orFail("clustering.kmeans")
         assertEquals(9, r.nSamples)
         assertEquals(3, r.k)
         assertEquals(9, r.labels.size)
@@ -142,8 +142,8 @@ class ClusteringTest {
     @Test
     fun kmeans_inertia_decreases_or_stable() {
         // 跑两次, inertia 应该不增
-        val r1 = Clustering.kMeans(threeClusters, k = 3, maxIter = 50, seed = 42L)
-        val r2 = Clustering.kMeans(threeClusters, k = 3, maxIter = 50, seed = 7L)
+        val r1 = Clustering.kMeans(threeClusters, k = 3, maxIter = 50, seed = 42L).orFail("clustering.kmeans")
+        val r2 = Clustering.kMeans(threeClusters, k = 3, maxIter = 50, seed = 7L).orFail("clustering.kmeans")
         // 简单 sanity: 两个不同种子都收敛
         assertTrue(r1.inertia.isFinite())
         assertTrue(r2.inertia.isFinite())
@@ -151,7 +151,7 @@ class ClusteringTest {
 
     @Test
     fun kmeans_centers_have_correct_dimensions() {
-        val r = Clustering.kMeans(threeClusters, k = 3, seed = 1L)
+        val r = Clustering.kMeans(threeClusters, k = 3, seed = 1L).orFail("clustering.kmeans")
         assertEquals(3, r.centers.size)
         for (c in r.centers) {
             assertEquals(2, c.size)

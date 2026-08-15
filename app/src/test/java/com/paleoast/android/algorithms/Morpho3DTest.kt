@@ -101,7 +101,7 @@ class Morpho3DTest {
             listOf(0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0),
             listOf(0.1, 0.0, 1.1, 0.0, 1.1, 1.0, 0.0, 1.0)
         )
-        val r = Gpa2D.run(landmarks)
+        val r = Gpa2D.run(landmarks).orFail("gpa2d.run")
         assertEquals(2, r.alignedShapes.size)
         // Each shape has 2*k = 8 coords
         for (s in r.alignedShapes) {
@@ -130,7 +130,7 @@ class Morpho3DTest {
             listOf(0.0, 1.0),
             listOf(1.0, 1.0)
         )
-        val r = Tps2D.fit(source, target, source)
+        val r = Tps2D.fit(source, target, source).orFail("tps2d.fit")
         for (i in 0 until 4) {
             assertEquals("x predicted[$i]", target[i][0], r.predictedTarget[i][0], 1e-6)
             assertEquals("y predicted[$i]", target[i][1], r.predictedTarget[i][1], 1e-6)

@@ -18,7 +18,7 @@ class MorphometricsTest {
             listOf(0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0),
             listOf(0.5, 0.5, 1.5, 0.5, 1.5, 1.5, 0.5, 1.5)
         )
-        val r = Gpa2D.run(data)
+        val r = Gpa2D.run(data).orFail("gpa2d.run")
         assertEquals(2, r.alignedShapes.size)
         // 2*k = 8 coords
         for (s in r.alignedShapes) {
@@ -31,13 +31,11 @@ class MorphometricsTest {
     }
 
     @Test
-    fun gpa2D_invalid_dim_throws() {
-        try {
-            Gpa2D.run(listOf(listOf(1.0, 2.0, 3.0)))
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("landmarks must be 2D"))
-        }
+    fun gpa2D_invalid_dim_returns_failure() {
+        // v1.4.0+: 返回 PaleoResult.Failure 而不是 throw IllegalArgumentException
+        val r = Gpa2D.run(listOf(listOf(1.0, 2.0, 3.0)))
+        assertTrue("should be Failure: $r", r.isFailure)
+        assertTrue("algorithm=gpa2d.run: ${r.errorOrNull()?.algorithm}", r.errorOrNull()?.algorithm == "gpa2d.run")
     }
 
     @Test
@@ -54,7 +52,7 @@ class MorphometricsTest {
             listOf(0.0, 1.0),
             listOf(1.0, 1.0)
         )
-        val r = Tps2D.fit(source, target, source)
+        val r = Tps2D.fit(source, target, source).orFail("tps2d.fit")
         // Identity warp → predicted at source = target
         for (i in 0 until 4) {
             assertEquals(target[i][0], r.predictedTarget[i][0], 1e-6)
@@ -70,7 +68,7 @@ class MorphometricsTest {
             sourceX = listOf(listOf(0.0, 0.0), listOf(1.0, 0.0)),
             targetY = listOf(listOf(0.0, 0.0), listOf(1.0, 0.0)),
             queryPoints = listOf(listOf(0.5, 0.5))
-        )
+        ).orFail("tps2d.fit")
         // n < 3 → empty prediction
         assertEquals(0.0, r.bendEnergy, 0.0)
     }
@@ -85,7 +83,7 @@ class MorphometricsTest {
         )
         // Translate target up by 0.1
         val target = source.map { listOf(it[0], it[1] + 0.1) }
-        val r = Tps2D.fit(source, target, listOf(listOf(0.5, 0.5)))
+        val r = Tps2D.fit(source, target, listOf(listOf(0.5, 0.5))).orFail("tps2d.fit")
         // Predicted at center should be ~ (0.5, 0.6)
         assertTrue("x close to 0.5: ${r.predictedTarget[0][0]}", abs(r.predictedTarget[0][0] - 0.5) < 0.1)
         assertTrue("y close to 0.6: ${r.predictedTarget[0][1]}", abs(r.predictedTarget[0][1] - 0.6) < 0.1)

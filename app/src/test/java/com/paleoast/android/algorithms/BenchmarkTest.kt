@@ -264,7 +264,7 @@ class BenchmarkTest {
     private fun benchKmeans(n: Int, k: Int) {
         val x = genClusteredData(n, p=10)
         time("Clustering.kMeans", n) {
-            val r = Clustering.kMeans(x, k=k, maxIter=50)
+            val r = Clustering.kMeans(x, k=k, maxIter=50).orFail("clustering.kmeans")
             assertTrue(r.labels.size == n)
         }
     }
@@ -276,7 +276,7 @@ class BenchmarkTest {
     private fun benchHierarchical(n: Int, method: String) {
         val x = genClusteredData(n, p=10)
         time("Clustering.run($method)", n) {
-            val r = Clustering.run(x, method = method, metric = "euclidean", nClusters = 3)
+            val r = Clustering.run(x, method = method, metric = "euclidean", nClusters = 3).orFail("clustering.run")
             assertEquals(n, r.labels.size)
         }
     }

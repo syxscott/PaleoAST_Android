@@ -89,7 +89,7 @@ class NmdsTest {
         // v1.4.0+: 返回 PaleoResult.Failure 而不是 throw IllegalArgumentException
         val r = Nmds.run(emptyList())
         assertTrue("should be Failure: $r", r.isFailure)
-        assertTrue("algorithm name: ${r.errorOrNull()?.algorithm}", r.errorOrNull()?.algorithm == "nmds")
+        assertEquals("nmds", r.errorOrNull()?.algorithm)
     }
 
     @Test

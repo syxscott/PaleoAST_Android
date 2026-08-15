@@ -21,6 +21,11 @@ ALGOS = {
     "Normality.test": "normality.test",
     "Manova.oneway": "manova.oneway",
     "CoxPh.fit": "coxph.fit",
+    "Clustering.run": "clustering.run",
+    "Clustering.kMeans": "clustering.kmeans",
+    "Gpa2D.run": "gpa2d.run",
+    "Tps2D.fit": "tps2d.fit",
+    "RelativeWarps.run": "relative_warps.run",
 }
 
 def find_call_end(lines, start_line_idx, start_col):

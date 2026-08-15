@@ -411,13 +411,13 @@ object PaleoPython {
     )
     private fun dispatchSpectralDemo() = ApiResult.Success(Spectral.run(listOf(1.0, 2.0, 1.5, 0.8, 1.2, 2.1, 1.7, 0.9, 1.1, 2.0)).toMap())
 
-    private fun dispatchGpa2D(args: Array<out Any?>) = ApiResult.Success(
-        Gpa2D.run(toDoubleMatrix(args[0], "landmarks")).toMap()
-    )
-    private fun dispatchTps2D(args: Array<out Any?>) = ApiResult.Success(
-        Tps2D.fit(toDoubleMatrix(args[0], "source"), toDoubleMatrix(args[1], "target"),
-            if (args.size > 2) toDoubleMatrix(args[2], "query") else emptyList()).toMap()
-    )
+    private fun dispatchGpa2D(args: Array<out Any?>) = Gpa2D.run(
+        toDoubleMatrix(args[0], "landmarks")
+    ).toApiResult { it.toMap() }
+    private fun dispatchTps2D(args: Array<out Any?>) = Tps2D.fit(
+        toDoubleMatrix(args[0], "source"), toDoubleMatrix(args[1], "target"),
+        if (args.size > 2) toDoubleMatrix(args[2], "query") else emptyList()
+    ).toApiResult { it.toMap() }
     private fun dispatchAllometry(args: Array<out Any?>) = ApiResult.Success(
         Allometry.run(toDoubleList(args[0], "x"), toDoubleList(args[1], "y")).toMap()
     )
@@ -428,10 +428,10 @@ object PaleoPython {
     private fun dispatchEvolutionRate(args: Array<out Any?>) = ApiResult.Success(
         EvolutionRate.run(toDoubleList(args[0], "t1"), toDoubleList(args[1], "t2")).toMap()
     )
-    private fun dispatchRelativeWarps(args: Array<out Any?>) = ApiResult.Success(
-        RelativeWarps.run(toDoubleMatrix(args[0], "landmarks"),
-            (args.getOrNull(1) as? Number)?.toInt() ?: 2).toMap()
-    )
+    private fun dispatchRelativeWarps(args: Array<out Any?>) = RelativeWarps.run(
+        toDoubleMatrix(args[0], "landmarks"),
+        (args.getOrNull(1) as? Number)?.toInt() ?: 2
+    ).toApiResult { it.toMap() }
     private fun dispatchEigenshape(args: Array<out Any?>) = ApiResult.Success(
         Eigenshape.run(
             (args[0] as List<Any?>).map { (it as List<Any?>).map { v ->
@@ -527,14 +527,12 @@ object PaleoPython {
     )
 
     // ---- 聚类 (v0.9.2 补完) ----
-    private fun dispatchCluster(args: Array<out Any?>) = ApiResult.Success(
-        Clustering.run(
-            toDoubleMatrix(args[0], "values"),
-            toString(args.getOrNull(1), "method", "ward"),
-            toString(args.getOrNull(2), "metric", "euclidean"),
-            (args.getOrNull(3) as? Number)?.toInt() ?: 2,
-        ).toMap()
-    )
+    private fun dispatchCluster(args: Array<out Any?>) = Clustering.run(
+        toDoubleMatrix(args[0], "values"),
+        toString(args.getOrNull(1), "method", "ward"),
+        toString(args.getOrNull(2), "metric", "euclidean"),
+        (args.getOrNull(3) as? Number)?.toInt() ?: 2,
+    ).toApiResult { it.toMap() }
 
     // ---- 导出 (v0.9.2 补完, Android Canvas 替代 matplotlib) ----
     private fun dispatchExportCsv(args: Array<out Any?>) = ApiResult.Success(

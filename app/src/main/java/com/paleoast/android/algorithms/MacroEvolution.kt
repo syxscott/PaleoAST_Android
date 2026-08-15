@@ -384,10 +384,10 @@ data class RelativeWarpsResult(
 }
 
 object RelativeWarps {
-    fun run(landmarks: List<List<Double>>, nWarps: Int = 2): RelativeWarpsResult {
-        val gpa = Gpa2D.run(landmarks)
-        val pca = Pca.run(gpa.alignedShapes, nComponents = nWarps, standardize = false).getOrElse { return RelativeWarpsResult(emptyList(), emptyList(), emptyList()) }
-        return RelativeWarpsResult(pca.scores, pca.loadings, pca.explainedVarianceRatio)
+    fun run(landmarks: List<List<Double>>, nWarps: Int = 2): PaleoResult<RelativeWarpsResult> = PaleoResult.of("relative_warps.run") {
+        val gpa = Gpa2D.run(landmarks).getOrElse { return@of RelativeWarpsResult(emptyList(), emptyList(), emptyList()) }
+        val pca = Pca.run(gpa.alignedShapes, nComponents = nWarps, standardize = false).getOrElse { return@of RelativeWarpsResult(emptyList(), emptyList(), emptyList()) }
+        RelativeWarpsResult(pca.scores, pca.loadings, pca.explainedVarianceRatio)
     }
 }
 
