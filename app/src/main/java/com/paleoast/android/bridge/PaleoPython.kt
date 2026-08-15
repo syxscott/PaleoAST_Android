@@ -183,6 +183,36 @@ object PaleoPython {
 
     fun getVersion(): String = "0.9.0-kotlin-core"
 
+    // ---- 类型转换工具 (v0.9.0 弃 Chaquopy 后保留, 防御性: 历史 PyObject / Java Map 转 Kotlin) ----
+    /**
+     * 把任意 Java/Chaquopy 值转成 Kotlin 干净类型.
+     *  v0.9.0+ 实际不调 (dispatcher 直接拿 Kotlin 算法结果), 但保留作为
+     *  公共转换工具, 也给 BridgeConversionTest 一个稳定测试目标.
+     *  关键不变量:
+     *   - Boolean 不能被吞成 "true" 字符串
+     *   - Number 必须保留 is Number 关系 (Int/Long/Double 都行)
+     *   - null 必须保留
+     *   - Map<*,*> → Map<String, Any?> 键强制 toString
+     *   - List<*> 递归
+     */
+    @JvmStatic
+    fun toKotlinValue(v: Any?): Any? = when (v) {
+        null -> null
+        is Boolean, is Number, is String, is Char -> v
+        is Map<*, *> -> toKotlinMap(v)
+        is List<*> -> v.map { toKotlinValue(it) }
+        is Array<*> -> v.map { toKotlinValue(it) }
+        is IntArray -> v.map { toKotlinValue(it) }
+        is LongArray -> v.map { toKotlinValue(it) }
+        is DoubleArray -> v.map { toKotlinValue(it) }
+        is FloatArray -> v.map { toKotlinValue(it) }
+        else -> v.toString()
+    }
+
+    @JvmStatic
+    fun toKotlinMap(m: Map<*, *>): Map<String, Any?> = m.entries
+        .associate { (k, v) -> (k?.toString() ?: "") to toKotlinValue(v) }
+
     // ---- arg helpers ----
     private fun toDoubleList(arg: Any?, name: String): List<Double> {
         val raw = arg as? List<Any?> ?: error("$name must be List<Double>")

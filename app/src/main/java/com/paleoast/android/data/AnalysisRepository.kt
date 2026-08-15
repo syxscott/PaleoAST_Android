@@ -517,6 +517,43 @@ class AnalysisRepository {
         vararg args: Any?,
         mapper: (Map<String, Any?>) -> T,
     ): AnalysisResult<T> {
+        // 输入校验: 防御性, 防止空数据/单样本/单组导致算法返回无意义结果
+        // 任何 List 参数为空 → 返回 Failure
+        for ((i, arg) in args.withIndex()) {
+            if (arg is List<*>) {
+                if (arg.isEmpty()) {
+                    return AnalysisResult.Failure(
+                        error = "${funcName} 第 ${i + 1} 个参数为空",
+                        errorType = "EmptyInput",
+                        traceback = "",
+                    )
+                }
+                // 矩阵参数 (List<List<*>>) 行数 < 2 → 不足以做统计推断
+                if (arg[0] is List<*> && arg.size < 2 && needsMultipleSamples(funcName)) {
+                    return AnalysisResult.Failure(
+                        error = "${funcName} 至少需要 2 个样本, 当前只有 ${arg.size}",
+                        errorType = "InsufficientData",
+                        traceback = "",
+                    )
+                }
+            }
+        }
+        // 分组参数 (groups) 唯一值 < 2 → 无法做组间比较
+        if (needsMultipleGroups(funcName)) {
+            val groupsIdx = groupsArgIndex(funcName, args)
+            if (groupsIdx >= 0) {
+                @Suppress("UNCHECKED_CAST")
+                val groups = (args[groupsIdx] as? List<Int>) ?: (args[groupsIdx] as? List<*>)
+                    ?.mapNotNull { (it as? Number)?.toInt() }
+                if (groups != null && groups.distinct().size < 2) {
+                    return AnalysisResult.Failure(
+                        error = "${funcName} 至少需要 2 个组, 当前只有 ${groups.distinct().size}",
+                        errorType = "InsufficientGroups",
+                        traceback = "",
+                    )
+                }
+            }
+        }
         return when (val res = PaleoPython.callApi(funcName, *args)) {
             is ApiResult.Success -> AnalysisResult.Success(mapper(res.data))
             is ApiResult.Failure -> AnalysisResult.Failure(
@@ -525,6 +562,36 @@ class AnalysisRepository {
                 traceback = res.traceback,
             )
         }
+    }
+
+    /** 至少需要 2 个样本的算法 (矩阵输入做统计推断) */
+    private fun needsMultipleSamples(funcName: String): Boolean = when (funcName) {
+        "anosim_run", "permanova_run", "cca_run", "simper_run",
+        "phylo_anova_run", "phylo_distance_upgma", "phylo_nj",
+        "coniss_run", "biostrat_ua_run", "biostrat_rasc_run",
+        "abundance_models_run", "she_run", "pca_run", "pcoa_run", "nmds_run",
+        "twoblock_pls_run", "eigenshape_run", "relative_warps_run", "efa_run",
+        "cluster_run", "spectral_run", "ripley_k_run",
+        -> true
+        else -> false
+    }
+
+    /** 需要多组输入的算法 (有 groups 参数且需 >= 2 组) */
+    private fun needsMultipleGroups(funcName: String): Boolean = when (funcName) {
+        "anosim_run", "permanova_run", "lda_run", "simper_run",
+        "univariate_t_test", "univariate_anova", "univariate_kruskal",
+        "phylo_anova_run",
+        -> true
+        else -> false
+    }
+
+    /** 返回 groups 参数在 args 中的索引; 没有则返回 -1 */
+    private fun groupsArgIndex(funcName: String, args: Array<out Any?>): Int = when (funcName) {
+        "anosim_run", "permanova_run", "simper_run" -> 1
+        "lda_run" -> 1
+        "univariate_t_test", "univariate_anova", "univariate_kruskal" -> 1
+        "phylo_anova_run" -> 2
+        else -> -1
     }
 }
 
