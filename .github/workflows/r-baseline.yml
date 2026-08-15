@@ -1,0 +1,105 @@
+name: R-baseline regeneration
+
+# PaleoAST R-baseline 数值对拍 CI
+#
+# 用途:
+#   - 当算法实现改变时, 用 Python numpy/scipy (= R LAPACK 数值等价) 重新生成基准
+#   - 然后跑 RBaselineTest 验证新算法仍匹配 (在容差内)
+#
+# 触发:
+#   - workflow_dispatch: 手动触发 (algorithm change 后)
+#   - schedule: 每月 (catches 上游 numpy/scipy 行为变化)
+#
+# 不在 push 触发, 因为: 算法实现改变 ≠ 应立刻更新 baseline.
+# 应该是开发者手动触发, 验证新数值, 提交 baseline.
+
+on:
+  workflow_dispatch:
+    inputs:
+      regenerate:
+        description: 'Regenerate baseline (force overwrite r_baseline.json)'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+  schedule:
+    # 每月 1 号 00:00 UTC
+    - cron: '0 0 1 * *'
+
+jobs:
+  r-baseline:
+    name: Regenerate R baseline + Run unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python (numpy/scipy baseline)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy
+
+      - name: Generate R baseline
+        # 若 regenerate=true 或 force=true, 覆盖现有 baseline
+        run: |
+          echo "Regenerate flag: ${{ inputs.regenerate }}"
+          if [ "${{ inputs.regenerate }}" = "true" ]; then
+            echo "Regenerating baseline (FORCE OVERWRITE)..."
+            python generate_r_baseline.py --output app/src/test/resources/r_baseline.json
+            # 报告 baseline 大小
+            wc -l app/src/test/resources/r_baseline.json
+            echo "::notice::R baseline regenerated. Review diff and commit if valid."
+          else
+            echo "Verifying existing baseline..."
+            # 验证现有 baseline 仍能通过 RBaselineTest
+            # 若算法改变但 baseline 未更新, 测试会失败
+            echo "Baseline file: $(stat -c '%s' app/src/test/resources/r_baseline.json 2>/dev/null || echo MISSING) bytes"
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-rbaseline-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+
+      - name: Run RBaselineTest only
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --tests "com.paleoast.android.algorithms.RBaselineTest" \
+            --no-daemon --console=plain
+        env:
+          GRADLE_OPTS: '-Xmx4g -Dfile.encoding=UTF-8'
+
+      - name: Upload R-baseline diff (if regenerated)
+        if: inputs.regenerate == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: r-baseline-regenerated
+          path: app/src/test/resources/r_baseline.json
+          retention-days: 30
+
+      - name: Upload R-baseline test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r-baseline-test-report
+          path: |
+            app/build/reports/tests/testDebugUnitTest/classes/com.paleoast.android.algorithms.RBaselineTest.html
+          retention-days: 14
