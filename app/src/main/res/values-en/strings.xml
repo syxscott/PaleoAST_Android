@@ -255,6 +255,10 @@
     <string name="ord_axis_pc2_with_var">PC2 (%1$.1f%%)</string>
     <string name="ord_show_heatmap">Show distance matrix heatmap</string>
     <string name="ord_hide_heatmap">Hide distance matrix heatmap</string>
+    <!-- v1.6.0+: Biplot component titles (PCA / PCoA) -->
+    <string name="ord_biplot_pca_title">PCA Biplot (PC1 vs PC2)</string>
+    <string name="ord_biplot_pcoa_title">PCoA Ordination (Axis 1 vs 2)</string>
+    <string name="ord_biplot_no_loadings">No loadings, scatter only</string>
     <string name="heatmap_title">Distance / dissimilarity heatmap</string>
     <string name="heatmap_no_data">Run PCoA first to compute the distance matrix</string>
     <string name="heatmap_subsample_format">Showing %1$d × %1$d (full %2$d × %2$d, stride %3$d)</string>
@@ -659,6 +663,11 @@
     <string name="div_rarefaction_subtitle">Based on sample 1 — expected richness vs sample size</string>
     <string name="div_x_label">Sample size (N)</string>
     <string name="div_row_format">H\'=%1$s  D=%2$s  S=%3$d</string>
+    <!-- v1.6.0+: DiversityPlot integration (Whittaker rank-abundance + Hurlbert rarefaction) -->
+    <string name="div_plot_title">Diversity curves</string>
+    <string name="div_plot_subtitle">Rank-abundance + rarefaction (Whittaker 1965; Hurlbert 1971)</string>
+    <string name="div_plot_samples_shown_format">Showing first %1$d of %2$d samples</string>
+    <string name="div_plot_rarefaction_subtitle">Rarefaction based on sample 1</string>
 
     <!-- MacroEvoScreen -->
     <string name="macro_title">Macroevolution</string>

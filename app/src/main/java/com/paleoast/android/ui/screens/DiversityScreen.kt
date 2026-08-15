@@ -1,6 +1,5 @@
 package com.paleoast.android.ui.screens
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Eco
@@ -36,33 +34,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.paleoast.android.R
 import com.paleoast.android.data.AnalysisRepository
 import com.paleoast.android.data.AnalysisResult
 import com.paleoast.android.data.AppRepository
 import com.paleoast.android.data.DiversityResult
 import com.paleoast.android.data.RarefactionCurve
+import com.paleoast.android.ui.components.DiversityCurve
+import com.paleoast.android.ui.components.DiversityPlot
 import com.paleoast.android.ui.components.EmptyState
 import com.paleoast.android.ui.components.ErrorCard
-import com.paleoast.android.ui.components.LegendDots
 import com.paleoast.android.ui.components.LoadingState
 import com.paleoast.android.ui.components.PaleoCard
 import com.paleoast.android.ui.components.ScreenHeader
-import com.paleoast.android.ui.components.ScreenScaffold
 import com.paleoast.android.ui.components.StatChipRow
 import com.paleoast.android.ui.theme.Amber500
 import com.paleoast.android.ui.theme.InfoBlue
@@ -230,38 +217,14 @@ fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    // 稀疏化曲线
-                    if (rarefaction != null) {
-                        PaleoCard(contentPadding = PaddingValues(0.dp)) {
-                            Column {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Column(modifier = Modifier.padding(20.dp)) {
-                                        Text(
-                                            stringResource(R.string.div_rarefaction_title),
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                        )
-                                        Text(
-                                            stringResource(R.string.div_rarefaction_subtitle),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        // v0.8.0+: 自适应 — 平板可更大, 小屏不至于压扁
-                                        .heightIn(min = 200.dp, max = 380.dp)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                                ) {
-                                    RarefactionChart(rarefaction!!, stringResource(R.string.div_x_label))
-                                }
-                            }
-                        }
-                    }
+                    // v1.6.0+: 多样本多样性曲线 (Rank-Abundance Whittaker 1965 + Rarefaction Hurlbert 1971)
+                    // 用 DiversityPlot 组件替换原单曲线 RarefactionChart, 同时展示所有样本的
+                    // rank-abundance 曲线 + 第 1 个样本的稀疏化曲线.
+                    DiversityCurvesCard(
+                        matrix = data!!.data,
+                        rowLabels = data!!.rowLabels,
+                        rarefaction = rarefaction,
+                    )
                     Spacer(Modifier.height(20.dp))
                 }
             }
@@ -306,67 +269,84 @@ private fun DiversityRow(idx: Int, label: String, d: DiversityResult) {
 }
 
 @Composable
-private fun RarefactionChart(curve: RarefactionCurve, xLabel: String) {
-    val cs = MaterialTheme.colorScheme
-    val measurer = rememberTextMeasurer()
-    val axisStyle = TextStyle(color = cs.onSurfaceVariant, fontSize = 10.sp, fontFamily = Mono)
-    val xs = curve.sampleSizes
-    val ys = curve.expectedRichness
-    Canvas(
-        modifier = Modifier
-            .fillMaxSize()
-            .semantics {
-                this.contentDescription = "Rarefaction curve: ${xs.size} sample sizes, richness range [${(ys.minOrNull() ?: 0.0).toInt()}, ${(ys.maxOrNull() ?: 0.0).toInt()}]"
-            },
-    ) {
-        val w = size.width
-        val h = size.height
-        val left = 48f
-        val bottom = 36f
-        val right = 16f
-        val top = 16f
-        val plotW = w - left - right
-        val plotH = h - top - bottom
+private fun DiversityCurvesCard(
+    matrix: List<List<Double>>,
+    rowLabels: List<String>,
+    rarefaction: RarefactionCurve?,
+) {
+    // 每个样本一条 rank-abundance 曲线 (丰度降序).
+    // 数据源: 已加载的丰度矩阵 (data.data, 行=样本, 列=物种).
+    // 与 diversityResults 解耦 — diversityResults 是指标, 不含原始丰度.
+    val rankCurves: List<DiversityCurve> = matrix.mapIndexed { i, row ->
+        DiversityCurve(
+            name = rowLabels.getOrNull(i) ?: "Sample ${i + 1}",
+            abundances = row.filter { it > 0.0 }.sortedDescending(),
+        )
+    }
+    // 稀疏化曲线只有 1 条 (第 1 个样本), 来自本地 rarefaction state.
+    // data.RarefactionCurve.sampleSizes 是 List<Double>, DiversityPlot 期望 List<Int>.
+    val rareCurves: List<DiversityCurve> = if (rarefaction != null) {
+        listOf(
+            DiversityCurve(
+                name = rowLabels.firstOrNull() ?: "Sample 1",
+                sampleSizes = rarefaction.sampleSizes.map { it.toInt() },
+                expectedRichness = rarefaction.expectedRichness,
+            )
+        )
+    } else emptyList()
 
-        if (xs.isEmpty() || ys.isEmpty()) return@Canvas
-        val xMax = xs.max()
-        val yMax = ys.max()
-        val xRange = if (xMax > 0) xMax else 1.0
-        val yRange = if (yMax > 0) yMax else 1.0
+    val allCurves = rankCurves + rareCurves
+    if (allCurves.isEmpty()) return
 
-        // 网格
-        val nx = 5
-        val ny = 5
-        for (i in 0..nx) {
-            val xf = i.toFloat() / nx
-            val xPos = left + plotW * xf
-            drawLine(cs.outlineVariant, Offset(xPos, top), Offset(xPos, top + plotH), strokeWidth = 1f)
-            drawText(measurer, AnnotatedString("${(xMax * xf).toInt()}"), topLeft = Offset(xPos - 12f, top + plotH + 4f), style = axisStyle)
+    PaleoCard(contentPadding = PaddingValues(0.dp)) {
+        Column {
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        stringResource(R.string.div_plot_title),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                    Text(
+                        stringResource(R.string.div_plot_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        stringResource(
+                            R.string.div_plot_samples_shown_format,
+                            rankCurves.size,
+                            matrix.size,
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (rareCurves.isEmpty()) {
+                        Text(
+                            stringResource(R.string.div_plot_rarefaction_subtitle),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // v0.8.0+: 自适应 — 平板可更大, 小屏不至于压扁.
+                    // 高度需容纳 2 个子图 (rank + rarefaction), 略大于原单图卡片.
+                    .heightIn(min = 240.dp, max = 460.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                DiversityPlot(
+                    curves = allCurves,
+                    showRankAbundance = rankCurves.any { it.abundances.isNotEmpty() },
+                    showRarefaction = rareCurves.isNotEmpty(),
+                    contentDesc = stringResource(R.string.div_plot_subtitle),
+                )
+            }
         }
-        for (i in 0..ny) {
-            val yf = i.toFloat() / ny
-            val yPos = top + plotH * (1f - yf)
-            drawLine(cs.outlineVariant, Offset(left, yPos), Offset(left + plotW, yPos), strokeWidth = 1f)
-            drawText(measurer, AnnotatedString("%.1f".format(yMax * yf)), topLeft = Offset(0f, yPos - 6f), style = axisStyle)
-        }
-
-        // 曲线
-        val path = Path()
-        xs.zip(ys).forEachIndexed { i, (x, y) ->
-            val px = left + plotW * (x / xRange).toFloat()
-            val py = top + plotH * (1f - (y / yRange).toFloat())
-            if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
-        }
-        drawPath(path, Teal500, style = Stroke(width = 2.5f))
-
-        // 数据点
-        xs.zip(ys).forEach { (x, y) ->
-            val px = left + plotW * (x / xRange).toFloat()
-            val py = top + plotH * (1f - (y / yRange).toFloat())
-            drawCircle(Teal500, radius = 3.5f, center = Offset(px, py))
-        }
-
-        // 标签
-        drawText(measurer, AnnotatedString(xLabel), topLeft = Offset(left + plotW / 2 - 24f, h - 16f), style = axisStyle)
     }
 }

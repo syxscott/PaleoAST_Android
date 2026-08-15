@@ -146,6 +146,46 @@
     <string name="about_desktop_link">桌面版 PaleoAST</string>
     <string name="about_copyright">© 2026 PaleoAST · Apache 2.0</string>
 
+    <!-- v1.6.0+ PhyloPic 致谢 (About 屏幕) -->
+    <string name="about_phylopic_title">生物剪影</string>
+    <string name="about_phylopic_body">本应用通过 PhyloPic (phylopic.org) 获取开源生物剪影. 所有剪影遵循 Creative Commons 协议 (CC BY 3.0 / CC BY-SA 3.0 / CC0 / Public Domain), 在每个剪影详情页显示完整归属.</string>
+    <string name="about_phylopic_credit">剪影来源: PhyloPic · 作者: 详见各剪影归属卡 · 协议: CC BY 3.0 / CC BY-SA 3.0 / CC0 1.0</string>
+    <string name="about_phylopic_visit">访问 PhyloPic</string>
+
+    <!-- v1.6.0+ PhyloPic Settings 面板 -->
+    <string name="settings_phylopic_title">PhyloPic 集成</string>
+    <string name="settings_phylopic_subtitle">下载开源生物剪影 · 离线缓存 · 显示归属</string>
+    <string name="settings_phylopic_enable">启用网络下载</string>
+    <string name="settings_phylopic_enable_desc">关闭时 App 仍 100%% 可用, 仅失去真实剪影 (回退到内置几何图标)</string>
+    <string name="settings_phylopic_licenses">允许的许可协议</string>
+    <string name="settings_phylopic_licenses_desc">只下载你接受协议的剪影</string>
+    <string name="settings_phylopic_cache_label">本地缓存</string>
+    <string name="settings_phylopic_cache_size_format">%1$s · %2$d 个文件</string>
+    <string name="settings_phylopic_cache_clear">清空缓存</string>
+    <string name="settings_phylopic_last_sync">上次同步: %1$s</string>
+    <string name="settings_phylopic_status_disabled">当前: 已关闭 (离线模式)</string>
+    <string name="settings_phylopic_status_enabled">当前: 已启用 (网络可访问 api.phylopic.org)</string>
+    <string name="settings_phylopic_status_cleared">已清空 PhyloPic 缓存</string>
+    <string name="settings_phylopic_clear_confirm_title">清空 PhyloPic 缓存?</string>
+    <string name="settings_phylopic_clear_confirm_message">将删除所有已下载的剪影 SVG 和归属信息. 重新下载会再次消耗网络流量.</string>
+    <string name="settings_phylopic_clear_confirm_action">清空</string>
+
+    <!-- v1.6.0+ PhyloPic Attribution Card -->
+    <string name="phylopic_attribution_title">剪影归属</string>
+    <string name="phylopic_attribution_author">作者</string>
+    <string name="phylopic_attribution_anonymous">匿名 / 公共领域</string>
+    <string name="phylopic_attribution_links">相关链接</string>
+    <string name="phylopic_attribution_license_link">许可详情</string>
+    <string name="phylopic_attribution_contributor_link">贡献者主页</string>
+    <string name="phylopic_attribution_page_link">PhyloPic 页面</string>
+    <string name="phylopic_attribution_no_links">无附加链接</string>
+    <string name="phylopic_license_cc0">CC0 1.0 (公共领域)</string>
+    <string name="phylopic_license_cc_by_3">CC BY 3.0 (署名)</string>
+    <string name="phylopic_license_cc_by_sa_3">CC BY-SA 3.0 (署名-相同方式共享)</string>
+    <string name="phylopic_license_cc_by_4">CC BY 4.0</string>
+    <string name="phylopic_license_cc_by_sa_4">CC BY-SA 4.0</string>
+    <string name="phylopic_license_public_domain">公共领域</string>
+
     <!-- Changelog 屏幕 -->
     <string name="changelog_title">更新日志</string>
     <string name="changelog_subtitle">PaleoAST Android 版本演进</string>
@@ -255,6 +295,10 @@
     <string name="ord_axis_pc2_with_var">PC2 (%1$.1f%%)</string>
     <string name="ord_show_heatmap">显示距离矩阵热图</string>
     <string name="ord_hide_heatmap">隐藏距离矩阵热图</string>
+    <!-- v1.6.0+: Biplot 组件标题 (PCA / PCoA) -->
+    <string name="ord_biplot_pca_title">PCA 双标图 (PC1 vs PC2)</string>
+    <string name="ord_biplot_pcoa_title">PCoA 排序图 (轴1 vs 轴2)</string>
+    <string name="ord_biplot_no_loadings">无加载向量, 仅散点</string>
     <string name="heatmap_title">距离 / 相异度热图</string>
     <string name="heatmap_no_data">请先运行 PCoA 计算距离矩阵</string>
     <string name="heatmap_subsample_format">显示 %1$d × %1$d (原始 %2$d × %2$d, 采样步长 %3$d)</string>
@@ -659,6 +703,11 @@
     <string name="div_rarefaction_subtitle">基于第 1 个样本 — 期望物种数 vs 采样个体数</string>
     <string name="div_x_label">采样数 (N)</string>
     <string name="div_row_format">H\'=%1$s  D=%2$s  S=%3$d</string>
+    <!-- v1.6.0+: DiversityPlot 接入 (Whittaker rank-abundance + Hurlbert rarefaction) -->
+    <string name="div_plot_title">多样性曲线</string>
+    <string name="div_plot_subtitle">Rank-Abundance + 稀疏化 (Whittaker 1965; Hurlbert 1971)</string>
+    <string name="div_plot_samples_shown_format">显示前 %1$d / %2$d 个样本</string>
+    <string name="div_plot_rarefaction_subtitle">稀疏化基于第 1 个样本</string>
 
     <!-- MacroEvoScreen -->
     <string name="macro_title">宏演化</string>
