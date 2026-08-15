@@ -1,0 +1,157 @@
+package com.paleoast.android.algorithms
+
+/**
+ * PaleoError — 统一错误类型 (v1.1.0 工业级基础)
+ *
+ * 替代直接 throw IllegalArgumentException 等异常。
+ * 新算法应该返回 Result<T, PaleoError> 而不是 throw。
+ * 老算法保留 throw 行为 (避免破坏 dispatch 层和已通过的 646 测试)。
+ *
+ * 设计原则:
+ *  - 错误类型有明确语义 (类型安全)
+ *  - 携带上下文 (i18nErrorKey 让 UI 可本地化)
+ *  - 兼容现有 throw 模式 (Throwable 父类)
+ *
+ * 用法:
+ * ```
+ * fun pca(data: List<List<Double>>): Result<PCAResult, PaleoError> = runCatching {
+ *     if (data.isEmpty()) return Result.failure(
+ *         PaleoError.InsufficientData("pca", required = 2, actual = 0)
+ *     )
+ *     // ... compute ...
+ *     Result.success(PCAResult(...))
+ * }.recoverCatching { e ->
+ *     throw PaleoError.Unexpected("pca", e)
+ * }
+ * ```
+ */
+sealed class PaleoError(
+    val algorithm: String,
+    val i18nErrorKey: String,
+    message: String,
+    cause: Throwable? = null,
+) : RuntimeException(message, cause) {
+
+    /** 输入数据不足 (空 / 行数 < 2 / 唯一组 < 2) */
+    class InsufficientData(
+        algorithm: String,
+        val required: Int,
+        val actual: Int,
+    ) : PaleoError(
+        algorithm = algorithm,
+        i18nErrorKey = "err_insufficient_data",
+        message = "$algorithm: 需要至少 $required 个样本, 实际 $actual",
+    )
+
+    /** 数据维度不匹配 (列数不一致 / 协变量长度不等) */
+    class DimensionMismatch(
+        algorithm: String,
+        val expected: Int,
+        val actual: Int,
+    ) : PaleoError(
+        algorithm = algorithm,
+        i18nErrorKey = "err_dimension_mismatch",
+        message = "$algorithm: 期望维度 $expected, 实际 $actual",
+    )
+
+    /** 矩阵奇异 (PCA 不可逆 / 协方差矩阵退化) */
+    class SingularMatrix(
+        algorithm: String,
+        val context: String = "",
+    ) : PaleoError(
+        algorithm = algorithm,
+        i18nErrorKey = "err_singular_matrix",
+        message = "$algorithm: 矩阵奇异${if (context.isEmpty()) "" else " ($context)"}",
+    )
+
+    /** 优化器未收敛 (Cox PH / NMDS / FBD 模拟) */
+    class NotConverged(
+        algorithm: String,
+        val iterations: Int,
+        val residual: Double,
+        val tolerance: Double,
+    ) : PaleoError(
+        algorithm = algorithm,
+        i18nErrorKey = "err_not_converged",
+        message = "$algorithm: $iterations 次迭代后未收敛 (残差=$residual > tol=$tolerance)",
+    )
+
+    /** 解析错误 (Newick / NEXUS / TPS / GeoJSON) */
+    class ParseError(
+        algorithm: String,
+        val line: Int = -1,
+        val column: Int = -1,
+        val reason: String,
+    ) : PaleoError(
+        algorithm = algorithm,
+        i18nErrorKey = "err_parse",
+        message = "$algorithm: 解析失败" +
+            (if (line >= 0) " (行 $line${if (column >= 0) ":$column" else ""})" else "") +
+            " — $reason",
+    )
+
+    /** 不支持的特性 (留作未来扩展) */
+    class Unsupported(
+        algorithm: String,
+        val feature: String,
+    ) : PaleoError(
+        algorithm = algorithm,
+        i18nErrorKey = "err_unsupported",
+        message = "$algorithm: 不支持 $feature",
+    )
+
+    /** 数值溢出 / NaN / Infinity */
+    class NumericalInstability(
+        algorithm: String,
+        val context: String,
+    ) : PaleoError(
+        algorithm = algorithm,
+        i18nErrorKey = "err_numerical",
+        message = "$algorithm: 数值不稳定 ($context)",
+    )
+
+    /** 兜底 (包住意外异常) */
+    class Unexpected(
+        algorithm: String,
+        cause: Throwable,
+    ) : PaleoError(
+        algorithm = algorithm,
+        i18nErrorKey = "err_unexpected",
+        message = "$algorithm: ${cause.message ?: cause.javaClass.simpleName}",
+        cause = cause,
+    )
+
+    /** 简化实现警告 (不是错误, 但用户应该知道结果精度有限) */
+    class Simplified(
+        algorithm: String,
+        val limitation: String,
+        val recommendation: String,
+    ) : PaleoError(
+        algorithm = algorithm,
+        i18nErrorKey = "warn_simplified",
+        message = "$algorithm: 简化实现 — $limitation. $recommendation",
+    )
+
+    companion object {
+        /** 把任意 Throwable 包装成 PaleoError (用于 dispatch 层兜底) */
+        fun wrap(algorithm: String, t: Throwable): PaleoError = when (t) {
+            is PaleoError -> t
+            is IllegalArgumentException -> InsufficientData(algorithm, 0, 0)
+                .also { it.initCause(t) }
+            else -> Unexpected(algorithm, t)
+        }
+    }
+}
+
+/**
+ * Result<T, PaleoError> 的便利扩展 — 允许在链式调用中获取 algorithm 名
+ */
+inline fun <T> paleoRun(algorithm: String, block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: PaleoError) {
+    Result.failure(e)
+} catch (e: IllegalArgumentException) {
+    Result.failure(PaleoError.InsufficientData(algorithm, 0, 0).also { it.initCause(e) })
+} catch (e: Throwable) {
+    Result.failure(PaleoError.Unexpected(algorithm, e))
+}
