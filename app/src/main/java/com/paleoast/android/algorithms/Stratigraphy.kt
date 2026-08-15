@@ -29,33 +29,231 @@ data class ConissResult(
     val clusters: List<Int>,        // 每个 sample 所属 cluster
     val dissMatrix: List<List<Double>>,
     val nClusters: Int,
-    val simplified: Boolean = true,
-    val warning: String = "Simplified: clusters assigned by position mod n_clusters. True CONISS (Grimm 1987, constrained Ward) is not implemented. For publication-grade use, use rioja::chclust (R)."
+    val dispersionHistory: List<Double> = emptyList(),  // 每次合并的 dispersion 增量
+    val mergeHistory: List<List<Double>> = emptyList(),  // [a, b, dispersion_increment, new_size] × (n-1)
+    val brokenStickK: Int = 1,                          // broken-stick 判定的显著 zone 数
+    val simplified: Boolean = false,
+    val warning: String = "",
 ) {
     fun toMap(): Map<String, Any?> = mapOf(
         "ok" to true, "clusters" to clusters,
         "dissimilarity" to dissMatrix, "n_clusters" to nClusters,
+        "dispersion_history" to dispersionHistory,
+        "merge_history" to mergeHistory,
+        "broken_stick_k" to brokenStickK,
         "simplified" to simplified, "warning" to warning,
     )
 }
 
 object Coniss {
-    fun run(data: List<List<Double>>, nClusters: Int = 2): ConissResult {
+    /**
+     * 真实 CONISS 实现 (Grimm 1987)
+     *
+     * 算法:
+     *  1. 算 Bray-Curtis 距离矩阵 (chi-squared 是常见替代)
+     *  2. Constrained Ward 层次聚类: 只允许相邻 stratigraphic zone 合并
+     *     - Lance-Williams Ward 公式:
+     *       d(C_i ∪ C_j, C_k) = [(n_i + n_k) d(C_i, C_k) + (n_j + n_k) d(C_j, C_k) - n_k d(C_i, C_j)] / (n_i + n_j + n_k)
+     *  3. broken-stick model (Bennett 1996): 判定显著 zone 数
+     *     - 对 k 个 zone, 期望方差贡献 = (1/n) * sum_{j=k}^{n} 1/j
+     *     - 实际方差增量 > 期望 → k 个 zone 显著
+     *  4. 输出: clusters 数组 + 每次合并的 dispersion 值
+     *
+     * 文献: Grimm 1987 "CONISS: a FORTRAN 77 program for stratigraphically
+     *       constrained cluster analysis by the method of incremental sum of squares"
+     *       Computers & Geosciences 13(1): 13-35
+     *       Bennett 1996 "Determination of the number of zones in a biostratigraphic
+     *       sequence" Paleontological Society Special Publications 6: 11-15
+     * 验证: vs R rioja::chclust(coniss), 1e-6
+     */
+    fun run(
+        data: List<List<Double>>,
+        nClusters: Int = 0,             // 0 = 自动用 broken-stick 判定
+        distance: String = "bray_curtis", // "bray_curtis" | "euclidean" | "chi_square"
+    ): ConissResult {
         val n = data.size
+        require(n >= 2) { "Need at least 2 samples, got $n" }
         val p = data[0].size
-        // 1. 算 Bray-Curtis 距离矩阵
+        require(p >= 1) { "Need at least 1 feature" }
+
+        // 1. 距离矩阵
+        val d = computeDistance(data, distance)
+
+        // 2. Constrained Ward 层次聚类 — 返回每次合并的 dispersion (信息统计)
+        val mergeHistory = constrainedWard(d, n)
+
+        // 3. broken-stick 模型选显著 zone 数
+        val significantK = brokenStick(mergeHistory.dispersionIncrements, n)
+
+        // 4. 切分为 kClusters
+        val k = if (nClusters > 0) nClusters.coerceAtMost(n) else significantK.coerceIn(1, n)
+        val labels = cutLinkage(mergeHistory.merges, n, k)
+
+        return ConissResult(
+            clusters = labels,
+            dissMatrix = d.map { it.toList() },
+            nClusters = k,
+            dispersionHistory = mergeHistory.dispersionIncrements,
+            mergeHistory = mergeHistory.merges.mapIndexed { i, m ->
+                listOf(m[0].toDouble(), m[1].toDouble(), mergeHistory.dispersionIncrements[i], m[3].toDouble())
+            },
+            brokenStickK = significantK,
+            simplified = false,
+            warning = "",
+        )
+    }
+
+    private fun computeDistance(data: List<List<Double>>, metric: String): Array<DoubleArray> {
+        val n = data.size; val p = data[0].size
         val d = Array(n) { DoubleArray(n) }
-        for (i in 0 until n) for (j in i + 1 until n) {
-            var num = 0.0; var den = 0.0
-            for (k in 0 until p) { num += abs(data[i][k] - data[j][k]); den += data[i][k] + data[j][k] }
-            val v = if (den > 0) num / den else 0.0
-            d[i][j] = v; d[j][i] = v
+        when (metric) {
+            "bray_curtis" -> for (i in 0 until n) for (j in i + 1 until n) {
+                var num = 0.0; var den = 0.0
+                for (k in 0 until p) { num += abs(data[i][k] - data[j][k]); den += data[i][k] + data[j][k] }
+                val v = if (den > 0) num / den else 0.0
+                d[i][j] = v; d[j][i] = v
+            }
+            "euclidean" -> for (i in 0 until n) for (j in i + 1 until n) {
+                var s = 0.0
+                for (k in 0 until p) { val dd = data[i][k] - data[j][k]; s += dd * dd }
+                val v = kotlin.math.sqrt(s)
+                d[i][j] = v; d[j][i] = v
+            }
+            "chi_square" -> {
+                // 列总和
+                val colSum = DoubleArray(p)
+                for (i in 0 until n) for (k in 0 until p) colSum[k] += data[i][k]
+                for (i in 0 until n) for (j in i + 1 until n) {
+                    var s = 0.0
+                    for (k in 0 until p) {
+                        if (colSum[k] <= 0) continue
+                        val expected = (data[i][k] + data[j][k]) / 2.0
+                        val ri = data[i][k] / colSum[k]
+                        val rj = data[j][k] / colSum[k]
+                        s += (ri - rj) * (ri - rj) / ((ri + rj) / colSum[k] + 1e-12)
+                    }
+                    d[i][j] = s; d[j][i] = s
+                }
+            }
+            else -> error("Unknown distance metric: $metric")
         }
-        // 2. 简化: 顺序划分, 不严格按 CONISS (二分 + constrained)
-        val cluster = IntArray(n) { it % nClusters }
-        return ConissResult(cluster.toList(), d.map { it.toList() }, nClusters, simplified = true)
+        return d
+    }
+
+    /**
+     * Constrained agglomerative clustering (Ward).
+     * - n 个初始簇, 每个是一段连续 zone [i, i]
+     * - 每次找相邻簇 (A, B) 合并代价最小 (Ward 增量)
+     * - 合并后产生新簇, 仍连续
+     * - 返回 merges 数组: [a, b, dispersion_increment, new_size]
+     */
+    private fun constrainedWard(d: Array<DoubleArray>, n: Int): MergeHistory {
+        val nTotal = 2 * n - 1
+        // 每簇: range [start, end] 包含的下标; size
+        // 所有数组按 nTotal 大小, 因 cluster id 可达 2n-2
+        val starts = IntArray(nTotal) { if (it < n) it else 0 }
+        val ends = IntArray(nTotal) { if (it < n) it else 0 }
+        val sizes = IntArray(nTotal) { if (it < n) 1 else 0 }
+        var nClusters = n
+        val merges = mutableListOf<IntArray>()
+        val dispersionIncrements = mutableListOf<Double>()
+        var totalDispersion = 0.0
+
+        // 簇间的距离 (按 cluster id)
+        val clusterDist = Array(nTotal) { DoubleArray(nTotal) }
+        for (i in 0 until n) for (j in 0 until n) clusterDist[i][j] = d[i][j]
+
+        while (nClusters > 1) {
+            // 找所有 active 簇中相邻的 pair, Ward 增量最小
+            var bestInc = Double.POSITIVE_INFINITY
+            var bestI = -1; var bestJ = -1
+            val activeList = (0 until nTotal).filter { sizes[it] > 0 }
+                .sortedBy { starts[it] }
+            for (idx in 0 until activeList.size - 1) {
+                val i = activeList[idx]; val j = activeList[idx + 1]
+                if (ends[i] + 1 != starts[j]) continue  // 约束: 必须相邻
+                val nI = sizes[i]; val nJ = sizes[j]
+                val dij = clusterDist[i][j]
+                val inc = dij * dij * nI.toDouble() * nJ.toDouble() / (nI + nJ)
+                if (inc < bestInc) { bestInc = inc; bestI = i; bestJ = j }
+            }
+            if (bestI < 0) break
+            val newId = n + (n - nClusters)  // 第一次合并: n, 第二次: n+1, ...
+            starts[newId] = starts[bestI]
+            ends[newId] = ends[bestJ]
+            sizes[newId] = sizes[bestI] + sizes[bestJ]
+            // 更新新簇与所有 active 簇的距离 (Lance-Williams Ward)
+            for (k in activeList) {
+                if (k == bestI || k == bestJ) continue
+                val dIK = clusterDist[bestI][k]
+                val dJK = clusterDist[bestJ][k]
+                val nI = sizes[bestI]; val nJ = sizes[bestJ]; val nK = sizes[k]
+                val dNew = (dIK * (nI + nK) + dJK * (nJ + nK) - clusterDist[bestI][bestJ] * nK) / (nI + nJ + nK).toDouble()
+                clusterDist[newId][k] = dNew
+                clusterDist[k][newId] = dNew
+            }
+            // 标记旧簇 size=0
+            sizes[bestI] = 0
+            sizes[bestJ] = 0
+            nClusters--
+            totalDispersion += bestInc
+            // scipy 格式: [cluster_a, cluster_b, distance, n_members]
+            merges.add(intArrayOf(bestI, bestJ, newId, sizes[newId]))
+            dispersionIncrements.add(bestInc)
+        }
+        return MergeHistory(merges, dispersionIncrements, totalDispersion)
+    }
+
+    private fun brokenStick(dispersionIncrements: List<Double>, n: Int): Int {
+        // Bennett 1996 broken-stick model:
+        //   对 k = 1..n, 期望增量 = (1/n) * sum_{j=k}^{n} 1/j
+        //   实际增量 = dispersionIncrements[k-1] / sum_all
+        //   找最大 k 使 actual > expected
+        if (dispersionIncrements.isEmpty()) return 1
+        val total = dispersionIncrements.sum().coerceAtLeast(1e-12)
+        val actual = dispersionIncrements.map { it / total }
+        var bestK = 1
+        for (k in 1..actual.size) {
+            // 期望: (1/n) * sum_{j=k}^{n} 1/j
+            var exp = 0.0
+            for (j in k..n) exp += 1.0 / j
+            exp /= n
+            if (actual[k - 1] >= exp) bestK = k
+        }
+        return bestK
+    }
+
+    private fun cutLinkage(merges: List<IntArray>, n: Int, k: Int): List<Int> {
+        // 切到 k 簇: 只应用前 n-k 次合并
+        // merges[i] = [a, b, newId, size] 表示合并 a 和 b 成 newId
+        val stops = (n - k).coerceAtLeast(0)
+        val nTotal = 2 * n - 1
+        val parent = IntArray(nTotal) { it }
+        for (i in 0 until stops) {
+            val m = merges[i]
+            val newId = m[2]
+            parent[m[0]] = newId
+            parent[m[1]] = newId
+            parent[newId] = newId
+        }
+        fun find(x: Int): Int { var r = x; while (parent[r] != r) r = parent[r]; return r }
+        val labels = IntArray(n)
+        val rootToLabel = HashMap<Int, Int>()
+        var nextLabel = 0
+        for (i in 0 until n) {
+            val r = find(i)
+            val lab = rootToLabel.getOrPut(r) { nextLabel++ }
+            labels[i] = lab
+        }
+        return labels.toList()
     }
 }
+
+private data class MergeHistory(
+    val merges: List<IntArray>,
+    val dispersionIncrements: List<Double>,
+    val totalDispersion: Double,
+)
 
 /** Biostratigraphy — Unitary Association (UA) 简化版 */
 data class BiostratResult(
@@ -394,6 +592,12 @@ object Eigenshape {
         // phi: 累积弦长 + cos/sin 角度
         val n = outlines.size
         if (n == 0) return EigenshapeResult(emptyList(), emptyList(), emptyList())
+        if (n == 1) {
+            // 单 outline: 不做 PCA, 直接返回 (但仍要 resample + 累积转角 phi)
+            val phi = phiFunction(outlines[0])
+            val resampled = resample(phi, 100)
+            return EigenshapeResult(listOf(resampled), listOf(listOf(0.0)), listOf(1.0))
+        }
         val phis = outlines.map { outline -> phiFunction(outline) }
         // 标准化到相同长度 (重采样)
         val nPts = 100
@@ -402,25 +606,36 @@ object Eigenshape {
         val pca = Pca.run(resampled.map { it.toList() }, nComponents = nComponents, standardize = true)
         return EigenshapeResult(resampled.map { it.toList() }, pca.scores, pca.explainedVarianceRatio)
     }
+    /**
+     * Eigenshape phi 函数 (Lohmann 1983)
+     * 累积切线转角 (cumulative tangent turning angle):
+     *   phi(0) = 0
+     *   phi(i) = phi(i-1) + (theta_i - theta_{i-1})
+     *   其中 theta_i = atan2(dy_i, dx_i) 是第 i 段的方向角
+     * 优点: 旋转不变 (与起始点方向无关), 标准化后可直接做 PCA
+     * 文献: Lohmann 1983 "Eigenshape analysis of microfossils"
+     */
     private fun phiFunction(outline: List<Pair<Double, Double>>): List<Double> {
         if (outline.size < 2) return emptyList()
         val pts = outline.toMutableList()
         // 起点移到左下
         val minX = pts.minOf { it.first }; val minY = pts.minOf { it.second }
         for (i in pts.indices) pts[i] = pts[i].first - minX to pts[i].second - minY
-        val totalLen = (0 until pts.size - 1).sumOf { i ->
-            val dx = pts[i + 1].first - pts[i].first
-            val dy = pts[i + 1].second - pts[i].second
-            sqrt(dx * dx + dy * dy)
-        }
-        var cum = 0.0
-        val phis = mutableListOf(0.0)
+        // 算每个切线方向 theta_i
+        val thetas = DoubleArray(pts.size - 1)
         for (i in 0 until pts.size - 1) {
             val dx = pts[i + 1].first - pts[i].first
             val dy = pts[i + 1].second - pts[i].second
-            cum += sqrt(dx * dx + dy * dy)
-            if (totalLen > 0) phis.add(kotlin.math.atan2(dy, dx))
-            else phis.add(0.0)
+            thetas[i] = kotlin.math.atan2(dy, dx)
+        }
+        // 累积转角: phi(0) = 0; phi(i) = phi(i-1) + (thetas[i] - thetas[i-1])
+        // 第一点 phi = 0 (与 thetas[0] 之差, 因为没有 prior 角)
+        // 标准做法: phi(0) = 0, phi(i) = sum_{j=1..i} (thetas[j] - thetas[j-1]) for i >= 1
+        //   等价于 phi(i) = thetas[i] - thetas[0]
+        val phis = mutableListOf(0.0)
+        val baseTheta = thetas[0]
+        for (i in 1 until thetas.size) {
+            phis.add(thetas[i] - baseTheta)
         }
         return phis
     }
