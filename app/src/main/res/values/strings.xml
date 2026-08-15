@@ -877,6 +877,10 @@
     <string name="phylo_consensus_newicks_label">Newick 树 (每行一棵)</string>
     <string name="adv_result_suffix">结果</string>
     <string name="phylo_tree_a11y">系统发育树 (%1$d 个叶节点)</string>
+    <!-- v1.6.0+: 系统发育树显示模式 -->
+    <string name="phylo_mode_cladogram">拓扑</string>
+    <string name="phylo_mode_phylogram">枝长</string>
+    <string name="phylo_mode_ultrametric">时间</string>
     <string name="changelog_v080_section1">P0 全部修复</string>
     <string name="changelog_v080_section2">P1 + P2 全部修复</string>
     <string name="changelog_v080_section3">验证与发布</string>

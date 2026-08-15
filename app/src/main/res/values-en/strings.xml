@@ -877,6 +877,10 @@
     <string name="phylo_consensus_newicks_label">Newick trees (one per line)</string>
     <string name="adv_result_suffix">Result</string>
     <string name="phylo_tree_a11y">Phylogenetic tree with %1$d taxa</string>
+    <!-- v1.6.0+: Phylogeny display modes -->
+    <string name="phylo_mode_cladogram">Topology</string>
+    <string name="phylo_mode_phylogram">Branch</string>
+    <string name="phylo_mode_ultrametric">Time</string>
     <string name="changelog_v080_section1">P0 all fixed</string>
     <string name="changelog_v080_section2">P1 + P2 all fixed</string>
     <string name="changelog_v080_section3">Verification and release</string>

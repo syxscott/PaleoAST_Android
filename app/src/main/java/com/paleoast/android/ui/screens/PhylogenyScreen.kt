@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.SsidChart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -53,6 +54,7 @@ import com.paleoast.android.ui.components.LoadingState
 import com.paleoast.android.ui.components.NewickCladogram
 import com.paleoast.android.ui.components.PaleoCard
 import com.paleoast.android.ui.components.ParamRow
+import com.paleoast.android.ui.components.PhylogenyDisplayMode
 import com.paleoast.android.ui.components.ScreenHeader
 import com.paleoast.android.ui.theme.InfoBlue
 import com.paleoast.android.ui.theme.Teal500
@@ -423,6 +425,7 @@ private fun NewickParseTab() {
 
 @Composable
 private fun TreeVisualization(newick: String, labels: List<String>) {
+    var displayMode by remember { mutableStateOf(PhylogenyDisplayMode.Phylogram) }
     PaleoCard {
         Text(stringResource(R.string.phylo_tree_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
         Spacer(Modifier.height(4.dp))
@@ -436,10 +439,29 @@ private fun TreeVisualization(newick: String, labels: List<String>) {
             stringResource(R.string.phylo_n_taxa_format, labels.size),
             style = MaterialTheme.typography.bodySmall,
         )
+        // v1.6.0+: 显示模式切换 (Cladogram / Phylogram / Ultrametric)
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            listOf(
+                PhylogenyDisplayMode.Cladogram to stringResource(R.string.phylo_mode_cladogram),
+                PhylogenyDisplayMode.Phylogram to stringResource(R.string.phylo_mode_phylogram),
+                PhylogenyDisplayMode.Ultrametric to stringResource(R.string.phylo_mode_ultrametric),
+            ).forEach { (mode, label) ->
+                FilterChip(
+                    selected = displayMode == mode,
+                    onClick = { displayMode = mode },
+                    label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                )
+            }
+        }
         Spacer(Modifier.height(8.dp))
         NewickCladogram(
             newick = newick,
             contentDesc = stringResource(R.string.phylo_tree_a11y, labels.size),
+            displayMode = displayMode,
         )
     }
 }
