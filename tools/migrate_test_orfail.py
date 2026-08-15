@@ -30,6 +30,8 @@ ALGOS = {
     "TreeBuilders.neighborJoining": "nj.run",
     "KaplanMeier.compute": "kaplan_meier.run",
     "LogRank.test": "log_rank.run",
+    "NexusParser.parse": "nexus_parse",
+    "FastaParser.parse": "fasta_parse",
 }
 
 def find_call_end(lines, start_line_idx, start_col):

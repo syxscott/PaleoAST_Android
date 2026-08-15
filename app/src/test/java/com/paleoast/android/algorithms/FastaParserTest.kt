@@ -18,7 +18,7 @@ class FastaParserTest {
             >seq2 Mouse COI gene
             ATGCGTACGATCGATCGATCGATCGATCGA
         """.trimIndent()
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         assertEquals(2, r.records.size)
         assertEquals("seq1", r.records[0].id)
         assertEquals("Human COI gene", r.records[0].description)
@@ -30,7 +30,7 @@ class FastaParserTest {
     @Test
     fun fasta_rna_u_instead_of_t() {
         val text = ">rna1 18S rRNA\nAUGCGAUcgAucGaucGauCGAUCG\n"
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         assertEquals(1, r.records.size)
         assertEquals(FastaType.RNA, r.records[0].type)
     }
@@ -38,7 +38,7 @@ class FastaParserTest {
     @Test
     fun fasta_protein_20_aa() {
         val text = ">prot1 insulin\nMALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPK\n"
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         assertEquals(1, r.records.size)
         assertEquals(FastaType.PROTEIN, r.records[0].type)
     }
@@ -47,7 +47,7 @@ class FastaParserTest {
     fun fasta_no_space_id_used_as_both() {
         // '>id' 没空格: id == description == 整行
         val text = ">seq_a\nMKELKIDVNSR\n>seq_b\nMKELKIEVNSR\n"
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         assertEquals(2, r.records.size)
         assertEquals("seq_a", r.records[0].id)
         assertEquals("seq_a", r.records[0].description)  // 无空格 → id == description
@@ -57,7 +57,7 @@ class FastaParserTest {
     fun fasta_space_separated_id_and_description() {
         // '>id description' 标准格式
         val text = ">P12345 Cytochrome oxidase\nMKELKIDVNSR\n"
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         assertEquals(1, r.records.size)
         assertEquals("P12345", r.records[0].id)
         assertEquals("Cytochrome oxidase", r.records[0].description)
@@ -67,7 +67,7 @@ class FastaParserTest {
     fun fasta_id_in_description() {
         // '>' 后直接是 id + 空格 + description
         val text = ">P12345 Cytochrome oxidase subunit 1\nATGCGTACGTAGC\n"
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         assertEquals("P12345", r.records[0].id)
         assertEquals("Cytochrome oxidase subunit 1", r.records[0].description)
     }
@@ -82,7 +82,7 @@ class FastaParserTest {
             ; another comment
             GCAT
         """.trimIndent()
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         assertEquals(1, r.records.size)
         assertEquals("ATGCGCAT", r.records[0].sequence)
     }
@@ -90,14 +90,14 @@ class FastaParserTest {
     @Test
     fun fasta_handles_numbers_and_gaps() {
         val text = ">seq1\nATG-CGT ACG 123 TAG\n"
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         // 移除数字, 移除空白, 保留 gap
         assertEquals("ATG-CGTACGTAG", r.records[0].sequence)
     }
 
     @Test
     fun fasta_empty_input() {
-        val r = FastaParser.parse("")
+        val r = FastaParser.parse("").orFail("fasta_parse")
         assertEquals(0, r.records.size)
         assertEquals(0, r.totalLength)
     }
@@ -112,7 +112,7 @@ class FastaParserTest {
             >c
             ATGCATGCATGCATGCATGCATGC
         """.trimIndent()
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         val stats = FastaParser.n50Stats(r)
         // 总长度 16+4+24=44, 一半=22, 大于 22 的第一条: 24 (c)
         assertEquals(24L, stats["n50"])
@@ -121,7 +121,7 @@ class FastaParserTest {
     @Test
     fun fasta_toMap_shape() {
         val text = ">s1 test\nATGC\n"
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         val m = r.toMap()
         assertEquals(true, m["ok"])
         assertEquals(1, m["n_records"])
@@ -131,7 +131,7 @@ class FastaParserTest {
     @Test
     fun fasta_extract_sequences() {
         val text = ">a\nAAA\n>b\nCCC\n"
-        val r = FastaParser.parse(text)
+        val r = FastaParser.parse(text).orFail("fasta_parse")
         val seqs = FastaParser.extractSequences(r)
         assertEquals(2, seqs.size)
         assertEquals("AAA", seqs[0].second)

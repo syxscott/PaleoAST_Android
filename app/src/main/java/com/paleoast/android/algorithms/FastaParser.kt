@@ -49,7 +49,7 @@ data class FastaParseResult(
 object FastaParser {
 
     /** 从字符串解析 */
-    fun parse(text: String): FastaParseResult {
+    fun parse(text: String): PaleoResult<FastaParseResult> = PaleoResult.of("fasta_parse") {
         val records = mutableListOf<FastaRecord>()
         var curId: String? = null
         var curDesc: String? = null
@@ -96,7 +96,7 @@ object FastaParser {
             }
         }
         flush()
-        return FastaParseResult(
+        FastaParseResult(
             records = records,
             nRecords = records.size,
             totalLength = records.sumOf { it.sequence.length },
@@ -104,9 +104,11 @@ object FastaParser {
     }
 
     /** 从文件解析 */
-    fun parseFile(filePath: String): FastaParseResult {
+    fun parseFile(filePath: String): PaleoResult<FastaParseResult> = PaleoResult.of("fasta_parse_file") {
         val text = BufferedReader(FileReader(filePath)).use { it.readText() }
-        return parse(text)
+        val r = parse(text)
+        if (r.isFailure) throw r.errorOrNull()!!  // PaleoError 被外层 of 捕获
+        r.getOrNull()!!
     }
 
     /** 推断序列类型 */

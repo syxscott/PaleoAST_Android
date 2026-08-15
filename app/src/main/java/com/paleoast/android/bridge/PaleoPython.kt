@@ -332,9 +332,9 @@ object PaleoPython {
         Dtw.run(toDoubleList(args[0], "a"), toDoubleList(args[1], "b")).toMap()
     )
 
-    private fun dispatchNewickParse(args: Array<out Any?>) = ApiResult.Success(
-        NewickParseResult(Newick.parse((args[0] as? String) ?: ""), 0, emptyList()).toMap()
-    )
+    private fun dispatchNewickParse(args: Array<out Any?>) = Newick.parse(
+        (args[0] as? String) ?: ""
+    ).let { trees -> ApiResult.Success(NewickParseResult(trees, 0, emptyList()).toMap()) }
     private fun dispatchNewickLoad(args: Array<out Any?>) = ApiResult.Success(
         NewickFile.load((args[0] as? String) ?: error("path")).toMap()
     )

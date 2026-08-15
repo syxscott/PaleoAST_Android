@@ -36,7 +36,7 @@ class NexusParserTest {
               ;
             END;
         """.trimIndent()
-        val r = NexusParser.parse(text)
+        val r = NexusParser.parse(text).orFail("nexus_parse")
         assertEquals(listOf("A", "B", "C", "D"), r.taxa)
         assertEquals(1, r.matrices.size)
         val m = r.matrices[0]
@@ -68,7 +68,7 @@ class NexusParserTest {
               ;
             END;
         """.trimIndent()
-        val r = NexusParser.parse(text)
+        val r = NexusParser.parse(text).orFail("nexus_parse")
         val m = r.matrices[0]
         // data 主矩阵: 多态编码为 "0/1"
         assertEquals(listOf("0", "0/1", "?"), m.data[0])
@@ -94,7 +94,7 @@ class NexusParserTest {
               TREE tree2 = (1,(2,3));
             END;
         """.trimIndent()
-        val r = NexusParser.parse(text)
+        val r = NexusParser.parse(text).orFail("nexus_parse")
         assertEquals(2, r.trees.size)
         val leaves1 = r.trees[0].leaves().map { it.name }
         assertEquals(setOf("sp1", "sp2", "sp3"), leaves1.toSet())
@@ -126,7 +126,7 @@ class NexusParserTest {
               TAXSET ingroup = 1;
             END;
         """.trimIndent()
-        val r = NexusParser.parse(text)
+        val r = NexusParser.parse(text).orFail("nexus_parse")
         assertEquals(2, r.matrices[0].nTax)
         assertEquals(3, r.assumptions.size)
         val charset = r.assumptions.find { it.name == "head" }
@@ -153,7 +153,7 @@ class NexusParserTest {
               ;
             END;
         """.trimIndent()
-        val r = NexusParser.parse(text)
+        val r = NexusParser.parse(text).orFail("nexus_parse")
         assertEquals(1, r.matrices.size)
         assertEquals(2, r.matrices[0].nChar)
     }
@@ -168,13 +168,13 @@ class NexusParserTest {
               TAXLABELS A B;
             END;
         """.trimIndent()
-        val r = NexusParser.parse(text)
+        val r = NexusParser.parse(text).orFail("nexus_parse")
         assertEquals(listOf("A", "B"), r.taxa)
     }
 
     @Test
     fun nexus_empty_input_returns_empty() {
-        val r = NexusParser.parse("")
+        val r = NexusParser.parse("").orFail("nexus_parse")
         assertEquals(0, r.taxa.size)
         assertEquals(0, r.matrices.size)
         assertEquals(0, r.trees.size)
@@ -205,7 +205,7 @@ class NexusParserTest {
               ;
             END;
         """.trimIndent()
-        val r = NexusParser.parse(text)
+        val r = NexusParser.parse(text).orFail("nexus_parse")
         assertEquals(2, r.matrices.size)
         assertEquals(3, r.matrices[0].nChar)
         assertEquals(2, r.matrices[1].nChar)
@@ -230,7 +230,7 @@ class NexusParserTest {
               ;
             END;
         """.trimIndent()
-        val r = NexusParser.parse(text)
+        val r = NexusParser.parse(text).orFail("nexus_parse")
         val m = r.toMap()
         assertEquals(true, m["ok"])
         assertEquals(2, m["n_taxa"])

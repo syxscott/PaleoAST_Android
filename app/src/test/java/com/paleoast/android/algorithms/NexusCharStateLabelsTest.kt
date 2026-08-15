@@ -30,7 +30,7 @@ class NexusCharStateLabelsTest {
             ;
             END;
             """.trimIndent()
-        )
+        ).orFail("nexus_parse")
         // 验证: 通过 cmds 注入 CHARSTATELABELS
         // 由于 parseDataBlock 不接受外部 cmds, 测试直接用 parseCharStateLabels 内部
         // 实际上: 测试完整 NEXUS 文件解析 + charstatelabels 命令
@@ -53,7 +53,7 @@ class NexusCharStateLabelsTest {
             ;
             END;
             """.trimIndent()
-        )
+        ).orFail("nexus_parse")
         assertNotNull("parse 成功", r)
         val matrix = r!!.matrices.firstOrNull()
         assertNotNull("matrix 存在", matrix)
@@ -78,7 +78,7 @@ class NexusCharStateLabelsTest {
             ;
             END;
             """.trimIndent()
-        )
+        ).orFail("nexus_parse")
         assertNotNull("parse 成功", r)
         val matrix = r!!.matrices.firstOrNull()
         val csl = matrix!!.charStateLabels
@@ -104,7 +104,7 @@ class NexusCharStateLabelsTest {
             ;
             END;
             """.trimIndent()
-        )
+        ).orFail("nexus_parse")
         val csl = r!!.matrices.first().charStateLabels
         assertEquals("char 2 = irreversible", "irreversible", csl[2])
         assertEquals("char 3 = standard (explicit unord)", "standard", csl[3])
@@ -124,7 +124,7 @@ class NexusCharStateLabelsTest {
             ;
             END;
             """.trimIndent()
-        )
+        ).orFail("nexus_parse")
         val csl = r!!.matrices.first().charStateLabels
         assertTrue("无 CHARSTATELABELS → empty map: $csl", csl.isEmpty())
     }
@@ -145,7 +145,7 @@ class NexusCharStateLabelsTest {
             ;
             END;
             """.trimIndent()
-        )
+        ).orFail("nexus_parse")
         assertEquals("dataType = DNA", "DNA", r!!.matrices.first().dataType)
     }
 
@@ -165,7 +165,7 @@ class NexusCharStateLabelsTest {
             ;
             END;
             """.trimIndent()
-        )
+        ).orFail("nexus_parse")
         val csl = r!!.matrices.first().charStateLabels
         // 1@N → continuous
         assertEquals("char 1 = continuous", "continuous", csl[1])

@@ -114,12 +114,16 @@ data class NexusParseResult(
 object NexusParser {
 
     /** 从字符串解析 */
-    fun parse(text: String): NexusParseResult = parseLines(text.lineSequence())
+    fun parse(text: String): PaleoResult<NexusParseResult> = PaleoResult.of("nexus_parse") {
+        parseLines(text.lineSequence())
+    }
 
     /** 从文件解析 */
-    fun parseFile(filePath: String): NexusParseResult {
+    fun parseFile(filePath: String): PaleoResult<NexusParseResult> = PaleoResult.of("nexus_parse_file") {
         val text = BufferedReader(FileReader(filePath)).use { it.readText() }
-        return parse(text)
+        val r = parse(text)
+        if (r.isFailure) throw r.errorOrNull()!!  // PaleoError 被外层 of 捕获
+        r.getOrNull()!!
     }
 
     /** 内部: 按行迭代, 跳过注释 (用 [...]) */
