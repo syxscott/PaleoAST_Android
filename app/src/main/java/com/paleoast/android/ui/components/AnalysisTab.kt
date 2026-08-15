@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.paleoast.android.bridge.ErrorMessages
 import com.paleoast.android.data.AnalysisResult
 import com.paleoast.android.ui.theme.Teal500
 import com.paleoast.android.ui.theme.Teal700
@@ -129,7 +130,7 @@ fun AnalysisTab(
                         try {
                             when (val r = onRun()) {
                                 is AnalysisResult.Success -> result = r.data
-                                is AnalysisResult.Failure -> error = "${r.errorType}: ${r.error}"
+                                is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
                             }
                         } catch (t: Throwable) {
                             error = "${t.javaClass.simpleName}: ${t.message}"

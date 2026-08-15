@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.paleoast.android.R
+import com.paleoast.android.bridge.ErrorMessages
 import com.paleoast.android.data.AnalysisRepository
 import com.paleoast.android.data.AnalysisResult
 import com.paleoast.android.data.AppRepository
@@ -188,7 +189,7 @@ private fun PCATab() {
                             val r = repo.pcaRun(data!!.data, nComponents, standardize)
                             when (r) {
                                 is AnalysisResult.Success -> AppRepository.setPCAResult(r.data)
-                                is AnalysisResult.Failure -> error = r.error
+                                is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
                             }
                             loading = false
                         }
@@ -393,6 +394,7 @@ private fun PCAResultView(
 private fun PCoATab() {
     val repo = remember { AnalysisRepository() }
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     val data by AppRepository.data.collectAsState()
     val result by AppRepository.pcoaResult.collectAsState()
     var loading by remember { mutableStateOf(false) }
@@ -432,7 +434,7 @@ private fun PCoATab() {
                             val r = repo.pcoaRun(data!!.data, distanceMetric, 2)
                             when (r) {
                                 is AnalysisResult.Success -> AppRepository.setPCoAResult(r.data)
-                                is AnalysisResult.Failure -> error = r.error
+                                is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
                             }
                             loading = false
                         }
@@ -523,6 +525,7 @@ private fun PCoATab() {
 private fun NMDSTab() {
     val repo = remember { AnalysisRepository() }
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     val data by AppRepository.data.collectAsState()
     val result by AppRepository.nmdsResult.collectAsState()
     var loading by remember { mutableStateOf(false) }
@@ -565,7 +568,7 @@ private fun NMDSTab() {
                             val r = repo.nmdsRun(data!!.data, distanceMetric, 2, nInit = 4)
                             when (r) {
                                 is AnalysisResult.Success -> AppRepository.setNMDSResult(r.data)
-                                is AnalysisResult.Failure -> error = r.error
+                                is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
                             }
                             loading = false
                         }
