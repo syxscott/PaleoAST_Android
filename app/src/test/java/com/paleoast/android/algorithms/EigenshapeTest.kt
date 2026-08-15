@@ -105,6 +105,39 @@ class EigenshapeTest {
     }
 
     @Test
+    fun eigenshape_closed_outline_first_last_dedup() {
+        // 闭 outline: 第一点 = 最后点 (重复)
+        // 期望: phi 函数自动去重最后点
+        val closed = listOf(
+            0.0 to 0.0, 1.0 to 0.0, 1.0 to 1.0, 0.0 to 1.0, 0.0 to 0.0  // 最后 = 第一
+        )
+        val r = Eigenshape.run(listOf(closed), nComponents = 1)
+        assertEquals(1, r.openShapes.size)
+        // phi 长度 100 (resample)
+        assertEquals(100, r.openShapes[0].size)
+    }
+
+    @Test
+    fun eigenshape_closed_outline_matches_open_outline() {
+        // 闭 vs 开口 (无重复末点) 应得到相似 phi
+        val closed = listOf(
+            0.0 to 0.0, 1.0 to 0.0, 1.0 to 1.0, 0.0 to 1.0, 0.0 to 0.0
+        )
+        val open = listOf(
+            0.0 to 0.0, 1.0 to 0.0, 1.0 to 1.0, 0.0 to 1.0
+        )
+        val rClosed = Eigenshape.run(listOf(closed), nComponents = 1)
+        val rOpen = Eigenshape.run(listOf(open), nComponents = 1)
+        // phi 形状应相似 (闭去重最后点后 = 开口)
+        var maxDiff = 0.0
+        for (i in 0 until 100) {
+            val d = kotlin.math.abs(rClosed.openShapes[0][i] - rOpen.openShapes[0][i])
+            if (d > maxDiff) maxDiff = d
+        }
+        assertTrue("closed vs open phi 相似 (去重): $maxDiff", maxDiff < 0.1)
+    }
+
+    @Test
     fun eigenshape_explained_var_invariant_under_scale() {
         // 缩放后 explained 应保持一致 (形状不变, 大小变化)
         val outline1 = listOf(0.0 to 0.0, 1.0 to 0.0, 1.0 to 1.0, 0.0 to 1.0)

@@ -614,6 +614,9 @@ object Eigenshape {
      *   其中 theta_i = atan2(dy_i, dx_i) 是第 i 段的方向角
      * 优点: 旋转不变 (与起始点方向无关), 标准化后可直接做 PCA
      * 文献: Lohmann 1983 "Eigenshape analysis of microfossils"
+     *
+     * 闭 outline 支持: 如果第一点 ≈ 最后点 (距离 < 1% 对角线), 视为闭
+     * 处理: 去掉最后一点避免重复
      */
     private fun phiFunction(outline: List<Pair<Double, Double>>): List<Double> {
         if (outline.size < 2) return emptyList()
@@ -621,6 +624,19 @@ object Eigenshape {
         // 起点移到左下
         val minX = pts.minOf { it.first }; val minY = pts.minOf { it.second }
         for (i in pts.indices) pts[i] = pts[i].first - minX to pts[i].second - minY
+        // 检测闭 outline: 第一点 ≈ 最后点
+        if (pts.size > 3) {
+            val dx = pts[0].first - pts.last().first
+            val dy = pts[0].second - pts.last().second
+            val closeDist = sqrt(dx * dx + dy * dy)
+            // 对角线长度作为 scale
+            val maxX = pts.maxOf { it.first }; val maxY = pts.maxOf { it.second }
+            val diag = sqrt(maxX * maxX + maxY * maxY)
+            if (diag > 0 && closeDist / diag < 0.01) {
+                pts.removeAt(pts.size - 1)
+            }
+        }
+        if (pts.size < 2) return emptyList()
         // 算每个切线方向 theta_i
         val thetas = DoubleArray(pts.size - 1)
         for (i in 0 until pts.size - 1) {
@@ -628,10 +644,7 @@ object Eigenshape {
             val dy = pts[i + 1].second - pts[i].second
             thetas[i] = kotlin.math.atan2(dy, dx)
         }
-        // 累积转角: phi(0) = 0; phi(i) = phi(i-1) + (thetas[i] - thetas[i-1])
-        // 第一点 phi = 0 (与 thetas[0] 之差, 因为没有 prior 角)
-        // 标准做法: phi(0) = 0, phi(i) = sum_{j=1..i} (thetas[j] - thetas[j-1]) for i >= 1
-        //   等价于 phi(i) = thetas[i] - thetas[0]
+        // 累积转角: phi(0) = 0; phi(i) = thetas[i] - thetas[0] (i >= 1)
         val phis = mutableListOf(0.0)
         val baseTheta = thetas[0]
         for (i in 1 until thetas.size) {
