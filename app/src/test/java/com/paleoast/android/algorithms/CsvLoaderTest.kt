@@ -25,7 +25,7 @@ class CsvLoaderTest {
             reader = BufferedReader(StringReader(csv)),
             delimiter = ",",
             hasHeader = true
-        )
+        ).orFail("csvloader")
         assertEquals(2, r.nRows)
         assertEquals(3, r.nCols)
         assertEquals(listOf("a", "b", "c"), r.colLabels)
@@ -45,7 +45,7 @@ class CsvLoaderTest {
             delimiter = ",",
             hasHeader = true,
             hasRowLabels = true
-        )
+        ).orFail("csvloader")
         assertEquals(2, r.nRows)
         assertEquals(2, r.nCols)
         assertEquals(listOf("row1", "row2"), r.rowLabels)
@@ -59,7 +59,7 @@ class CsvLoaderTest {
             reader = BufferedReader(StringReader(tsv)),
             delimiter = "\t",
             hasHeader = true
-        )
+        ).orFail("csvloader")
         assertEquals(1, r.nRows)
         assertEquals(3, r.nCols)
         assertEquals(1.0, r.data[0][0], 1e-9)
@@ -76,7 +76,7 @@ class CsvLoaderTest {
             reader = BufferedReader(StringReader(csv)),
             delimiter = ",",
             hasHeader = true
-        )
+        ).orFail("csvloader")
         assertTrue("first b is NaN: ${r.data[0][1]}", r.data[0][1].isNaN())
         assertEquals(2.0, r.data[1][0], 1e-9)
     }
@@ -87,7 +87,7 @@ class CsvLoaderTest {
         val r = CsvLoader.parse(
             reader = BufferedReader(StringReader(csv)),
             delimiter = ","
-        )
+        ).orFail("csvloader")
         assertEquals(2, r.nRows)
     }
 
@@ -103,7 +103,7 @@ class CsvLoaderTest {
         val r = CsvLoader.parse(
             reader = BufferedReader(StringReader(csv)),
             delimiter = ","
-        )
+        ).orFail("csvloader")
         assertEquals(2, r.nRows)
     }
 
@@ -117,7 +117,7 @@ class CsvLoaderTest {
         val r = CsvLoader.parse(
             reader = BufferedReader(StringReader(csv)),
             delimiter = " "
-        )
+        ).orFail("csvloader")
         assertEquals(2, r.nRows)
         assertEquals(3, r.nCols)
     }
@@ -131,7 +131,7 @@ class CsvLoaderTest {
         val r = CsvLoader.parse(
             reader = BufferedReader(StringReader(csv)),
             hasHeader = false
-        )
+        ).orFail("csvloader")
         assertEquals(2, r.nRows)
         assertEquals(3, r.nCols)
         assertEquals(3, r.colLabels.size)
@@ -139,54 +139,43 @@ class CsvLoaderTest {
     }
 
     @Test
-    fun parse_mismatched_columns_throws() {
+    fun parse_mismatched_columns_returns_failure() {
         val csv = """
             a,b
             1.0,2.0
             3.0
         """.trimIndent()
-        try {
-            CsvLoader.parse(
-                reader = BufferedReader(StringReader(csv)),
-                delimiter = ","
-            )
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("has 1 values, expected 2"))
-        }
+        val r = CsvLoader.parse(
+            reader = BufferedReader(StringReader(csv)),
+            delimiter = ","
+        )
+        assertTrue("should be Failure: $r", r.isFailure)
+        assertEquals("csv_parse", r.errorOrNull()?.algorithm)
     }
 
     @Test
-    fun parse_invalid_number_throws() {
+    fun parse_invalid_number_returns_failure() {
         val csv = """
             a,b
             1.0,xyz
         """.trimIndent()
-        try {
-            CsvLoader.parse(
-                reader = BufferedReader(StringReader(csv)),
-                delimiter = ","
-            )
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("Cannot parse"))
-        }
+        val r = CsvLoader.parse(
+            reader = BufferedReader(StringReader(csv)),
+            delimiter = ","
+        )
+        assertTrue("should be Failure: $r", r.isFailure)
     }
 
     @Test
-    fun parse_empty_after_filter_throws() {
+    fun parse_empty_after_filter_returns_failure() {
         val csv = """
             # only comments
         """.trimIndent()
-        try {
-            CsvLoader.parse(
-                reader = BufferedReader(StringReader(csv)),
-                delimiter = ","
-            )
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(true)
-        }
+        val r = CsvLoader.parse(
+            reader = BufferedReader(StringReader(csv)),
+            delimiter = ","
+        )
+        assertTrue("should be Failure: $r", r.isFailure)
     }
 
     @Test
@@ -195,7 +184,7 @@ class CsvLoaderTest {
         val r = CsvLoader.parse(
             reader = BufferedReader(StringReader(csv)),
             delimiter = ","
-        )
+        ).orFail("csvloader")
         val m = r.toMap()
         assertEquals(1, m["n_rows"])
         assertEquals(2, m["n_cols"])

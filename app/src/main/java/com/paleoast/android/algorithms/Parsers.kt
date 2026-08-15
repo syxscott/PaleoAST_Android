@@ -46,7 +46,7 @@ data class TpsParseResult(
 }
 
 object TpsParser {
-    fun parse(filePath: String): TpsParseResult {
+    fun parse(filePath: String): PaleoResult<TpsParseResult> = PaleoResult.of("tps_parse") {
         val specimens = mutableListOf<TpsSpecimen>()
         var nLM = 0
         BufferedReader(FileReader(filePath)).use { br ->
@@ -82,7 +82,7 @@ object TpsParser {
                 nLM = max(nLM, curLM.size)
             }
         }
-        return TpsParseResult(specimens, nLM)
+        TpsParseResult(specimens, nLM)
     }
 }
 
@@ -107,8 +107,8 @@ data class NewickParseResult(
 }
 
 object NewickFile {
-    fun load(filePath: String): NewickParseResult {
+    fun load(filePath: String): PaleoResult<NewickParseResult> = PaleoResult.of("csv_load") {
         val trees = Newick.parseFile(filePath)
-        return NewickParseResult(trees, trees.size, trees.map { Newick.toNewick(it) })
+        NewickParseResult(trees, trees.size, trees.map { Newick.toNewick(it) })
     }
 }

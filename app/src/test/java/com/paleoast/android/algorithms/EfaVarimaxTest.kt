@@ -58,7 +58,7 @@ class EfaVarimaxTest {
             )
         }
         val pca = Pca.run(data, nComponents = 2, standardize = true).orFail("pca")
-        val efa = Efa.run(data, nFactors = 2)
+        val efa = Efa.run(data, nFactors = 2).orFail("efa.run")
 
         assertEquals(2, efa.nFactors)
         assertEquals("varimax", efa.rotationMethod)
@@ -93,7 +93,7 @@ class EfaVarimaxTest {
         val data = List(50) { i ->
             List(4) { j -> (i * 0.1 + j * 0.05 + Math.sin(i.toDouble()) * 0.1) }
         }
-        val efa = Efa.run(data, nFactors = 1)
+        val efa = Efa.run(data, nFactors = 1).orFail("efa.run")
         assertEquals(1, efa.nFactors)
         assertEquals(4, efa.loadings[0].size)
         // 1 因子时 varimax 是 noop
@@ -108,7 +108,7 @@ class EfaVarimaxTest {
         // 形状: scores[n][k], loadings[k][p] 同步
         // 数值: scores 是 z × L^T 的结果, 应 finite
         val data = List(30) { i -> List(3) { j -> i * 0.1 + j * 0.5 + (i * j) * 0.01 } }
-        val efa = Efa.run(data, nFactors = 2)
+        val efa = Efa.run(data, nFactors = 2).orFail("efa.run")
         assertEquals(30, efa.scores.size)
         assertEquals(2, efa.scores[0].size)
         for (row in efa.scores) for (v in row) {
@@ -133,7 +133,7 @@ class EfaVarimaxTest {
                 0.1 * f1 + 0.9 * f2 + rng.nextGaussian() * 0.1,
             )
         }
-        val efa = Efa.run(data, nFactors = 2)
+        val efa = Efa.run(data, nFactors = 2).orFail("efa.run")
         // 期望: 每行载荷接近 [0.9, ~0] 或 [~0, 0.9] (可能符号反转)
         // 检查: 每个 row max loading > 0.7
         for (i in 0 until 2) {
@@ -151,7 +151,7 @@ class EfaVarimaxTest {
     @Test
     fun efa_to_map_contains_rotation_field() {
         val data = List(20) { listOf(it * 0.1, it * 0.2, it * 0.15) }
-        val efa = Efa.run(data, nFactors = 2)
+        val efa = Efa.run(data, nFactors = 2).orFail("efa.run")
         val m = efa.toMap()
         assertNotNull(m["loadings"])
         assertNotNull(m["scores"])

@@ -21,7 +21,7 @@ class Morpho3DTest {
             listOf(0.0, 0.0, 0.1, 1.0, 0.0, 0.1, 1.0, 1.0, 0.1, 0.0, 1.0, 0.1),
             listOf(0.0, 0.1, 0.0, 1.0, 0.1, 0.0, 1.0, 1.1, 0.0, 0.0, 1.1, 0.0)
         )
-        val r = Gpa3D.run(configs, maxIter = 20)
+        val r = Gpa3D.run(configs, maxIter = 20).orFail("gpa3d")
         assertEquals(3, r.alignedShapes.size)
         for (s in r.alignedShapes) {
             // 12 coords, 4 landmarks
@@ -34,14 +34,10 @@ class Morpho3DTest {
     }
 
     @Test
-    fun gpa3D_invalid_dim_throws() {
-        try {
-            // p=4 不是 3 的倍数, 应当抛异常
-            Gpa3D.run(listOf(listOf(1.0, 2.0, 3.0, 4.0)))
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("configs3d must be 3*k"))
-        }
+    fun gpa3D_invalid_dim_returns_failure() {
+        // p=4 不是 3 的倍数, 应当返回 Failure
+        val r = Gpa3D.run(listOf(listOf(1.0, 2.0, 3.0, 4.0)))
+        assertTrue("should be Failure: $r", r.isFailure)
     }
 
     @Test
@@ -58,7 +54,7 @@ class Morpho3DTest {
             listOf(0.0, 1.0, 0.0),
             listOf(0.0, 0.0, 1.0)
         )
-        val r = Tps3D.fit(source, target, source)
+        val r = Tps3D.fit(source, target, source).orFail("tps3d")
         // At source points, predicted should equal target
         for (i in 0 until 4) {
             for (j in 0 until 3) {
@@ -76,14 +72,14 @@ class Morpho3DTest {
             source = listOf(listOf(0.0, 0.0, 0.0)),
             target = listOf(listOf(0.0, 0.0, 0.0)),
             query = listOf(listOf(1.0, 1.0, 1.0))
-        )
+        ).orFail("tps3d")
         // n < 4 → no prediction
         assertEquals(0.0, r.bendEnergy, 0.0)
     }
 
     @Test
     fun demoIris_returns_30_samples_4_features() {
-        val r = DemoIris.load()
+        val r = DemoIris.load().orFail("demo_iris")
         assertEquals(30, r.data.size)
         for (d in r.data) {
             assertEquals(4, d.size)

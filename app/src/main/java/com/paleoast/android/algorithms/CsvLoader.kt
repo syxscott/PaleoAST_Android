@@ -55,9 +55,9 @@ object CsvLoader {
         hasHeader: Boolean = true,
         hasRowLabels: Boolean = false,
         missingValue: String = "",
-    ): LoadedTable {
-        BufferedReader(FileReader(filePath)).use { reader ->
-            return parse(
+    ): PaleoResult<LoadedTable> = PaleoResult.of("csv_load") {
+        val r = BufferedReader(FileReader(filePath)).use { reader ->
+            parse(
                 reader = reader,
                 delimiter = delimiter,
                 hasHeader = hasHeader,
@@ -65,6 +65,8 @@ object CsvLoader {
                 missingValue = missingValue,
             )
         }
+        if (r.isFailure) throw r.errorOrNull()!!
+        r.getOrNull()!!
     }
 
     fun parse(
@@ -73,7 +75,7 @@ object CsvLoader {
         hasHeader: Boolean = true,
         hasRowLabels: Boolean = false,
         missingValue: String = "",
-    ): LoadedTable {
+    ): PaleoResult<LoadedTable> = PaleoResult.of("csv_parse") {
         // 读取所有行, 过滤空行和注释
         val rawLines = reader.readLines()
             .map { it.trimEnd() }
@@ -128,7 +130,7 @@ object CsvLoader {
             rows.add(row)
         }
 
-        return LoadedTable(
+        LoadedTable(
             data = rows,
             rowLabels = rowLabels,
             colLabels = colLabels,

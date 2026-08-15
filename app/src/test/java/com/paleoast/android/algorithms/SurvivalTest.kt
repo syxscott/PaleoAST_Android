@@ -105,7 +105,7 @@ class SurvivalTest {
         val r = CohortSurvivorship.compute(
             ages = listOf(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0),
             nBins = 5
-        )
+        ).orFail("cohort.run")
         // First survival = 1, then drops
         assertEquals(1.0, r.survivalRate[0], 0.0)
         // Last survival should be 0
@@ -124,7 +124,7 @@ class SurvivalTest {
 
     @Test
     fun cohortSurvivorship_shape() {
-        val r = CohortSurvivorship.compute(ages = listOf(1.0, 2.0, 3.0), nBins = 3)
+        val r = CohortSurvivorship.compute(ages = listOf(1.0, 2.0, 3.0), nBins = 3).orFail("cohortsurvivorship")
         assertEquals(3, r.timeIntervals.size)
         assertEquals(4, r.survivalRate.size)  // initial + 3 bins
     }

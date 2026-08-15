@@ -63,7 +63,7 @@ class PerformanceBenchmarkTest {
         val n = 200; val p = 5
         val data = List(n) { List(p) { rng.nextDouble() } }
         val t0 = System.currentTimeMillis()
-        val r = Coniss.run(data, nClusters = 5)
+        val r = Coniss.run(data, nClusters = 5).orFail("coniss.run")
         val elapsed = System.currentTimeMillis() - t0
         assertTrue("Coniss clusters valid: ${r.clusters.size}", r.clusters.size == n)
         assertTrue("Coniss 200 zones < 30s: ${elapsed}ms", elapsed < 30000)
@@ -82,7 +82,7 @@ class PerformanceBenchmarkTest {
             }
         }
         val t0 = System.currentTimeMillis()
-        val r = Eigenshape.run(outlines, nComponents = 2)
+        val r = Eigenshape.run(outlines, nComponents = 2).orFail("eigenshape.run")
         val elapsed = System.currentTimeMillis() - t0
         assertTrue("Eigenshape shapes valid: ${r.scores.size}", r.scores.size == n)
         assertTrue("Eigenshape 50 outlines < 15s: ${elapsed}ms", elapsed < 15000)
@@ -107,7 +107,7 @@ class PerformanceBenchmarkTest {
         val n = 1000; val p = 10
         val data = List(n) { List(p) { gaussian(rng) } }
         val t0 = System.currentTimeMillis()
-        val r = Efa.run(data, nFactors = 2)
+        val r = Efa.run(data, nFactors = 2).orFail("efa.run")
         val elapsed = System.currentTimeMillis() - t0
         assertTrue("EFA loadings valid: ${r.loadings.size}", r.loadings.size == 2)
         assertTrue("EFA 1000×10 < 10s: ${elapsed}ms", elapsed < 10000)
@@ -122,7 +122,7 @@ class PerformanceBenchmarkTest {
         val tree = Newick.parse(newick).first()
         val traits = List(n) { gaussian(rng) }
         val t0 = System.currentTimeMillis()
-        val r = Pic.compute(tree, traits)
+        val r = Pic.compute(tree, traits).orFail("pic.compute")
         val elapsed = System.currentTimeMillis() - t0
         assertTrue("PIC n-1 contrasts: ${r.nContrasts}", r.nContrasts == n - 1)
         assertTrue("PIC 500 tips < 10s: ${elapsed}ms", elapsed < 10000)

@@ -17,7 +17,7 @@ class PhyloLongTailTest {
     @Test
     fun fitch_identical_alignment_zero_changes() {
         val tree = basicTree()
-        val r = Fitch.run(tree, listOf("A", "A", "A", "A"))
+        val r = Fitch.run(tree, listOf("A", "A", "A", "A")).orFail("fitch")
         // All same character → 0 parsimony score (or low)
         assertEquals(0, r.score)
     }
@@ -26,7 +26,7 @@ class PhyloLongTailTest {
     fun fitch_two_characters_min_changes() {
         // 2 distinct characters in 4 taxa → 1 parsimony score typically
         val tree = basicTree()
-        val r = Fitch.run(tree, listOf("A", "A", "B", "B"))
+        val r = Fitch.run(tree, listOf("A", "A", "B", "B")).orFail("fitch")
         // For ((A,A),(B,B)) → 1 change (A→B at root)
         assertTrue("score >= 1: ${r.score}", r.score >= 1)
     }
@@ -35,7 +35,7 @@ class PhyloLongTailTest {
     fun fitch_reconstructed_keys_for_named_internals() {
         // Tree with internal node name
         val tree = Newick.parse("((A:0.1,B:0.2)internal1:0.3,C:0.4);")[0]
-        val r = Fitch.run(tree, listOf("A", "A", "B"))
+        val r = Fitch.run(tree, listOf("A", "A", "B")).orFail("fitch")
         assertNotNull(r.reconstructed)
         // Should have entry for "internal1"
         assertTrue("has internal1", r.reconstructed.containsKey("internal1"))
@@ -44,14 +44,14 @@ class PhyloLongTailTest {
     @Test
     fun strictConsensus_single_tree_returns_first() {
         val trees = listOf(basicTree())
-        val r = StrictConsensus.run(trees)
+        val r = StrictConsensus.run(trees).orFail("strict_consensus")
         assertEquals(4, r.nLeaves)
         assertTrue(r.newick.contains("A"))
     }
 
     @Test
     fun strictConsensus_empty() {
-        val r = StrictConsensus.run(emptyList())
+        val r = StrictConsensus.run(emptyList()).orFail("strict_consensus")
         assertEquals(0, r.nLeaves)
     }
 
@@ -60,26 +60,22 @@ class PhyloLongTailTest {
         val t1 = basicTree()
         val t2 = Newick.parse("((C,D),(A,B));")[0]
         // Both have same leaf set {A,B,C,D}
-        val r = StrictConsensus.run(listOf(t1, t2))
+        val r = StrictConsensus.run(listOf(t1, t2)).orFail("strict_consensus")
         assertEquals(4, r.nLeaves)
     }
 
     @Test
-    fun strictConsensus_different_leaf_sets_throws() {
+    fun strictConsensus_different_leaf_sets_returns_failure() {
         val t1 = basicTree()
         val t2 = Newick.parse("(A,B);")[0]
-        try {
-            StrictConsensus.run(listOf(t1, t2))
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(true)
-        }
+        val r = StrictConsensus.run(listOf(t1, t2))
+        assertTrue("should be Failure: $r", r.isFailure)
     }
 
     @Test
     fun majorityConsensus_returns_tree() {
         val trees = listOf(basicTree())
-        val r = MajorityConsensus.run(trees, threshold = 0.5)
+        val r = MajorityConsensus.run(trees, threshold = 0.5).orFail("majority_consensus")
         assertEquals(4, r.nLeaves)
         assertEquals(0.5, r.threshold, 1e-12)
     }
@@ -87,7 +83,7 @@ class PhyloLongTailTest {
     @Test
     fun heuristicSearch_runs_fitch() {
         val tree = basicTree()
-        val r = HeuristicSearch.run(tree, listOf("A", "A", "B", "B"))
+        val r = HeuristicSearch.run(tree, listOf("A", "A", "B", "B")).orFail("heuristic_search")
         assertNotNull(r.newick)
         assertTrue(r.score >= 0)
     }
@@ -95,7 +91,7 @@ class PhyloLongTailTest {
     @Test
     fun ancestralStates_pic_method() {
         val tree = basicTree()
-        val r = AncestralStates.run(tree, listOf(1.0, 3.0, 2.0, 4.0), method = "pic")
+        val r = AncestralStates.run(tree, listOf(1.0, 3.0, 2.0, 4.0), method = "pic").orFail("ancestral_states")
         assertEquals("pic", r.method)
         // Should have node state estimates
         assertNotNull(r.nodeStates)
@@ -110,7 +106,7 @@ class PhyloLongTailTest {
             groups = listOf("A", "A", "B", "B"),
             nPermutations = 99,
             seed = 42L
-        )
+        ).orFail("phylo_anova")
         assertEquals(1, r.dfAmong)
         assertEquals(2, r.dfWithin)
         assertTrue("F > 0: ${r.F}", r.F > 0)
@@ -124,7 +120,7 @@ class PhyloLongTailTest {
             tree,
             traits = listOf(1.0, 3.0, 2.0, 4.0),
             groups = listOf("A", "A", "A", "A")
-        )
+        ).orFail("phylo_anova")
         assertEquals(0.0, r.F, 0.0)
     }
 }

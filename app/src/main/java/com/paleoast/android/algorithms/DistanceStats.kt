@@ -44,7 +44,7 @@ object Anosim {
         groups: List<String>,
         nPermutations: Int = 999,
         seed: Long = 42L,
-    ): AnosimResult {
+    ): PaleoResult<AnosimResult> = PaleoResult.of("anosim.run") {
         val n = distanceMatrix.size
         require(groups.size == n)
         val ug = groups.distinct()
@@ -81,7 +81,7 @@ object Anosim {
             if (computeR(perm) >= R) countAsExtreme++
         }
         val pVal = (countAsExtreme + 1).toDouble() / (nPermutations + 1)
-        return AnosimResult(R, pVal, nPermutations, g)
+        AnosimResult(R, pVal, nPermutations, g)
     }
 }
 
@@ -115,12 +115,12 @@ object Permanova {
         groups: List<String>,
         nPermutations: Int = 999,
         seed: Long = 42L,
-    ): PermanovaResult {
+    ): PaleoResult<PermanovaResult> = PaleoResult.of("permanova.run") {
         val n = distanceMatrix.size
         require(groups.size == n)
         val ug = groups.distinct()
         val a = ug.size
-        if (a < 2) return PermanovaResult(0.0, 1.0, 0, n - 1, 0)
+        if (a < 2) return@of PermanovaResult(0.0, 1.0, 0, n - 1, 0)
         // SS_T = sum_{i<j} D²
         var sst = 0.0
         for (i in 0 until n) for (j in i + 1 until n) sst += distanceMatrix[i][j] * distanceMatrix[i][j]
@@ -169,7 +169,7 @@ object Permanova {
             if (pf >= fObs) countAsExtreme++
         }
         val pVal = (countAsExtreme + 1).toDouble() / (nPermutations + 1)
-        return PermanovaResult(fObs, pVal, dfA, dfW, nPermutations)
+        PermanovaResult(fObs, pVal, dfA, dfW, nPermutations)
     }
 }
 
@@ -191,7 +191,7 @@ object Simper {
      * SIMPER (Clarke 1993)
      *  算每个 species 对组间 Bray-Curtis 距离的贡献
      */
-    fun compute(data: List<List<Double>>, groups: List<String>, speciesNames: List<String> = emptyList()): SimperResult {
+    fun compute(data: List<List<Double>>, groups: List<String>, speciesNames: List<String> = emptyList()): PaleoResult<SimperResult> = PaleoResult.of("simper.run") {
         val n = data.size
         val p = data[0].size
         val ug = groups.distinct()
@@ -220,7 +220,7 @@ object Simper {
         val sortedPairs = contribNorm.mapIndexed { i, v -> i to v }.sortedByDescending { it.second }
         val cum = mutableListOf(0.0)
         for ((_, v) in sortedPairs) cum.add(cum.last() + v)
-        return SimperResult(
+        SimperResult(
             species = sortedPairs.map { (i, _) -> names[i] },
             contributions = sortedPairs.map { it.second },
             cumulative = cum,
@@ -246,8 +246,8 @@ object BetaDiversity {
         data: List<List<Double>>,
         labels: List<String> = emptyList(),
         method: String = "bray_curtis",
-    ): BetaDiversityResult {
+    ): PaleoResult<BetaDiversityResult> = PaleoResult.of("beta_diversity") {
         val res = DistanceMethods.compute(data, labels, method)
-        return BetaDiversityResult(res.matrix, res.labels, res.metric)
+        BetaDiversityResult(res.matrix, res.labels, res.metric)
     }
 }

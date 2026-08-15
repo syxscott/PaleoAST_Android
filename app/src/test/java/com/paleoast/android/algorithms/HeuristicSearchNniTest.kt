@@ -26,9 +26,9 @@ class HeuristicSearchNniTest {
         // 任意树 + alignment
         val tree = Newick.parse("((A:1,B:1):1,(C:1,D:1):1);").first()
         val alignment = listOf("0", "1", "0", "1")
-        val r = HeuristicSearch.run(tree, alignment, maxIter = 5)
+        val r = HeuristicSearch.run(tree, alignment, maxIter = 5).orFail("heuristic_search.run")
         // 初始 score (Fitch on start tree)
-        val initial = Fitch.run(tree, alignment).score
+        val initial = Fitch.run(tree, alignment).orFail("fitch.run").score
         assertTrue("NNI score <= initial: ${r.score} <= $initial", r.score <= initial.toDouble())
     }
 
@@ -38,7 +38,7 @@ class HeuristicSearchNniTest {
         // 实际树: (A, (B, (C, D))) 但给 (A, B, C, D) star
         val wrongTree = Newick.parse("(A:1,B:1,C:1,D:1);").first()
         val alignment = listOf("0", "0", "1", "1")
-        val r = HeuristicSearch.run(wrongTree, alignment, maxIter = 10)
+        val r = HeuristicSearch.run(wrongTree, alignment, maxIter = 10).orFail("heuristic_search.run")
         // 期望: 至少 1 次迭代
         assertTrue("iter > 0: ${r.nIterations}", r.nIterations > 0)
         assertEquals("method = NNI", "NNI", r.method)
@@ -49,7 +49,7 @@ class HeuristicSearchNniTest {
     fun nni_tree_has_same_leaves() {
         val tree = Newick.parse("((A:1,B:1):1,(C:1,D:1):1);").first()
         val alignment = listOf("0", "1", "0", "1")
-        val r = HeuristicSearch.run(tree, alignment)
+        val r = HeuristicSearch.run(tree, alignment).orFail("heuristic_search.run")
         val newTree = Newick.parse(r.newick).first()
         val origLeaves = tree.leaves().map { it.name }.toSet()
         val newLeaves = newTree.leaves().map { it.name }.toSet()
@@ -60,7 +60,7 @@ class HeuristicSearchNniTest {
     fun nni_converges_in_few_iterations() {
         val tree = Newick.parse("((A:1,B:1):1,(C:1,D:1):1);").first()
         val alignment = listOf("0", "0", "1", "1")
-        val r = HeuristicSearch.run(tree, alignment, maxIter = 100)
+        val r = HeuristicSearch.run(tree, alignment, maxIter = 100).orFail("heuristic_search.run")
         // 收敛 (远小于 maxIter)
         assertTrue("converges < maxIter: ${r.nIterations} < 100", r.nIterations < 100)
     }
@@ -72,7 +72,7 @@ class HeuristicSearchNniTest {
         // 期望: NNI 找到 ((A, B), (C, D)) 或 ((A, D), (B, C)) (2 个变化)
         val wrongTree = Newick.parse("((A:1,C:1):1,(B:1,D:1):1);").first()
         val alignment = listOf("0", "0", "1", "1")
-        val r = HeuristicSearch.run(wrongTree, alignment, maxIter = 10)
+        val r = HeuristicSearch.run(wrongTree, alignment, maxIter = 10).orFail("heuristic_search.run")
         val bestScore = r.score.toInt()
         // 最佳 parsimony 应 ≤ 2 (AB vs CD 拓扑)
         assertTrue("best parsimony ≤ 2: $bestScore", bestScore <= 2)
@@ -81,14 +81,14 @@ class HeuristicSearchNniTest {
     @Test
     fun nni_warning_empty_when_simplified_false() {
         val tree = Newick.parse("((A:1,B:1):1,(C:1,D:1):1);").first()
-        val r = HeuristicSearch.run(tree, listOf("0", "1", "0", "1"))
+        val r = HeuristicSearch.run(tree, listOf("0", "1", "0", "1")).orFail("heuristic_search.run")
         assertEquals("", r.warning)
     }
 
     @Test
     fun nni_to_map_fields() {
         val tree = Newick.parse("((A:1,B:1):1,(C:1,D:1):1);").first()
-        val r = HeuristicSearch.run(tree, listOf("0", "1", "0", "1"))
+        val r = HeuristicSearch.run(tree, listOf("0", "1", "0", "1")).orFail("heuristic_search.run")
         val m = r.toMap()
         assertTrue("ok", m["ok"] == true)
         assertTrue("newick", m["newick"] is String)
@@ -104,8 +104,8 @@ class HeuristicSearchNniTest {
         val tree1 = Newick.parse("((A:1,B:1):1,(C:1,D:1):1);").first()
         val tree2 = Newick.parse("((A:1,C:1):1,(B:1,D:1):1);").first()
         val alignment = listOf("0", "0", "0", "0")
-        val r1 = HeuristicSearch.run(tree1, alignment, maxIter = 5)
-        val r2 = HeuristicSearch.run(tree2, alignment, maxIter = 5)
+        val r1 = HeuristicSearch.run(tree1, alignment, maxIter = 5).orFail("heuristic_search.run")
+        val r2 = HeuristicSearch.run(tree2, alignment, maxIter = 5).orFail("heuristic_search.run")
         // 任何拓扑 score = 0
         assertEquals("tree1 score = 0", 0.0, r1.score, 1e-6)
         assertEquals("tree2 score = 0", 0.0, r2.score, 1e-6)

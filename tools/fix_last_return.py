@@ -1,83 +1,109 @@
 #!/usr/bin/env python3
 """
-对每个迁移过的算法函数:
-- 找最后一个 `return X(...)` (其中 X 是函数 return type)
-- 替换为 `X(...)` (去掉 return 关键字, 让 lambda 返回此值)
+修复所有 PaleoResult.of("...") { ... } 块中的 `return X` 语句.
+- 非末尾的 return X → return@of X
+- 最后一个 return X → X (作为 lambda 最后表达式)
 
-处理早期 return: `return X(...)` 改为 `return@of X(...)` (lambda labeled return)
+简单方法: 找到每个 PaleoResult.of 块 (用花括号匹配), 把里面的 `return X` 改写.
 """
 import re
 from pathlib import Path
 
-ALGO_DIR = Path(r"D:\GIthub\PaleoAST_Android\app\src\main\java\com\paleoast\android\algorithms")
+ROOT = Path("app/src/main/java/com/paleoast/android/algorithms")
+FILES = [
+    "MacroEvolution.kt",
+    "PhyloLongTail.kt",
+    "Stratigraphy.kt",
+    "Pic.kt",
+    "Morpho3D.kt",
+    "Parsers.kt",
+    "Survival.kt",
+    "Rarefaction.kt",
+    "Diversity.kt",
+    "DistanceStats.kt",
+    "CanonicalAnalysis.kt",
+    "CsvLoader.kt",
+    "GeoJsonParser.kt",
+]
 
-# 找: fun X(...): PaleoResult<Y> = PaleoResult.of("...") {
-# 然后: 这个函数体内, 找所有 `return Y(...)`, 把最后一个改为 `Y(...)`,
-#      其他的改为 `return@of Y(...)`
 
-def process_file(path: Path):
+def fix_file(path: Path) -> int:
     text = path.read_text(encoding="utf-8")
-    # 找函数签名
-    pattern = re.compile(
-        r"(fun\s+\w+\s*\([^)]*\)\s*:\s*PaleoResult<(\w+)>\s*=\s*PaleoResult\.of\(\"[^\"]+\"\)\s*\{)",
-        re.DOTALL
-    )
-    modified = 0
-    # 多次替换
-    new_text = text
-    for m in pattern.finditer(text):
-        func_start = m.end()  # '{' 之后
-        ret_type = m.group(2)
-        # 找匹配的 }
-        depth = 1
-        i = func_start
-        while i < len(new_text) and depth > 0:
-            c = new_text[i]
-            if c == '{':
-                depth += 1
-            elif c == '}':
-                depth -= 1
-                if depth == 0:
-                    break
+    lines = text.split("\n")
+    out_lines = []
+    inside_of = False
+    of_block_start = -1
+    brace_depth = 0
+    of_line_idx = -1  # index in out_lines where we wrote the PaleoResult.of line
+    pending_lambda_open_line = -1  # the line with `{` (might be same as of_line or next)
+    n_fixed = 0
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if not inside_of:
+            out_lines.append(line)
+            # detect entering of(...)  { ... }
+            if "PaleoResult.of(" in line:
+                inside_of = True
+                of_line_idx = len(out_lines) - 1
+                brace_depth = line.count("{") - line.count("}")
+                # the { may be on the same line OR on a later line (we need to keep consuming)
+                if brace_depth <= 0:
+                    # next non-empty line should have {
+                    pass
             i += 1
-        if depth != 0:
-            continue
-        func_end = i  # '}' 位置
-        func_body = new_text[func_start:func_end]
-        # 在 func_body 中找所有 `return <ret_type>(`
-        # 匹配: \breturn\s+<ret_type>\s*\(
-        ret_pattern = re.compile(r"\breturn\s+(" + re.escape(ret_type) + r")\s*\(")
-        matches = list(ret_pattern.finditer(func_body))
-        if not matches:
-            continue
-        # 最后一个: 去掉 return 关键字
-        # 其他的: 加 return@of 标签
-        # 从后往前改, 不影响位置
-        # 但要注意: 改了内容后, func_body 的位置要重新算
-        # 简单办法: 在 func_body 范围内替换
-        body_text = func_body
-        for j, rm in enumerate(matches):
-            is_last = (j == len(matches) - 1)
-            if is_last:
-                # 替换 `return X(` 为 `X(`
-                old = rm.group(0)
-                new = rm.group(1) + "("
-                body_text = body_text[:rm.start()] + new + body_text[rm.end():]
+        else:
+            # consume lines until matching close brace
+            # First, look ahead: we need to know whether the `return X` is the LAST return before the closing brace
+            opens = line.count("{")
+            closes = line.count("}")
+            new_depth = brace_depth + opens - closes
+            # Process this line: convert "return FooResult(" → "return@of FooResult(" or just "FooResult("
+            stripped = line.strip()
+            if re.match(r"^return\s+[A-Z][A-Za-z0-9_]*Result(\s|\(|$)", stripped) and "return@of" not in stripped:
+                # Determine if this is the LAST return-before-close
+                # Heuristic: peek ahead from next non-empty line until close brace
+                is_last = True
+                depth = new_depth
+                for j in range(i + 1, len(lines)):
+                    nl = lines[j]
+                    depth += nl.count("{") - nl.count("}")
+                    if depth <= 0:
+                        break
+                    nstripped = nl.strip()
+                    if re.match(r"^return\s+[A-Z][A-Za-z0-9_]*Result(\s|\(|$)", nstripped) and "return@of" not in nstripped:
+                        is_last = False
+                        break
+                if is_last:
+                    # replace `return X` with just `X`
+                    new_line = re.sub(r"^(\s*)return\s+", r"\1", line, count=1)
+                else:
+                    new_line = re.sub(r"^(\s*)return\s+", r"\1return@of ", line, count=1)
+                out_lines.append(new_line)
+                n_fixed += 1
             else:
-                # 替换 `return X(` 为 `return@of X(`
-                old = rm.group(0)
-                new = "return@of " + rm.group(1) + "("
-                body_text = body_text[:rm.start()] + new + body_text[rm.end():]
-        new_text = new_text[:func_start] + body_text + new_text[func_end:]
-        modified += 1
-    if modified > 0:
-        path.write_text(new_text, encoding="utf-8")
-        print(f"  {path.name}: {modified} function(s) fixed")
-    return modified
+                out_lines.append(line)
+            brace_depth = new_depth
+            if brace_depth <= 0:
+                inside_of = False
+            i += 1
+    if n_fixed:
+        path.write_text("\n".join(out_lines), encoding="utf-8")
+    return n_fixed
+
+
+def main():
+    total = 0
+    for fname in FILES:
+        p = ROOT / fname
+        if not p.exists():
+            continue
+        n = fix_file(p)
+        if n:
+            print(f"[OK] {fname}: fixed {n} return(s)")
+            total += n
+    print(f"Total: {total} return(s) fixed")
+
 
 if __name__ == "__main__":
-    total = 0
-    for f in sorted(ALGO_DIR.glob("*.kt")):
-        n = process_file(f)
-        total += n
-    print(f"\nTotal fixed: {total}")
+    main()

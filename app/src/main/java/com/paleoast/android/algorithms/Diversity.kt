@@ -66,7 +66,7 @@ object Diversity {
      * @param sampleName sample 标识 (用于输出)
      * @throws IllegalArgumentException 输入全是 0/负数
      */
-    fun compute(abundances: List<Double>, sampleName: String = "Sample"): DiversityResult {
+    fun compute(abundances: List<Double>, sampleName: String = "Sample"): PaleoResult<DiversityResult> = PaleoResult.of("diversity.compute") {
         // 过滤非正值 (与原 Python 版 abundances[abundances > 0] 等价)
         val pos = abundances.filter { it > 0.0 }
         require(pos.isNotEmpty()) { "No positive abundances found in sample" }
@@ -109,7 +109,7 @@ object Diversity {
             else -> n.toDouble() to "S_obs (no rare species)"
         }
 
-        return DiversityResult(
+        DiversityResult(
             sampleName = sampleName,
             taxaCount = n,
             individuals = N,

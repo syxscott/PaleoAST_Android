@@ -18,7 +18,7 @@ class MacroEvolutionTest {
     fun fbd_returns_reasonable_params() {
         // Linear increase in occurrences
         val occs = listOf(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0)
-        val r = Fbd.run(occs, nBins = 20)
+        val r = Fbd.run(occs, nBins = 20).orFail("fbd")
         // All params are non-negative
         assertTrue("lambda >= 0: ${r.lambda}", r.lambda >= 0)
         assertTrue("mu >= 0: ${r.mu}", r.mu >= 0)
@@ -27,7 +27,7 @@ class MacroEvolutionTest {
 
     @Test
     fun fbd_empty_occurrences() {
-        val r = Fbd.run(emptyList())
+        val r = Fbd.run(emptyList()).orFail("fbd")
         // Default values
         assertTrue(r.lambda >= 0)
     }
@@ -36,7 +36,7 @@ class MacroEvolutionTest {
     fun diversityDynamics_logistic_fit() {
         val times = listOf(0.0, 1.0, 2.0, 3.0, 4.0, 5.0)
         val diversities = listOf(1.0, 2.0, 4.0, 7.0, 9.0, 10.0)
-        val r = DiversityDynamics.run(times, diversities, model = "logistic")
+        val r = DiversityDynamics.run(times, diversities, model = "logistic").orFail("diversity_dynamics")
         assertEquals("logistic", r.model)
         // R² should be in [0, 1]
         assertTrue("R² in [0,1]: ${r.rSquared}", r.rSquared in 0.0..1.0)
@@ -50,7 +50,7 @@ class MacroEvolutionTest {
             times = listOf(0.0, 1.0, 2.0, 3.0),
             diversities = listOf(1.0, 2.0, 4.0, 8.0),
             model = "exponential"
-        )
+        ).orFail("diversity_dynamics")
         assertEquals("exponential", r.model)
         // For pure exponential (D = D0 * 2^t), R² should be 1
         assertTrue("R² high: ${r.rSquared}", r.rSquared > 0.9)
@@ -61,14 +61,14 @@ class MacroEvolutionTest {
         val r = DiversityDynamics.run(
             times = listOf(0.0, 1.0),
             diversities = listOf(1.0, 2.0)
-        )
+        ).orFail("diversity_dynamics")
         // n < 3 → return diversities as fitted
         assertEquals(listOf(1.0, 2.0), r.fitted)
     }
 
     @Test
     fun extinctionConfidence_returns_in_range() {
-        val r = ExtinctionConfidence.run(listOf(1.0, 2.0, 3.0, 4.0, 5.0))
+        val r = ExtinctionConfidence.run(listOf(1.0, 2.0, 3.0, 4.0, 5.0)).orFail("extinction")
         assertTrue("pe in [0,1]: ${r.pointEstimate}", r.pointEstimate in 0.0..1.0)
         // CI brackets point estimate
         assertTrue("ci_low <= pe: ${r.ciLower} <= ${r.pointEstimate}",
@@ -77,7 +77,7 @@ class MacroEvolutionTest {
 
     @Test
     fun extinctionConfidence_empty() {
-        val r = ExtinctionConfidence.run(emptyList())
+        val r = ExtinctionConfidence.run(emptyList()).orFail("extinction")
         assertEquals(0.0, r.pointEstimate, 0.0)
     }
 
@@ -87,13 +87,13 @@ class MacroEvolutionTest {
         val r = IsotopeSeries.run(
             times = listOf(0.0, 1.0, 2.0, 3.0, 4.0, 5.0),
             values = listOf(1.0, 2.0, 3.0, 4.0, 5.0, 6.0)
-        )
+        ).orFail("isotope")
         assertTrue("trend > 0: ${r.trend}", r.trend > 0.99 && r.trend < 1.01)
     }
 
     @Test
     fun isotopeSeries_empty() {
-        val r = IsotopeSeries.run(emptyList(), emptyList())
+        val r = IsotopeSeries.run(emptyList(), emptyList()).orFail("isotope")
         assertEquals(0.0, r.mean, 0.0)
     }
 
@@ -102,7 +102,7 @@ class MacroEvolutionTest {
         val r = Allometry.run(
             x = listOf(1.0, 2.0, 3.0, 4.0, 5.0),
             y = listOf(2.0, 4.0, 8.0, 16.0, 32.0)
-        )
+        ).orFail("allometry")
         // Pure power (y = 2 * 2^x): log2(y) = 1 + x * log2(2) = 1 + x
         // slope in log-log = exponent ≈ 2 (no, actually ≈ 2.32 because 2^x is exponential, not power)
         // For power y = a * x^b: log(y) = log(a) + b * log(x)
@@ -119,7 +119,7 @@ class MacroEvolutionTest {
         val r = Allometry.run(
             x = listOf(1.0, 2.0, 3.0, 4.0, 5.0),
             y = listOf(2.0, 8.0, 18.0, 32.0, 50.0)
-        )
+        ).orFail("allometry")
         // b = 2 exactly
         assertEquals(2.0, r.b, 1e-9)
         assertEquals(ln(2.0), r.a, 1e-9)
@@ -136,7 +136,7 @@ class MacroEvolutionTest {
             listOf(3.0, 4.0, 5.0),
             listOf(4.0, 5.0, 6.0)
         )
-        val r = Efa.run(data, nFactors = 2)
+        val r = Efa.run(data, nFactors = 2).orFail("efa")
         assertEquals(2, r.nFactors)
         assertEquals(4, r.scores.size)
         for (s in r.scores) {
@@ -164,7 +164,7 @@ class MacroEvolutionTest {
             traits2 = listOf(1.0, 1.0, 1.0, 1.0),
             nPermutations = 99,
             seed = 42L
-        )
+        ).orFail("evolution_rate")
         // rate2 = 0 (constant), ratio should be 0
         assertEquals(0.0, r.rate2, 1e-9)
         // rate1 = variance(traits1)
@@ -185,7 +185,7 @@ class MacroEvolutionTest {
             listOf(4.0, 5.0),
             listOf(5.0, 6.0)
         )
-        val r = TwoBlockPls.run(x, y)
+        val r = TwoBlockPls.run(x, y).orFail("twoblock_pls")
         // Correlation in [-1, 1]
         assertTrue("corr in [-1,1]: ${r.correlation}", r.correlation in -1.0..1.0)
         // For perfectly collinear x,y, correlation ~ 1
@@ -199,7 +199,7 @@ class MacroEvolutionTest {
             listOf(2.0, 3.0),
             listOf(Double.NaN, 5.0)
         )
-        val r = MissingSummary.run(data)
+        val r = MissingSummary.run(data).orFail("missing_summary")
         // Total 6 cells, 2 missing
         assertEquals(6, r.nTotal)
         assertEquals(2, r.nMissing)
@@ -208,7 +208,7 @@ class MacroEvolutionTest {
 
     @Test
     fun missingSummary_empty_data() {
-        val r = MissingSummary.run(emptyList())
+        val r = MissingSummary.run(emptyList()).orFail("missing_summary")
         assertEquals(0, r.nTotal)
     }
 
@@ -219,7 +219,7 @@ class MacroEvolutionTest {
             listOf(2.0, Double.NaN),
             listOf(3.0, 30.0)
         )
-        val r = ImputeMissing.run(data, method = "mean")
+        val r = ImputeMissing.run(data, method = "mean").orFail("impute_missing")
         // Column 1 mean = 2
         assertEquals(2.0, r.data[1][0], 1e-9)
         // Column 2 mean = 20
@@ -234,7 +234,7 @@ class MacroEvolutionTest {
             listOf(2.0, Double.NaN),
             listOf(3.0, 30.0)
         )
-        val r = ImputeMissing.run(data, method = "median")
+        val r = ImputeMissing.run(data, method = "median").orFail("impute_missing")
         // Median of [1, 2, 3] = 2
         assertEquals(2.0, r.data[1][0], 1e-9)
     }
@@ -246,7 +246,7 @@ class MacroEvolutionTest {
             listOf(2.0, Double.NaN),
             listOf(3.0, 30.0)
         )
-        val r = ImputeMissing.run(data, method = "zero")
+        val r = ImputeMissing.run(data, method = "zero").orFail("impute_missing")
         assertEquals(0.0, r.data[1][1], 1e-9)
     }
 
@@ -257,7 +257,7 @@ class MacroEvolutionTest {
             listOf(2.0, 20.0),
             listOf(3.0, 30.0)
         )
-        val r = Transform.run(data, method = "zscore")
+        val r = Transform.run(data, method = "zscore").orFail("transform")
         // Each column should have mean ~ 0, std ~ 1
         for (j in 0 until 2) {
             val col = r.data.map { it[j] }
@@ -273,7 +273,7 @@ class MacroEvolutionTest {
             listOf(2.0, 20.0),
             listOf(3.0, 30.0)
         )
-        val r = Transform.run(data, method = "center")
+        val r = Transform.run(data, method = "center").orFail("transform")
         // Centered values
         assertEquals(-1.0, r.data[0][0], 1e-9)
         assertEquals(0.0, r.data[1][0], 1e-9)
@@ -286,7 +286,7 @@ class MacroEvolutionTest {
             listOf(1.0, 10.0),
             listOf(2.0, 100.0)
         )
-        val r = Transform.run(data, method = "log")
+        val r = Transform.run(data, method = "log").orFail("transform")
         assertEquals(0.0, r.data[0][0], 1e-9)
         assertEquals(ln(2.0), r.data[1][0], 1e-9)
     }
@@ -298,7 +298,7 @@ class MacroEvolutionTest {
             listOf(4.0, 5.0, 6.0),
             listOf(7.0, 8.0, 9.0)
         )
-        val r = SubsetData.run(data, rowIdx = listOf(0, 2), colIdx = listOf(0, 2))
+        val r = SubsetData.run(data, rowIdx = listOf(0, 2), colIdx = listOf(0, 2)).orFail("subset_data")
         assertEquals(2, r.data.size)
         assertEquals(2, r.data[0].size)
         assertEquals(1.0, r.data[0][0], 1e-9)
@@ -310,7 +310,7 @@ class MacroEvolutionTest {
     @Test
     fun she_basic_calculation() {
         // 4 species, equal abundance → H = ln(4)
-        val r = She.run(listOf(1.0, 1.0, 1.0, 1.0))
+        val r = She.run(listOf(1.0, 1.0, 1.0, 1.0)).orFail("she")
         assertEquals(4, r.S)
         assertEquals(ln(4.0), r.H, 1e-9)
         assertEquals(1.0, r.E, 1e-9)  // Evenness = H / ln(S)
@@ -318,7 +318,7 @@ class MacroEvolutionTest {
 
     @Test
     fun she_empty() {
-        val r = She.run(emptyList())
+        val r = She.run(emptyList()).orFail("she")
         assertEquals(0, r.S)
         assertEquals(0.0, r.H, 0.0)
     }
@@ -326,7 +326,7 @@ class MacroEvolutionTest {
     @Test
     fun abundanceModels_geometric_theta() {
         // θ = 1 - S/(N+S) where N=sum, S=#species
-        val r = AbundanceModels.run(listOf(5.0, 3.0, 2.0))
+        val r = AbundanceModels.run(listOf(5.0, 3.0, 2.0)).orFail("abundance_models")
         // N=10, S=3
         // theta = 1 - 3/(10+3) = 1 - 3/13 = 10/13
         assertEquals(10.0 / 13.0, r.geometricTheta, 1e-9)
@@ -340,7 +340,7 @@ class MacroEvolutionTest {
     @Test
     fun dtw_identical_sequences_zero_distance() {
         val a = listOf(1.0, 2.0, 3.0, 4.0, 5.0)
-        val r = Dtw.run(a, a)
+        val r = Dtw.run(a, a).orFail("dtw")
         assertEquals(0.0, r.distance, 1e-9)
     }
 
@@ -348,7 +348,7 @@ class MacroEvolutionTest {
     fun dtw_simple_case() {
         val a = listOf(1.0, 2.0, 3.0)
         val b = listOf(1.0, 2.0, 3.0, 4.0, 5.0)
-        val r = Dtw.run(a, b)
+        val r = Dtw.run(a, b).orFail("dtw")
         // Path should be non-empty
         assertTrue(r.path.isNotEmpty())
         // Distance should be positive
@@ -363,14 +363,14 @@ class MacroEvolutionTest {
             listOf(10.0, 10.0, 10.0),
             listOf(2.0, 3.0, 4.0)
         )
-        val r = Paleoenv.run(fossil, modern)
+        val r = Paleoenv.run(fossil, modern).orFail("paleoenv")
         assertEquals(0, r.bestAnalog)
         assertEquals(0.0, r.bestDistance, 1e-9)
     }
 
     @Test
     fun markov_transition_matrix_rows_sum_to_one() {
-        val r = Markov.run(listOf("A", "A", "B", "A", "B", "B", "A", "B"))
+        val r = Markov.run(listOf("A", "A", "B", "A", "B", "B", "A", "B")).orFail("markov")
         // Each row of transition matrix sums to 1
         for (row in r.transitionMatrix) {
             assertEquals(1.0, row.sum(), 1e-9)

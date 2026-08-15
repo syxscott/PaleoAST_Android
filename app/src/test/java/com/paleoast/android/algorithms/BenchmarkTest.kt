@@ -240,7 +240,7 @@ class BenchmarkTest {
         val abundances = genAbundances(nTaxa = 50, nSamples = n)
         time("Diversity.compute(n_samples=$n)", n) {
             for (row in abundances) {
-                val r = Diversity.compute(row)
+                val r = Diversity.compute(row).orFail("diversity.compute")
                 assertTrue(r.taxaCount >= 0)
             }
         }
@@ -253,7 +253,7 @@ class BenchmarkTest {
         val rng = Random(42)
         val abundances = List(50) { (rng.nextDouble() * 100.0 + 1.0) }
         time("Rarefaction.compute", nIndividuals) {
-            val r = Rarefaction.compute(abundances, nSteps = 20)
+            val r = Rarefaction.compute(abundances, nSteps = 20).orFail("rarefaction.compute")
             assertTrue(r.expectedRichness.isNotEmpty())
         }
     }
@@ -325,7 +325,7 @@ class BenchmarkTest {
         val d = genDistanceMatrix(n, p=10)
         val groups = List(n) { if (it % 2 == 0) "A" else "B" }
         time("Anosim.test(perm=99)", n) {
-            val r = Anosim.test(d, groups, nPermutations = 99)
+            val r = Anosim.test(d, groups, nPermutations = 99).orFail("anosim.run")
             assertTrue(r.R >= -1.0 && r.R <= 1.0)
         }
     }
@@ -348,7 +348,7 @@ class BenchmarkTest {
         val tree = genNewickTree(nLeaves)
         val traits = List(nLeaves) { Random(42).nextGaussian() }
         time("Pic.compute", nLeaves) {
-            val r = Pic.compute(tree, traits)
+            val r = Pic.compute(tree, traits).orFail("pic.compute")
             assertTrue(r.nContrasts > 0)
         }
     }
@@ -380,7 +380,7 @@ class BenchmarkTest {
         val rng = Random(42)
         val alignment = List(nLeaves) { if (rng.nextDouble() < 0.5) "0" else "1" }
         time("Fitch.run", nLeaves) {
-            val r = Fitch.run(tree, alignment)
+            val r = Fitch.run(tree, alignment).orFail("fitch.run")
             assertTrue(r.score >= 0)
         }
     }

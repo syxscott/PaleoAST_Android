@@ -26,7 +26,7 @@ class DistanceStatsTest {
     fun anosim_separated_groups_positive_R() {
         // Group A samples are very close to each other (d=1-2), group B same,
         // between groups d=5-7 → R should be close to 1
-        val r = Anosim.test(dm, groups, nPermutations = 999, seed = 42L)
+        val r = Anosim.test(dm, groups, nPermutations = 999, seed = 42L).orFail("anosim.run")
         assertEquals(2, r.nGroups)
         assertTrue("R in [-1, 1]: ${r.R}", r.R in -1.0..1.0)
         // For clearly separated groups, R should be strongly positive
@@ -39,14 +39,14 @@ class DistanceStatsTest {
 
     @Test
     fun anosim_single_group_returns_p1() {
-        val r = Anosim.test(dm, List(6) { "A" }, nPermutations = 99, seed = 42L)
+        val r = Anosim.test(dm, List(6) { "A" }, nPermutations = 99, seed = 42L).orFail("anosim.run")
         // Only 1 group — undefined but the function should not crash
         assertEquals(1, r.nGroups)
     }
 
     @Test
     fun permanova_separated_groups_large_F() {
-        val r = Permanova.test(dm, groups, nPermutations = 99, seed = 42L)
+        val r = Permanova.test(dm, groups, nPermutations = 99, seed = 42L).orFail("permanova.run")
         assertEquals(1, r.dfAmong)
         assertEquals(4, r.dfWithin)
         // Strong separation → F large
@@ -62,7 +62,7 @@ class DistanceStatsTest {
             listOf(1.0, 2.0, 5.0),
             listOf(2.0, 1.0, 6.0)
         )
-        val r = Simper.compute(data, listOf("A", "A", "B", "B"))
+        val r = Simper.compute(data, listOf("A", "A", "B", "B")).orFail("simper.run")
         // 3 species
         assertEquals(3, r.species.size)
         // Contributions sum to 1.0
@@ -77,17 +77,14 @@ class DistanceStatsTest {
     }
 
     @Test
-    fun simper_three_groups_throws() {
-        try {
-            Simper.compute(listOf(
-                listOf(1.0, 2.0),
-                listOf(3.0, 4.0),
-                listOf(5.0, 6.0)
-            ), listOf("A", "B", "C"))
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("SIMPER requires exactly 2 groups"))
-        }
+    fun simper_three_groups_returns_failure() {
+        val r = Simper.compute(listOf(
+            listOf(1.0, 2.0),
+            listOf(3.0, 4.0),
+            listOf(5.0, 6.0)
+        ), listOf("A", "B", "C"))
+        assertTrue("should be Failure: $r", r.isFailure)
+        assertEquals("simper.run", r.errorOrNull()?.algorithm)
     }
 
     @Test
@@ -101,7 +98,7 @@ class DistanceStatsTest {
             ),
             listOf("A", "A", "B", "B"),
             speciesNames = listOf("sp1", "sp2")
-        )
+        ).orFail("simper.run")
         assertEquals(listOf("sp1", "sp2"), r.species)
     }
 
@@ -111,7 +108,7 @@ class DistanceStatsTest {
             listOf(1.0, 2.0, 3.0),
             listOf(2.0, 3.0, 4.0),
             listOf(10.0, 11.0, 12.0)
-        ), method = "bray_curtis")
+        ), method = "bray_curtis").orFail("beta_diversity")
         assertEquals("bray_curtis", r.method)
         assertEquals(3, r.distanceMatrix.size)
         // Diagonal should be zero

@@ -22,7 +22,7 @@ class EigenshapeTest {
 
     @Test
     fun eigenshape_empty_input() {
-        val r = Eigenshape.run(emptyList(), nComponents = 2)
+        val r = Eigenshape.run(emptyList(), nComponents = 2).orFail("eigenshape.run")
         assertEquals(0, r.openShapes.size)
         assertEquals(0, r.scores.size)
         assertEquals(0, r.explained.size)
@@ -32,7 +32,7 @@ class EigenshapeTest {
     fun eigenshape_single_outline() {
         // 简单 4 点开口 outline
         val outline = listOf(0.0 to 0.0, 1.0 to 0.0, 1.0 to 1.0, 0.0 to 1.0)
-        val r = Eigenshape.run(listOf(outline), nComponents = 2)
+        val r = Eigenshape.run(listOf(outline), nComponents = 2).orFail("eigenshape.run")
         assertEquals(1, r.openShapes.size)
         // 单 outline: 不做 PCA, 返回占位 scores
         assertEquals(1, r.scores.size)
@@ -55,7 +55,7 @@ class EigenshapeTest {
             val sz = 1.0 + s * 0.1
             listOf(0.0 to 0.0, sz to 0.0, sz / 2.0 to sz)
         }
-        val r = Eigenshape.run(squares + circles + triangles, nComponents = 2)
+        val r = Eigenshape.run(squares + circles + triangles, nComponents = 2).orFail("eigenshape.run")
         assertEquals(12, r.scores.size)
         assertEquals(2, r.scores[0].size)
         // 验证 explained variance 累加 ≤ 1
@@ -74,7 +74,7 @@ class EigenshapeTest {
     fun eigenshape_open_shape_first_phi_is_zero() {
         // 直线 (dx=1, dy=0): 切线角 0 → phi 应全 0
         val outline = listOf(0.0 to 0.0, 1.0 to 0.0, 2.0 to 0.0, 3.0 to 0.0)
-        val r = Eigenshape.run(listOf(outline), nComponents = 2)
+        val r = Eigenshape.run(listOf(outline), nComponents = 2).orFail("eigenshape.run")
         // openShapes[nPts] 应是 phi 序列; 第一点为 0 (起点)
         val phi = r.openShapes[0]
         assertEquals("phi length: ${phi.size}", 100, phi.size)  // nPts = 100
@@ -86,7 +86,7 @@ class EigenshapeTest {
         // 不同点数 outline → resample 到 100
         val small = listOf(0.0 to 0.0, 1.0 to 0.0, 0.0 to 1.0)
         val large = (0..50).map { i -> Math.cos(i * 0.1) to Math.sin(i * 0.1) }
-        val r = Eigenshape.run(listOf(small, large), nComponents = 2)
+        val r = Eigenshape.run(listOf(small, large), nComponents = 2).orFail("eigenshape.run")
         assertEquals(2, r.openShapes.size)
         for (shape in r.openShapes) {
             assertEquals("phi length 100", 100, shape.size)
@@ -96,7 +96,7 @@ class EigenshapeTest {
     @Test
     fun eigenshape_to_map() {
         val outline = listOf(0.0 to 0.0, 1.0 to 0.0, 1.0 to 1.0)
-        val r = Eigenshape.run(listOf(outline))
+        val r = Eigenshape.run(listOf(outline)).orFail("eigenshape.run")
         val m = r.toMap()
         assertTrue(m["ok"] == true)
         assertTrue("open_shapes present", m["open_shapes"] != null)
@@ -111,7 +111,7 @@ class EigenshapeTest {
         val closed = listOf(
             0.0 to 0.0, 1.0 to 0.0, 1.0 to 1.0, 0.0 to 1.0, 0.0 to 0.0  // 最后 = 第一
         )
-        val r = Eigenshape.run(listOf(closed), nComponents = 1)
+        val r = Eigenshape.run(listOf(closed), nComponents = 1).orFail("eigenshape.run")
         assertEquals(1, r.openShapes.size)
         // phi 长度 100 (resample)
         assertEquals(100, r.openShapes[0].size)
@@ -126,8 +126,8 @@ class EigenshapeTest {
         val open = listOf(
             0.0 to 0.0, 1.0 to 0.0, 1.0 to 1.0, 0.0 to 1.0
         )
-        val rClosed = Eigenshape.run(listOf(closed), nComponents = 1)
-        val rOpen = Eigenshape.run(listOf(open), nComponents = 1)
+        val rClosed = Eigenshape.run(listOf(closed), nComponents = 1).orFail("eigenshape.run")
+        val rOpen = Eigenshape.run(listOf(open), nComponents = 1).orFail("eigenshape.run")
         // phi 形状应相似 (闭去重最后点后 = 开口)
         var maxDiff = 0.0
         for (i in 0 until 100) {
@@ -144,7 +144,7 @@ class EigenshapeTest {
         val outline2 = listOf(0.0 to 0.0, 2.0 to 0.0, 2.0 to 2.0, 0.0 to 2.0)
         val outline3 = listOf(0.0 to 0.0, 3.0 to 0.0, 3.0 to 3.0, 0.0 to 3.0)
         // 一起 PCA: 3 个 outline 同形不同大小 → PC1 应接近 0 (var 集中在 PC1 之外)
-        val r = Eigenshape.run(listOf(outline1, outline2, outline3), nComponents = 2)
+        val r = Eigenshape.run(listOf(outline1, outline2, outline3), nComponents = 2).orFail("eigenshape.run")
         assertEquals(3, r.scores.size)
         // 同样形状的 phi 序列相同 → 标准化后 PC 几乎 0 (variance 几乎 0)
         // PC1 范围应该非常小

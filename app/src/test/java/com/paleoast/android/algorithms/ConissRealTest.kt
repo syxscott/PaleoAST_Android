@@ -28,7 +28,7 @@ class ConissRealTest {
                 (i * 0.3) % 1.0
             )
         }
-        val r = Coniss.run(data, nClusters = 3)
+        val r = Coniss.run(data, nClusters = 3).orFail("coniss.run")
         // Cluster ID 必须连续 (constrained agglomeration): labels 是 [0, nClusters-1] 的子集, 顺序对应
         val labels = r.clusters
         val unique = labels.toSet()
@@ -45,7 +45,7 @@ class ConissRealTest {
     @Test
     fun coniss_dispersion_monotonic() {
         val data = List(20) { i -> listOf(Math.sin(i * 0.3), Math.cos(i * 0.3), (i * 0.1).toDouble()) }
-        val r = Coniss.run(data, nClusters = 4)
+        val r = Coniss.run(data, nClusters = 4).orFail("coniss.run")
         // 每次合并增加 dispersion → 增量累积应递增
         val disp = r.dispersionHistory
         assertEquals(19, disp.size)  // 20 samples → 19 merges
@@ -70,11 +70,11 @@ class ConissRealTest {
         repeat(3) { data.add(listOf(10.0, 10.0, 10.0)) }
         // zone 3: 全部 [0, 0, 0]
         repeat(3) { data.add(listOf(0.0, 0.0, 0.0)) }
-        val r = Coniss.run(data, nClusters = 0)  // 自动 broken-stick
+        val r = Coniss.run(data, nClusters = 0).orFail("coniss.run")  // 自动 broken-stick
         // 期望 brokenStickK ≈ 3 (2 个明显分界)
         assertTrue("broken_stick_k 至少 2 (有 2 个明显分界): ${r.brokenStickK}", r.brokenStickK >= 2)
         // 手动指定 3 簇时, 验证聚类结果
-        val r3 = Coniss.run(data, nClusters = 3)
+        val r3 = Coniss.run(data, nClusters = 3).orFail("coniss.run")
         assertEquals(3, r3.nClusters)
         val l = r3.clusters
         // 中间 3 个 sample 应在同一 cluster
@@ -87,7 +87,7 @@ class ConissRealTest {
     @Test
     fun coniss_dispersion_history_length() {
         val data = List(8) { i -> listOf((i * 0.5), (i * 0.3), (i * 0.1)) }
-        val r = Coniss.run(data, nClusters = 3)
+        val r = Coniss.run(data, nClusters = 3).orFail("coniss.run")
         assertEquals(7, r.dispersionHistory.size)  // n-1 merges
         assertEquals(7, r.mergeHistory.size)
     }
@@ -95,7 +95,7 @@ class ConissRealTest {
     @Test
     fun coniss_euclidean_distance_metric() {
         val data = List(5) { listOf(it.toDouble(), it * 2.0) }
-        val r = Coniss.run(data, nClusters = 2, distance = "euclidean")
+        val r = Coniss.run(data, nClusters = 2, distance = "euclidean").orFail("coniss.run")
         assertEquals(2, r.nClusters)
         assertEquals(5, r.clusters.size)
         // 验证 5 个 sample 都被分到 2 个 cluster 之一
@@ -113,7 +113,7 @@ class ConissRealTest {
             listOf(10.0), listOf(10.0), listOf(10.0),
             listOf(1.0), listOf(1.0)
         )
-        val r = Coniss.run(data, nClusters = 2, distance = "euclidean")
+        val r = Coniss.run(data, nClusters = 2, distance = "euclidean").orFail("coniss.run")
         // 中间 3 个应是同一 cluster
         assertEquals(r.clusters[3], r.clusters[4])
         assertEquals(r.clusters[4], r.clusters[5])
@@ -124,7 +124,7 @@ class ConissRealTest {
     @Test
     fun coniss_nclusters_zero_uses_broken_stick() {
         val data = List(6) { listOf(it.toDouble() * 0.1) }
-        val r = Coniss.run(data, nClusters = 0)
+        val r = Coniss.run(data, nClusters = 0).orFail("coniss.run")
         // nClusters 应 = brokenStickK (因为 nClusters=0 触发自动)
         assertEquals(r.brokenStickK, r.nClusters.coerceAtMost(6))
         assertTrue("n_clusters ≥ 1: ${r.nClusters}", r.nClusters >= 1)
@@ -133,7 +133,7 @@ class ConissRealTest {
     @Test
     fun coniss_warning_is_empty_when_simplified_false() {
         val data = List(5) { listOf(it.toDouble()) }
-        val r = Coniss.run(data, nClusters = 2)
+        val r = Coniss.run(data, nClusters = 2).orFail("coniss.run")
         assertEquals("", r.warning)
         assertEquals(false, r.simplified)
     }
@@ -141,7 +141,7 @@ class ConissRealTest {
     @Test
     fun coniss_to_map_includes_all_fields() {
         val data = List(5) { listOf(it.toDouble()) }
-        val r = Coniss.run(data, nClusters = 2)
+        val r = Coniss.run(data, nClusters = 2).orFail("coniss.run")
         val m = r.toMap()
         assertTrue("ok", m["ok"] == true)
         assertTrue("clusters", m["clusters"] is List<*>)

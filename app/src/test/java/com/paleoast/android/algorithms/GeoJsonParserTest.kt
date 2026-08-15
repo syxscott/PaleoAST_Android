@@ -21,7 +21,7 @@ class GeoJsonParserTest {
               ]
             }
         """.trimIndent()
-        val r = GeoJsonParser.parse(text)
+        val r = GeoJsonParser.parse(text).orFail("geojsonparser")
         assertEquals("FeatureCollection", r.type)
         assertEquals(2, r.features.size)
 
@@ -39,7 +39,7 @@ class GeoJsonParserTest {
     @Test
     fun geojson_point_with_altitude() {
         val text = """{"type":"Feature","geometry":{"type":"Point","coordinates":[100.0,30.0,1500.0]},"properties":{}}"""
-        val r = GeoJsonParser.parse(text)
+        val r = GeoJsonParser.parse(text).orFail("geojsonparser")
         val g = r.geometry as GeoGeometry.Point
         assertEquals(100.0, g.p.lng, 1e-9)
         assertEquals(30.0, g.p.lat, 1e-9)
@@ -60,7 +60,7 @@ class GeoJsonParserTest {
               "properties": {"name": "Yunnan basin"}
             }
         """.trimIndent()
-        val r = GeoJsonParser.parse(text)
+        val r = GeoJsonParser.parse(text).orFail("geojsonparser")
         val g = r.geometry as GeoGeometry.Polygon
         assertEquals(1, g.rings.size)
         assertEquals(5, g.rings[0].size)  // 闭合
@@ -78,7 +78,7 @@ class GeoJsonParserTest {
               ]
             }
         """.trimIndent()
-        val r = GeoJsonParser.parse(text)
+        val r = GeoJsonParser.parse(text).orFail("geojsonparser")
         val rows = GeoJsonParser.extractNumericProperties(r, listOf("age_ma", "size_mm"))
         assertEquals(3, rows.size)
         assertEquals(100.5, rows[0]["age_ma"]!!, 1e-9)
@@ -92,7 +92,7 @@ class GeoJsonParserTest {
              "geometry": {"type": "LineString", "coordinates": [[0,0],[1,1],[2,2]]},
              "properties": {}}
         """.trimIndent()
-        val r = GeoJsonParser.parse(text)
+        val r = GeoJsonParser.parse(text).orFail("geojsonparser")
         val g = r.geometry as GeoGeometry.LineString
         assertEquals(3, g.points.size)
     }
@@ -108,7 +108,7 @@ class GeoJsonParserTest {
             mapOf("species" to "B", "age_ma" to 200.0),
         )
         val json = GeoJsonParser.toGeoJson(pts, props)
-        val r = GeoJsonParser.parse(json)
+        val r = GeoJsonParser.parse(json).orFail("geojsonparser")
         assertEquals(2, r.features.size)
         val p0 = (r.features[0].geometry as GeoGeometry.Point).p
         assertEquals(100.5, p0.lng, 1e-9)
@@ -117,7 +117,7 @@ class GeoJsonParserTest {
     @Test
     fun geojson_multipoint() {
         val text = """{"type":"Feature","geometry":{"type":"MultiPoint","coordinates":[[0,0],[1,1],[2,2]]},"properties":{}}"""
-        val r = GeoJsonParser.parse(text)
+        val r = GeoJsonParser.parse(text).orFail("geojsonparser")
         val g = r.geometry as GeoGeometry.MultiPoint
         assertEquals(3, g.points.size)
     }

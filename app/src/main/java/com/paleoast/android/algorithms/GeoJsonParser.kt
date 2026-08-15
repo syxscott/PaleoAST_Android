@@ -60,9 +60,9 @@ data class GeoJson(
 object GeoJsonParser {
 
     /** 解析 JSON 字符串 (用 org.json) */
-    fun parse(json: String): GeoJson {
+    fun parse(json: String): PaleoResult<GeoJson> = PaleoResult.of("geojson_parse") {
         val obj = org.json.JSONObject(json)
-        return parseObject(obj)
+        parseObject(obj)
     }
 
     private fun parseObject(obj: org.json.JSONObject): GeoJson {

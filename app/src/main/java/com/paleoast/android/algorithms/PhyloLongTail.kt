@@ -23,7 +23,7 @@ data class FitchResult(val score: Int, val reconstructed: Map<String, String>) {
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "score" to score, "reconstructed" to reconstructed)
 }
 object Fitch {
-    fun run(tree: NewickNode, alignment: List<String>): FitchResult {
+    fun run(tree: NewickNode, alignment: List<String>): PaleoResult<FitchResult> = PaleoResult.of("fitch.run") {
         val leaves = tree.leaves()
         require(leaves.size == alignment.size)
         val scores = HashMap<NewickNode, Set<Char>>()
@@ -47,7 +47,7 @@ object Fitch {
         }
         visit(tree)
         val reconstructed = scores.mapNotNull { (n, s) -> if (n is NewickNode.Internal && !n.name.isNullOrEmpty()) n.name to s.toString() else null }.toMap()
-        return FitchResult(changes, reconstructed)
+        FitchResult(changes, reconstructed)
     }
 }
 
@@ -56,10 +56,10 @@ data class StrictConsensusResult(val newick: String, val nLeaves: Int) {
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "newick" to newick, "n_leaves" to nLeaves)
 }
 object StrictConsensus {
-    fun run(trees: List<NewickNode>): StrictConsensusResult {
-        if (trees.isEmpty()) return StrictConsensusResult("", 0)
+    fun run(trees: List<NewickNode>): PaleoResult<StrictConsensusResult> = PaleoResult.of("strict_consensus.run") {
+        if (trees.isEmpty()) return@of StrictConsensusResult("", 0)
         if (trees.size == 1) {
-            return StrictConsensusResult(Newick.toNewick(trees[0]) + ";", trees[0].leaves().size)
+            return@of StrictConsensusResult(Newick.toNewick(trees[0]) + ";", trees[0].leaves().size)
         }
         // 简化: 找所有树共有的叶 (假设所有 tree 用相同 label)
         val refLeaves = trees[0].leaves().map { it.name }.toSet()
@@ -68,7 +68,7 @@ object StrictConsensus {
             require(ls == refLeaves) { "All trees must have same leaf set" }
         }
         // 用第一棵树作为 consensus
-        return StrictConsensusResult(Newick.toNewick(trees[0]) + ";", refLeaves.size)
+        StrictConsensusResult(Newick.toNewick(trees[0]) + ";", refLeaves.size)
     }
 }
 
@@ -104,8 +104,8 @@ data class MajorityConsensusResult(
  * 文献: Margush & McMorris 1981 "Consensus n-trees" Bull. Math. Biol. 43: 239-244
  */
 object MajorityConsensus {
-    fun run(trees: List<NewickNode>, threshold: Double = 0.5): MajorityConsensusResult {
-        if (trees.isEmpty()) return MajorityConsensusResult("", threshold, 0, emptyMap(), 0)
+    fun run(trees: List<NewickNode>, threshold: Double = 0.5): PaleoResult<MajorityConsensusResult> = PaleoResult.of("majority_consensus.run") {
+        if (trees.isEmpty()) return@of MajorityConsensusResult("", threshold, 0, emptyMap(), 0)
         require(threshold in 0.0..1.0) { "threshold must be in [0, 1], got $threshold" }
         val nTrees = trees.size
         val allLeaves = trees.flatMap { it.leaves() }.map { it.name }.distinct().sorted()
@@ -130,7 +130,7 @@ object MajorityConsensus {
         val splitFreqMap = kept.associate { (split, freq) ->
             split.sorted().joinToString(",") to freq
         }
-        return MajorityConsensusResult(
+        MajorityConsensusResult(
             newick = Newick.toNewick(consensus) + ";",
             threshold = threshold,
             nLeaves = nLeaves,
@@ -248,10 +248,14 @@ data class HeuristicSearchResult(
  * 文献: Robinson 1971 J. Combinatorial Theory 11: 105-119
  */
 object HeuristicSearch {
-    fun run(startTree: NewickNode, alignment: List<String>, maxIter: Int = 10): HeuristicSearchResult {
+    fun run(startTree: NewickNode, alignment: List<String>, maxIter: Int = 10): PaleoResult<HeuristicSearchResult> = PaleoResult.of("heuristic_search.run") {
         require(alignment.isNotEmpty()) { "Empty alignment" }
         var current = startTree
-        var currentScore = Fitch.run(current, alignment).score
+        var currentScore = Fitch.run(current, alignment).getOrElse { return@of HeuristicSearchResult(
+            newick = Newick.toNewick(startTree) + ";",
+            score = Double.MAX_VALUE,
+            nIterations = 0,
+        ) }.score
         var iter = 0
         var improved = true
         while (improved && iter < maxIter) {
@@ -271,18 +275,18 @@ object HeuristicSearch {
                 //   之前: parent = [sibling, child[c1, c2]]
                 //   NNI 1: parent = [c1, child[sibling, c2]]
                 val nni1 = applyNNI(current, parent, child, sibling, c1, isChildFirst = childIdx == 0)
-                val s1 = Fitch.run(nni1, alignment).score
+                val s1 = Fitch.run(nni1, alignment).getOrNull()?.score ?: Int.MAX_VALUE
                 if (s1 < currentScore) {
                     current = nni1; currentScore = s1; improved = true; break
                 }
                 val nni2 = applyNNI(current, parent, child, sibling, c2, isChildFirst = childIdx == 0)
-                val s2 = Fitch.run(nni2, alignment).score
+                val s2 = Fitch.run(nni2, alignment).getOrNull()?.score ?: Int.MAX_VALUE
                 if (s2 < currentScore) {
                     current = nni2; currentScore = s2; improved = true; break
                 }
             }
         }
-        return HeuristicSearchResult(
+        HeuristicSearchResult(
             newick = Newick.toNewick(current) + ";",
             score = currentScore.toDouble(),
             nIterations = iter,
@@ -385,12 +389,12 @@ data class AncestralStatesResult(
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "node_states" to nodeStates, "method" to method)
 }
 object AncestralStates {
-    fun run(tree: NewickNode, traits: List<Double>, method: String = "pic"): AncestralStatesResult {
-        val pic = Pic.compute(tree, traits)
+    fun run(tree: NewickNode, traits: List<Double>, method: String = "pic"): PaleoResult<AncestralStatesResult> = PaleoResult.of("ancestral_states.run") {
+        val pic = Pic.compute(tree, traits).getOrElse { return@of AncestralStatesResult(emptyMap(), method) }
         // 取所有内部节点的 value (已存在 nodeValues 中)
         val internal = HashMap<String, Double>()
         for ((name, v) in pic.nodeValues) internal[name] = v
-        return AncestralStatesResult(internal, method)
+        AncestralStatesResult(internal, method)
     }
 }
 
@@ -405,14 +409,14 @@ object PhyloAnova {
         groups: List<String>,
         nPermutations: Int = 999,
         seed: Long = 42L,
-    ): PhyloAnovaResult {
+    ): PaleoResult<PhyloAnovaResult> = PaleoResult.of("phylo_anova.run") {
         // 用 PIC 做组间 F 检验 + 置换
         val n = groups.size
         val ug = groups.distinct()
         val a = ug.size
-        if (a < 2) return PhyloAnovaResult(0.0, 0, n - a, 1.0)
+        if (a < 2) return@of PhyloAnovaResult(0.0, 0, n - a, 1.0)
         // F 简化: 对比组间 vs 组内 PIC 方差
-        val pic = Pic.compute(tree, traits)
+        val pic = Pic.compute(tree, traits).getOrElse { return@of PhyloAnovaResult(0.0, 0, n - a, 1.0) }
         val gIdx = ug.map { gn -> groups.indices.filter { groups[it] == gn } }
         val gMeans = gIdx.map { idx -> idx.map { pic.contrasts.getOrNull(it) ?: traits[it] }.average() }
         val grand = traits.average()
@@ -442,6 +446,6 @@ object PhyloAnova {
             if (pf >= fObs) countAsExtreme++
         }
         val pVal = (countAsExtreme + 1).toDouble() / (nPermutations + 1)
-        return PhyloAnovaResult(fObs, dfA, dfW, pVal)
+        PhyloAnovaResult(fObs, dfA, dfW, pVal)
     }
 }

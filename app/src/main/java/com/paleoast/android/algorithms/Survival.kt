@@ -239,7 +239,7 @@ object CohortSurvivorship {
     /**
      * 队列生存表 (life table) — 把样本按 time bin 统计, 输出每个 bin 的生存率
      */
-    fun compute(ages: List<Double>, nBins: Int = 10): CohortResult {
+    fun compute(ages: List<Double>, nBins: Int = 10): PaleoResult<CohortResult> = PaleoResult.of("cohort.run") {
         val n = ages.size
         val maxA = ages.max()
         val binSize = maxA / nBins
@@ -255,6 +255,6 @@ object CohortSurvivorship {
             alive -= counts[b]
             surv.add((alive / n).coerceAtLeast(0.0))
         }
-        return CohortResult(intervals, surv)
+        CohortResult(intervals, surv)
     }
 }

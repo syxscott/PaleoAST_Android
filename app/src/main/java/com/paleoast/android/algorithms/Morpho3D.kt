@@ -38,7 +38,7 @@ object Gpa3D {
     /**
      * 3D 版的 GPA: 1. 中心化  2. 缩放  3. 迭代对齐 (用 SVD 找最优旋转 3x3)
      */
-    fun run(configs3d: List<List<Double>>, maxIter: Int = 50, tol: Double = 1e-6): Gpa3DResult {
+    fun run(configs3d: List<List<Double>>, maxIter: Int = 50, tol: Double = 1e-6): PaleoResult<Gpa3DResult> = PaleoResult.of("gpa3d.run") {
         val n = configs3d.size
         val p = configs3d[0].size
         require(p % 3 == 0) { "configs3d must be 3*k" }
@@ -78,7 +78,7 @@ object Gpa3D {
             if (kotlin.math.abs(prevMeanSize - meanSize) < tol) { converged = true; break }
             prevMeanSize = meanSize
         }
-        return Gpa3DResult(centered.map { it.toList() }, mean.toList(), sizes.toList(), iter, converged)
+        Gpa3DResult(centered.map { it.toList() }, mean.toList(), sizes.toList(), iter, converged)
     }
 
     private fun applyOptimalRotation3D(x: DoubleArray, mean: DoubleArray, k: Int): DoubleArray {
@@ -153,10 +153,10 @@ object Tps3D {
         source: List<List<Double>>,
         target: List<List<Double>>,
         query: List<List<Double>> = emptyList(),
-    ): Tps3DResult {
+    ): PaleoResult<Tps3DResult> = PaleoResult.of("tps3d.fit") {
         val n = source.size
         require(target.size == n)
-        if (n < 4) return Tps3DResult(source, target, query.map { listOf(0.0, 0.0, 0.0) }, 0.0)
+        if (n < 4) return@of Tps3DResult(source, target, query.map { listOf(0.0, 0.0, 0.0) }, 0.0)
         val kMat = Array(n) { DoubleArray(n) }
         for (i in 0 until n) for (j in 0 until n) {
             if (i == j) continue
@@ -193,7 +193,7 @@ object Tps3D {
         }
         var be = 0.0
         for (i in 0 until n) for (j in 0 until n) be += wx[i] * kMat[i][j] * wx[j] + wy[i] * kMat[i][j] * wy[j] + wz[i] * kMat[i][j] * wz[j]
-        return Tps3DResult(source, target, predicted.toList(), be)
+        Tps3DResult(source, target, predicted.toList(), be)
     }
 
     private fun euclidean3D(a: List<Double>, b: List<Double>): Double {
@@ -230,7 +230,7 @@ data class DemoIrisResult(
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "data" to data, "labels" to labels, "feature_names" to featureNames)
 }
 object DemoIris {
-    fun load(): DemoIrisResult {
+    fun load(): PaleoResult<DemoIrisResult> = PaleoResult.of("demo_iris_load") {
         // 简化版 IRIS: 30 samples (10 per class), 4 features
         val labels = mutableListOf<String>()
         val data = mutableListOf<List<Double>>()
@@ -248,6 +248,6 @@ object DemoIris {
                 data.add(DoubleArray(4) { j -> base[j] + rng.nextGaussian() * 0.3 }.toList())
             }
         }
-        return DemoIrisResult(data, labels, features)
+        DemoIrisResult(data, labels, features)
     }
 }

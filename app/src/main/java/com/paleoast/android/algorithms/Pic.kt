@@ -39,7 +39,7 @@ object Pic {
      * @param treeRoot 树的根节点 (要求叶节点有 name + branchLength, 内部节点可有可无 branchLength)
      * @param traits   叶节点 → trait 值 (按叶出现顺序匹配)
      */
-    fun compute(treeRoot: NewickNode, traits: List<Double>): PicResult {
+    fun compute(treeRoot: NewickNode, traits: List<Double>): PaleoResult<PicResult> = PaleoResult.of("pic.compute") {
         val leaves = treeRoot.leaves()
         require(leaves.size == traits.size) { "traits size != leaf count" }
         val traitMap = HashMap<String, Double>()
@@ -109,7 +109,7 @@ object Pic {
         visit(treeRoot)
         val variance = if (contrasts.isEmpty()) 0.0
                        else contrasts.sumOf { it * it } / contrasts.size  // ML 估计, 之前 /2 是 P0-5 bug
-        return PicResult(contrasts, contrasts.size, nodeValues, variance)
+        PicResult(contrasts, contrasts.size, nodeValues, variance)
     }
 }
 
@@ -146,7 +146,7 @@ object BlombergK {
         traits: List<Double>,
         nPermutations: Int = 999,
         seed: Long = 42L,
-    ): BlombergKResult {
+    ): PaleoResult<BlombergKResult> = PaleoResult.of("blomberg_k") {
         val leaves = treeRoot.leaves()
         val n = leaves.size
         require(n == traits.size) { "traits size != leaf count" }
@@ -154,7 +154,7 @@ object BlombergK {
         val mean = traits.average()
         val mse0 = traits.sumOf { (it - mean) * (it - mean) } / n  // 总方差 (无对比修正)
 
-        val pic = Pic.compute(treeRoot, traits)
+        val pic = Pic.compute(treeRoot, traits).getOrElse { return@of BlombergKResult(0.0, 0.0, 0.0, 1.0, nPermutations, n) }
         // Blomberg K 的标准公式:
         //   K = (sum(contrast_i²) / (n-2))  /  (sum((x - mean_x)²) / n)
         //     = (sum(contrast²) * n) / ((n-2) * sum((x-mean)²))
@@ -173,14 +173,14 @@ object BlombergK {
                 val j = rng.nextInt(i + 1)
                 val t = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = t
             }
-            val pPerm = Pic.compute(treeRoot, shuffled)
+            val pPerm = Pic.compute(treeRoot, shuffled).getOrElse { continue }
             val sumC2Perm = pPerm.contrasts.sumOf { it * it }
             val Kperm = if (sumTrait2 > 1e-12) (sumC2Perm / (n - 2)) / (sumTrait2 / n) else 0.0
             if (Kperm >= K) countAsExtreme++
         }
         val pValue = (countAsExtreme + 1).toDouble() / (nPermutations + 1)
 
-        return BlombergKResult(K, observedVar, expectedVar, pValue, nPermutations, n)
+        BlombergKResult(K, observedVar, expectedVar, pValue, nPermutations, n)
     }
 }
 
@@ -208,7 +208,7 @@ object PagelLambda {
      *  - 在变换后的树上算 REML/Brownian motion log-likelihood
      *  - 找使 likelihood 最大的 λ (网格搜索 0..1)
      */
-    fun compute(treeRoot: NewickNode, traits: List<Double>): PagelLambdaResult {
+    fun compute(treeRoot: NewickNode, traits: List<Double>): PaleoResult<PagelLambdaResult> = PaleoResult.of("pagel_lambda") {
         val leaves = treeRoot.leaves()
         val n = leaves.size
         require(n == traits.size)
@@ -217,7 +217,7 @@ object PagelLambda {
 
         fun logLikForLambda(lambda: Double): Double {
             val scaled = scaleTree(treeRoot, lambda)
-            val pic = Pic.compute(scaled, traits)
+            val pic = Pic.compute(scaled, traits).getOrElse { return Double.NEGATIVE_INFINITY }
             val variance = pic.variance.coerceAtLeast(1e-12)
             return -n / 2.0 * kotlin.math.ln(variance) - pic.contrasts.sumOf { it * it } / (2.0 * variance)
         }
@@ -243,7 +243,7 @@ object PagelLambda {
         }
         bestLL = logLikForLambda(bestLambda)
         val ll1 = logLikForLambda(1.0)
-        return PagelLambdaResult(bestLambda, bestLL, ll1, 60, true)
+        PagelLambdaResult(bestLambda, bestLL, ll1, 60, true)
     }
 
     private fun scaleTree(root: NewickNode, lambda: Double): NewickNode {

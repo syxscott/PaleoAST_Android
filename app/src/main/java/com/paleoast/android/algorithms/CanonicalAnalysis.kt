@@ -48,7 +48,7 @@ data class CcaResult(
 }
 
 object Cca {
-    fun run(x: List<List<Double>>, y: List<List<Double>>, nComponents: Int = 2): CcaResult {
+    fun run(x: List<List<Double>>, y: List<List<Double>>, nComponents: Int = 2): PaleoResult<CcaResult> = PaleoResult.of("cca.run") {
         val n = x.size
         val p = x[0].size; val q = y[0].size
         require(y.size == n)
@@ -130,7 +130,7 @@ object Cca {
                 s
             }
         }
-        return CcaResult(
+        CcaResult(
             xScores = xScores.map { it.toList() },
             yScores = yScores.map { it.toList() },
             xLoadings = xLoadings.map { it.toList() },
@@ -226,7 +226,7 @@ data class LdaResult(
 }
 
 object Lda {
-    fun run(x: List<List<Double>>, groups: List<String>, nComponents: Int = 2): LdaResult {
+    fun run(x: List<List<Double>>, groups: List<String>, nComponents: Int = 2): PaleoResult<LdaResult> = PaleoResult.of("lda.run") {
         val n = x.size; val p = x[0].size
         val classes = groups.distinct()
         val k = classes.size
@@ -253,7 +253,7 @@ object Lda {
             }
         }
         // 求解 Sw^-1 · Sb
-        val swInvReal = try { invertForLda(sw) } catch (e: Throwable) { return LdaResult(emptyList(), emptyList(), clsMeans.map { it.toList() }, emptyList(), 0) }
+        val swInvReal = try { invertForLda(sw) } catch (e: Throwable) { return@of LdaResult(emptyList(), emptyList(), clsMeans.map { it.toList() }, emptyList(), 0) }
         val m = Array(p) { i -> DoubleArray(p) { j ->
             var s = 0.0
             for (kk in 0 until p) s += swInvReal[i][kk] * sb[kk][j]
@@ -273,7 +273,7 @@ object Lda {
                 s
             }
         }
-        return LdaResult(
+        LdaResult(
             scores = scores.map { it.toList() },
             loadings = loadings.map { it.toList() },
             classMeans = clsMeans.map { it.toList() },

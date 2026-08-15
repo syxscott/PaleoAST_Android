@@ -70,7 +70,7 @@ object Coniss {
         data: List<List<Double>>,
         nClusters: Int = 0,             // 0 = 自动用 broken-stick 判定
         distance: String = "bray_curtis", // "bray_curtis" | "euclidean" | "chi_square"
-    ): ConissResult {
+    ): PaleoResult<ConissResult> = PaleoResult.of("coniss.run") {
         val n = data.size
         require(n >= 2) { "Need at least 2 samples, got $n" }
         val p = data[0].size
@@ -89,7 +89,7 @@ object Coniss {
         val k = if (nClusters > 0) nClusters.coerceAtMost(n) else significantK.coerceIn(1, n)
         val labels = cutLinkage(mergeHistory.merges, n, k)
 
-        return ConissResult(
+        ConissResult(
             clusters = labels,
             dissMatrix = d.map { it.toList() },
             nClusters = k,
@@ -266,16 +266,18 @@ data class BiostratResult(
 }
 
 object Biostrat {
-    fun ua(occurrences: Map<String, List<Double>>): BiostratResult {
+    fun ua(occurrences: Map<String, List<Double>>): PaleoResult<BiostratResult> = PaleoResult.of("biostrat.ua") {
         val taxa = occurrences.keys.toList()
         val intervals = taxa.map { sp ->
             val occs = occurrences[sp] ?: emptyList()
             if (occs.isEmpty()) listOf(0.0, 0.0)
             else listOf(occs.min(), occs.max())
         }
-        return BiostratResult(intervals, taxa)
+        BiostratResult(intervals, taxa)
     }
-    fun rasc(occurrences: Map<String, List<Double>>): BiostratResult = ua(occurrences)
+    fun rasc(occurrences: Map<String, List<Double>>): PaleoResult<BiostratResult> = PaleoResult.of("biostrat.rasc") {
+        ua(occurrences).getOrElse { return@of BiostratResult(emptyList(), emptyList()) }
+    }
 }
 
 /** ARMA forecast — 简单自回归模型 */
@@ -297,9 +299,9 @@ object Arma {
      * @param p 阶数
      * @param nForecast 预测步数
      */
-    fun run(series: List<Double>, p: Int = 2, nForecast: Int = 5): ArmaResult {
+    fun run(series: List<Double>, p: Int = 2, nForecast: Int = 5): PaleoResult<ArmaResult> = PaleoResult.of("arma.run") {
         val n = series.size
-        if (n <= p + 1) return ArmaResult(emptyList(), series.lastOrNull() ?: 0.0, List(nForecast) { series.lastOrNull() ?: 0.0 }, 0.0)
+        if (n <= p + 1) return@of ArmaResult(emptyList(), series.lastOrNull() ?: 0.0, List(nForecast) { series.lastOrNull() ?: 0.0 }, 0.0)
         // X = [1, X_{t-1}, X_{t-2}, ..., X_{t-p}], y = X_t
         val xRows = (p until n).map { t ->
             DoubleArray(p + 1) { j -> if (j == 0) 1.0 else series[t - j] }
@@ -317,7 +319,7 @@ object Arma {
             for (k in xRows.indices) s += xRows[k][j] * y[k]
             s
         }
-        val xtxInv = try { invertMatrix(xtx) } catch (e: Throwable) { return ArmaResult(emptyList(), series.last(), List(nForecast) { series.last() }, 0.0) }
+        val xtxInv = try { invertMatrix(xtx) } catch (e: Throwable) { return@of ArmaResult(emptyList(), series.last(), List(nForecast) { series.last() }, 0.0) }
         val beta = DoubleArray(p + 1) { i ->
             var s = 0.0
             for (j in 0..p) s += xtxInv[i][j] * xty[j]
@@ -337,7 +339,7 @@ object Arma {
             forecast.add(pred)
             last.add(pred)
         }
-        return ArmaResult(beta.drop(1), beta[0], forecast, resStd)
+        ArmaResult(beta.drop(1), beta[0], forecast, resStd)
     }
 }
 
@@ -353,9 +355,9 @@ data class SpectralResult(
 }
 
 object Spectral {
-    fun run(series: List<Double>, sampleRate: Double = 1.0): SpectralResult {
+    fun run(series: List<Double>, sampleRate: Double = 1.0): PaleoResult<SpectralResult> = PaleoResult.of("spectral.run") {
         val n = series.size
-        if (n < 4) return SpectralResult(emptyList(), emptyList(), 0.0)
+        if (n < 4) return@of SpectralResult(emptyList(), emptyList(), 0.0)
         // 中心化
         val mean = series.average()
         val x = series.map { it - mean }.toDoubleArray()
@@ -367,7 +369,7 @@ object Spectral {
         val power = DoubleArray(n2) { i -> re[i] * re[i] + im[i] * im[i] }
         val freqs = (0 until n2).map { i -> i.toDouble() * sampleRate / paddedN }
         val maxIdx = (0 until n2).maxBy { power[it] }
-        return SpectralResult(freqs, power.toList(), freqs[maxIdx])
+        SpectralResult(freqs, power.toList(), freqs[maxIdx])
     }
 
     private fun nextPow2(n: Int): Int {
@@ -425,9 +427,9 @@ data class CorrelationResult(
 }
 
 object StratCorrelation {
-    fun run(sectionA: List<Double>, sectionB: List<Double>): CorrelationResult {
+    fun run(sectionA: List<Double>, sectionB: List<Double>): PaleoResult<CorrelationResult> = PaleoResult.of("stratigraphic_correlation.run") {
         val n = sectionA.size; val m = sectionB.size
-        if (n == 0 || m == 0) return CorrelationResult(0, 0.0, emptyList())
+        if (n == 0 || m == 0) return@of CorrelationResult(0, 0.0, emptyList())
         val corrs = mutableListOf<Double>()
         var bestShift = 0
         var bestCorr = Double.NEGATIVE_INFINITY
@@ -454,7 +456,7 @@ object StratCorrelation {
                 (kotlin.math.abs(corr - bestCorr) < 1e-12 && kotlin.math.abs(shift) == kotlin.math.abs(bestShift) && shift < bestShift)
             if (better) { bestCorr = corr; bestShift = shift }
         }
-        return CorrelationResult(bestShift, bestCorr, corrs)
+        CorrelationResult(bestShift, bestCorr, corrs)
     }
 }
 
@@ -464,8 +466,8 @@ data class CircularMeanResult(val meanDeg: Double, val r: Double, val kappa: Dou
 }
 
 object CircularMean {
-    fun run(anglesDeg: List<Double>): CircularMeanResult {
-        if (anglesDeg.isEmpty()) return CircularMeanResult(0.0, 0.0, 0.0)
+    fun run(anglesDeg: List<Double>): PaleoResult<CircularMeanResult> = PaleoResult.of("circular_mean.run") {
+        if (anglesDeg.isEmpty()) return@of CircularMeanResult(0.0, 0.0, 0.0)
         var sx = 0.0; var sy = 0.0
         for (a in anglesDeg) {
             val rad = a * Math.PI / 180.0
@@ -481,7 +483,7 @@ object CircularMean {
                     else if (r < 0.85) -0.4 + 1.39 * r + 0.43 / (1 - r)
                     else if (r < 0.99) 1 / (r * r * r - 4 * r * r + 3 * r)
                     else (n - 1) * (n * r * r - 1) / (n * (1 - r * r))
-        return CircularMeanResult(meanDeg, r, kappa)
+        CircularMeanResult(meanDeg, r, kappa)
     }
 }
 
@@ -499,7 +501,7 @@ data class NullModelResult(
 }
 
 object NullModelCscore {
-    fun run(matrix: List<List<Int>>, nPermutations: Int = 999, seed: Long = 42L): NullModelResult {
+    fun run(matrix: List<List<Int>>, nPermutations: Int = 999, seed: Long = 42L): PaleoResult<NullModelResult> = PaleoResult.of("null_model.run") {
         val observed = cscore(matrix)
         val rng = java.util.Random(seed)
         val flat = matrix.flatten().toMutableList()
@@ -516,7 +518,7 @@ object NullModelCscore {
             sum += v
             if (v <= observed) countAsExtreme++
         }
-        return NullModelResult(observed, sum / nPermutations, (countAsExtreme + 1).toDouble() / (nPermutations + 1), nPermutations)
+        NullModelResult(observed, sum / nPermutations, (countAsExtreme + 1).toDouble() / (nPermutations + 1), nPermutations)
     }
 
     private fun cscore(matrix: List<List<Int>>): Double {
@@ -539,9 +541,9 @@ data class RipleyKResult(val radii: List<Double>, val kValues: List<Double>, val
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "radii" to radii, "k_values" to kValues, "l_values" to lValues)
 }
 object RipleyK {
-    fun run(points: List<Pair<Double, Double>>, radii: List<Double>): RipleyKResult {
+    fun run(points: List<Pair<Double, Double>>, radii: List<Double>): PaleoResult<RipleyKResult> = PaleoResult.of("ripley_k.run") {
         val n = points.size
-        if (n < 2) return RipleyKResult(radii, radii.map { 0.0 }, radii.map { 0.0 })
+        if (n < 2) return@of RipleyKResult(radii, radii.map { 0.0 }, radii.map { 0.0 })
         val area = boundingBox(points)
         val lambda = n / area
         val kVals = DoubleArray(radii.size) { i ->
@@ -555,7 +557,7 @@ object RipleyK {
             sum / (n * lambda)
         }
         val lVals = kVals.map { sqrt(it / Math.PI) }
-        return RipleyKResult(radii, kVals.toList(), lVals)
+        RipleyKResult(radii, kVals.toList(), lVals)
     }
     private fun boundingBox(points: List<Pair<Double, Double>>): Double {
         if (points.isEmpty()) return 1.0
@@ -571,7 +573,7 @@ data class RoseDiagramResult(val bins: List<List<Double>>, val counts: List<Int>
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "bins" to bins, "counts" to counts)
 }
 object RoseDiagram {
-    fun run(anglesDeg: List<Double>, nBins: Int = 16): RoseDiagramResult {
+    fun run(anglesDeg: List<Double>, nBins: Int = 16): PaleoResult<RoseDiagramResult> = PaleoResult.of("rose_diagram.run") {
         val binSize = 360.0 / nBins
         val counts = IntArray(nBins)
         for (a in anglesDeg) {
@@ -579,7 +581,7 @@ object RoseDiagram {
             counts[bin]++
         }
         val bins = (0 until nBins).map { listOf(it * binSize, (it + 1) * binSize) }
-        return RoseDiagramResult(bins, counts.toList())
+        RoseDiagramResult(bins, counts.toList())
     }
 }
 
@@ -588,23 +590,24 @@ data class EigenshapeResult(val openShapes: List<List<Double>>, val scores: List
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "open_shapes" to openShapes, "scores" to scores, "explained" to explained)
 }
 object Eigenshape {
-    fun run(outlines: List<List<Pair<Double, Double>>>, nComponents: Int = 2): EigenshapeResult {
+    fun run(outlines: List<List<Pair<Double, Double>>>, nComponents: Int = 2): PaleoResult<EigenshapeResult> = PaleoResult.of("eigenshape.run") {
         // phi: 累积弦长 + cos/sin 角度
         val n = outlines.size
-        if (n == 0) return EigenshapeResult(emptyList(), emptyList(), emptyList())
+        if (n == 0) return@of EigenshapeResult(emptyList(), emptyList(), emptyList())
         if (n == 1) {
             // 单 outline: 不做 PCA, 直接返回 (但仍要 resample + 累积转角 phi)
             val phi = phiFunction(outlines[0])
             val resampled = resample(phi, 100)
-            return EigenshapeResult(listOf(resampled), listOf(listOf(0.0)), listOf(1.0))
+            return@of EigenshapeResult(listOf(resampled), listOf(listOf(0.0)), listOf(1.0))
         }
         val phis = outlines.map { outline -> phiFunction(outline) }
         // 标准化到相同长度 (重采样)
         val nPts = 100
         val resampled = phis.map { resample(it, nPts) }
         // PCA
-        val pca = Pca.run(resampled.map { it.toList() }, nComponents = nComponents, standardize = true).getOrElse { return EigenshapeResult(resampled.map { it.toList() }, emptyList(), emptyList()) }
-        return EigenshapeResult(resampled.map { it.toList() }, pca.scores, pca.explainedVarianceRatio)
+        val pca = Pca.run(resampled.map { it.toList() }, nComponents = nComponents, standardize = true)
+            .getOrElse { return@of EigenshapeResult(resampled.map { it.toList() }, emptyList(), emptyList()) }
+        EigenshapeResult(resampled.map { it.toList() }, pca.scores, pca.explainedVarianceRatio)
     }
     /**
      * Eigenshape phi 函数 (Lohmann 1983)

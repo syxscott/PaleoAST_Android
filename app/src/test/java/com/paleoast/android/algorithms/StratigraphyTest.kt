@@ -25,7 +25,7 @@ class StratigraphyTest {
                 listOf(10.5, 11.5, 12.5)
             ),
             nClusters = 2
-        )
+        ).orFail("coniss")
         assertEquals(2, r.nClusters)
         assertEquals(4, r.clusters.size)
         // Cluster labels are 0..nClusters-1
@@ -43,7 +43,7 @@ class StratigraphyTest {
                 listOf(10.0, 11.0)
             ),
             nClusters = 2
-        )
+        ).orFail("coniss")
         val d = r.dissMatrix
         for (i in 0 until 3) for (j in 0 until 3) {
             assertEquals("d[$i][$j]", d[i][j], d[j][i], 1e-9)
@@ -56,7 +56,7 @@ class StratigraphyTest {
             "sp1" to listOf(1.0, 2.0, 3.0),
             "sp2" to listOf(5.0, 6.0)
         )
-        val r = Biostrat.ua(occurrences)
+        val r = Biostrat.ua(occurrences).orFail("biostrat")
         assertEquals(2, r.taxa.size)
         // Each interval should be [min, max] of occurrences
         for (i in r.taxa.indices) {
@@ -68,7 +68,7 @@ class StratigraphyTest {
 
     @Test
     fun biostrat_empty_taxa() {
-        val r = Biostrat.ua(emptyMap())
+        val r = Biostrat.ua(emptyMap()).orFail("biostrat")
         assertEquals(0, r.taxa.size)
         assertEquals(0, r.intervals.size)
     }
@@ -77,7 +77,7 @@ class StratigraphyTest {
     fun arma_runs_returns_coefficients() {
         // AR(1) on a simple series
         val series = listOf(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0)
-        val r = Arma.run(series, p = 1, nForecast = 3)
+        val r = Arma.run(series, p = 1, nForecast = 3).orFail("arma")
         assertEquals(1, r.coefficients.size)
         assertEquals(3, r.forecast.size)
         // Forecast should be finite
@@ -88,7 +88,7 @@ class StratigraphyTest {
 
     @Test
     fun arma_too_short_returns_empty() {
-        val r = Arma.run(listOf(1.0, 2.0), p = 2, nForecast = 3)
+        val r = Arma.run(listOf(1.0, 2.0), p = 2, nForecast = 3).orFail("arma")
         // n <= p+1 → early return
         assertEquals(0, r.coefficients.size)
     }
@@ -98,7 +98,7 @@ class StratigraphyTest {
         // 32-point sine at frequency 4 (period 8)
         val t = List(32) { i -> i / 32.0 }
         val series = t.map { sin(2 * PI * 4 * it) }
-        val r = Spectral.run(series, sampleRate = 1.0)
+        val r = Spectral.run(series, sampleRate = 1.0).orFail("spectral")
         assertTrue("frequencies non-empty: ${r.frequencies.size}", r.frequencies.isNotEmpty())
         assertTrue("power non-empty: ${r.power.size}", r.power.isNotEmpty())
         // Power should be non-negative
@@ -111,7 +111,7 @@ class StratigraphyTest {
 
     @Test
     fun spectral_short_series_returns_empty() {
-        val r = Spectral.run(listOf(1.0, 2.0))
+        val r = Spectral.run(listOf(1.0, 2.0)).orFail("spectral")
         assertEquals(0, r.frequencies.size)
     }
 
@@ -119,7 +119,7 @@ class StratigraphyTest {
     fun correlation_perfect_positive_corr() {
         val a = listOf(1.0, 2.0, 3.0, 4.0, 5.0)
         val b = listOf(2.0, 4.0, 6.0, 8.0, 10.0)
-        val r = StratCorrelation.run(a, b)
+        val r = StratCorrelation.run(a, b).orFail("stratigraphic_correlation")
         assertEquals(1.0, r.bestCorrelation, 1e-9)
         assertEquals(0, r.bestShift)  // Best shift is 0
     }
@@ -128,7 +128,7 @@ class StratigraphyTest {
     fun correlation_handles_different_lengths() {
         val a = listOf(1.0, 2.0, 3.0, 4.0, 5.0)
         val b = listOf(0.0, 0.0, 2.0, 4.0, 6.0, 8.0, 10.0)
-        val r = StratCorrelation.run(a, b)
+        val r = StratCorrelation.run(a, b).orFail("stratigraphic_correlation")
         // Should not crash, return some correlation
         assertTrue("best corr finite: ${r.bestCorrelation}", r.bestCorrelation.isFinite())
     }
@@ -137,7 +137,7 @@ class StratigraphyTest {
     fun circularMean_clustered_angles() {
         // All near 0° (or 360°)
         val angles = listOf(0.0, 10.0, 350.0, 355.0, 5.0)
-        val r = CircularMean.run(angles)
+        val r = CircularMean.run(angles).orFail("circular_mean")
         // r should be close to 1 (clustered)
         assertTrue("r > 0.9: ${r.r}", r.r > 0.9)
         // kappa > 0 for clustered data
@@ -146,7 +146,7 @@ class StratigraphyTest {
 
     @Test
     fun circularMean_empty_returns_zero() {
-        val r = CircularMean.run(emptyList())
+        val r = CircularMean.run(emptyList()).orFail("circular_mean")
         assertEquals(0.0, r.meanDeg, 0.0)
         assertEquals(0.0, r.r, 0.0)
     }
@@ -159,7 +159,7 @@ class StratigraphyTest {
             listOf(0, 0, 1, 1),
             listOf(0, 0, 1, 1)
         )
-        val r = NullModelCscore.run(matrix, nPermutations = 99, seed = 42L)
+        val r = NullModelCscore.run(matrix, nPermutations = 99, seed = 42L).orFail("nullmodelcscore")
         assertTrue("C-score >= 0: ${r.observedCscore}", r.observedCscore >= 0)
         assertTrue("p in [0,1]: ${r.pValue}", r.pValue in 0.0..1.0)
     }
@@ -174,7 +174,7 @@ class StratigraphyTest {
             0.5 to 0.5
         )
         val radii = listOf(0.5, 1.0, 1.5)
-        val r = RipleyK.run(pts, radii)
+        val r = RipleyK.run(pts, radii).orFail("ripley_k")
         assertEquals(3, r.radii.size)
         assertEquals(3, r.kValues.size)
         assertEquals(3, r.lValues.size)
@@ -187,7 +187,7 @@ class StratigraphyTest {
     @Test
     fun roseDiagram_bins_count_correctly() {
         val angles = listOf(0.0, 10.0, 90.0, 180.0, 270.0, 350.0)
-        val r = RoseDiagram.run(angles, nBins = 4)
+        val r = RoseDiagram.run(angles, nBins = 4).orFail("rose_diagram")
         assertEquals(4, r.bins.size)
         assertEquals(4, r.counts.size)
         // All 6 angles should be in some bin
@@ -200,7 +200,7 @@ class StratigraphyTest {
             listOf(0.0 to 0.0, 1.0 to 0.0, 1.0 to 1.0, 0.0 to 1.0),
             listOf(0.0 to 0.0, 1.1 to 0.0, 1.0 to 1.1, 0.0 to 1.0)
         )
-        val r = Eigenshape.run(outlines, nComponents = 1)
+        val r = Eigenshape.run(outlines, nComponents = 1).orFail("eigenshape")
         assertEquals(2, r.openShapes.size)
         // Each resampled shape has 100 points (the size of outline - 1 in phi)
         for (s in r.openShapes) {

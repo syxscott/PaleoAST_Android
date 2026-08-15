@@ -28,7 +28,7 @@ class CanonicalAnalysisTest {
                 x[i][2] + 0.1 * rng.nextDouble()
             )
         }
-        val r = Cca.run(x, y, nComponents = 2)
+        val r = Cca.run(x, y, nComponents = 2).orFail("cca.run")
         // n_components = min(p, q) = 3 → coerced to 2
         assertEquals(2, r.nComponents)
         // 2 correlations
@@ -55,7 +55,7 @@ class CanonicalAnalysisTest {
                 x[i][2] + 0.1 * rng.nextDouble()
             )
         }
-        val r = Cca.run(x, y, nComponents = 3)
+        val r = Cca.run(x, y, nComponents = 3).orFail("cca.run")
         // Correlations should be in non-increasing order
         for (i in 1 until r.correlations.size) {
             assertTrue("descending: ${r.correlations[i]} vs ${r.correlations[i-1]}",
@@ -75,7 +75,7 @@ class CanonicalAnalysisTest {
                 x[i][2] + 0.1 * rng.nextDouble()
             )
         }
-        val r = Cca.run(x, y, nComponents = 3)
+        val r = Cca.run(x, y, nComponents = 3).orFail("cca.run")
         // x_loadings is p × nc = 3 × 3
         assertEquals(3, r.xLoadings.size)
         // Each x loading row should have norm 1
@@ -92,7 +92,7 @@ class CanonicalAnalysisTest {
         val n = 30
         val x = List(n) { listOf(rng.nextDouble(), rng.nextDouble()) }
         val y = List(n) { listOf(rng.nextDouble(), rng.nextDouble()) }
-        val r = Cca.run(x, y, nComponents = 1)
+        val r = Cca.run(x, y, nComponents = 1).orFail("cca.run")
         val m = r.toMap()
         assertEquals(true, m["ok"])
         assertEquals(1, m["n_components"])
@@ -110,7 +110,7 @@ class CanonicalAnalysisTest {
             listOf(0.0, 5.0), listOf(0.1, 5.1), listOf(0.0, 5.1)
         )
         val groups = listOf("A", "A", "A", "B", "B", "B", "C", "C", "C")
-        val r = Lda.run(x, groups, nComponents = 2)
+        val r = Lda.run(x, groups, nComponents = 2).orFail("lda.run")
         // n_components = k - 1 = 2
         assertEquals(2, r.nComponents)
         // 3 class means
@@ -129,7 +129,7 @@ class CanonicalAnalysisTest {
             listOf(5.0, 5.0), listOf(5.1, 5.1)
         )
         val groups = listOf("A", "A", "B", "B")
-        val r = Lda.run(x, groups, nComponents = 1)
+        val r = Lda.run(x, groups, nComponents = 1).orFail("lda.run")
         // 4 samples, 1 component
         assertEquals(4, r.scores.size)
         for (s in r.scores) {
@@ -146,7 +146,7 @@ class CanonicalAnalysisTest {
             listOf(5.0, 5.0), listOf(5.1, 5.1)
         )
         val groups = listOf("A", "A", "B", "B")
-        val r = Lda.run(x, groups, nComponents = 2)
+        val r = Lda.run(x, groups, nComponents = 2).orFail("lda.run")
         // n_components = k-1 = 1 (only 1 axis with 2 classes)
         assertEquals(1, r.nComponents)
     }

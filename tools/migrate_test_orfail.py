@@ -32,6 +32,14 @@ ALGOS = {
     "LogRank.test": "log_rank.run",
     "NexusParser.parse": "nexus_parse",
     "FastaParser.parse": "fasta_parse",
+    "Diversity.compute": "diversity.compute",
+    "Rarefaction.compute": "rarefaction.compute",
+    "BetaDiversity.compute": "beta_diversity",
+    "Anosim.test": "anosim.run",
+    "Permanova.test": "permanova.run",
+    "Simper.compute": "simper.run",
+    "Cca.run": "cca.run",
+    "Lda.run": "lda.run",
 }
 
 def find_call_end(lines, start_line_idx, start_col):

@@ -40,10 +40,10 @@ data class FbdResult(
 }
 
 object Fbd {
-    fun run(occurrences: List<Double>, nBins: Int = 50): FbdResult {
+    fun run(occurrences: List<Double>, nBins: Int = 50): PaleoResult<FbdResult> = PaleoResult.of("fbd.run") {
         // 简化启发式: 净多样化率 r = ln(S(T) / S(0)) / T
         // 其中 S(0) 是最老, S(T) 是最新
-        if (occurrences.isEmpty()) return FbdResult(1.0, 0.5, 0.5, 0.5, 0.0)
+        if (occurrences.isEmpty()) return@of FbdResult(1.0, 0.5, 0.5, 0.5, 0.0)
         val sorted = occurrences.sorted()
         val t0 = sorted.first(); val tEnd = sorted.last()
         val T = (tEnd - t0).coerceAtLeast(1e-6)
@@ -60,7 +60,7 @@ object Fbd {
         val mu = 0.5
         val psi = 0.5
         val lambda = r + mu
-        return FbdResult(lambda, mu, psi, r, 0.0)
+        FbdResult(lambda, mu, psi, r, 0.0)
     }
 }
 
@@ -83,10 +83,10 @@ data class DiversityDynamicsResult(
 }
 
 object DiversityDynamics {
-    fun run(times: List<Double>, diversities: List<Double>, model: String = "logistic"): DiversityDynamicsResult {
+    fun run(times: List<Double>, diversities: List<Double>, model: String = "logistic"): PaleoResult<DiversityDynamicsResult> = PaleoResult.of("diversity_dynamics.run") {
         require(times.size == diversities.size)
         val n = times.size
-        if (n < 3) return DiversityDynamicsResult(model, emptyMap(), diversities, 0.0)
+        if (n < 3) return@of DiversityDynamicsResult(model, emptyMap(), diversities, 0.0)
         val tMin = times.min()
         val tNorm = times.map { it - tMin }
         val params: Map<String, Double>
@@ -136,7 +136,7 @@ object DiversityDynamics {
         val ssRes = (0 until n).sumOf { (diversities[it] - fitted[it]).let { d -> d * d } }
         val ssTot = (0 until n).sumOf { (diversities[it] - mean).let { d -> d * d } }
         val r2 = if (ssTot > 1e-12) 1.0 - ssRes / ssTot else 0.0
-        return DiversityDynamicsResult(model, params, fitted, r2)
+        DiversityDynamicsResult(model, params, fitted, r2)
     }
 }
 
@@ -155,8 +155,8 @@ data class ExtinctionResult(
 }
 
 object ExtinctionConfidence {
-    fun run(occurrences: List<Double>, confidence: Double = 0.95): ExtinctionResult {
-        if (occurrences.isEmpty()) return ExtinctionResult(0.0, 0.0, 0.0, confidence)
+    fun run(occurrences: List<Double>, confidence: Double = 0.95): PaleoResult<ExtinctionResult> = PaleoResult.of("extinction.run") {
+        if (occurrences.isEmpty()) return@of ExtinctionResult(0.0, 0.0, 0.0, confidence)
         val sorted = occurrences.sorted()
         val lastOcc = sorted.last()
         val gap = lastOcc - sorted[sorted.size - 2].coerceAtLeast(lastOcc - 1.0)
@@ -164,7 +164,7 @@ object ExtinctionConfidence {
         val se = 1.0 / sqrt(n.toDouble())
         val z = 1.96
         val pe = exp(-1.0 / (n + 1.0))
-        return ExtinctionResult(pe, pe - z * se, pe + z * se, confidence)
+        ExtinctionResult(pe, pe - z * se, pe + z * se, confidence)
     }
 }
 
@@ -182,9 +182,9 @@ data class IsotopeSeriesResult(
 }
 
 object IsotopeSeries {
-    fun run(times: List<Double>, values: List<Double>): IsotopeSeriesResult {
+    fun run(times: List<Double>, values: List<Double>): PaleoResult<IsotopeSeriesResult> = PaleoResult.of("isotope.run") {
         val n = values.size
-        if (n == 0) return IsotopeSeriesResult(0.0, 0.0, 0.0, 0)
+        if (n == 0) return@of IsotopeSeriesResult(0.0, 0.0, 0.0, 0)
         val mean = values.average()
         val std = sqrt(values.sumOf { (it - mean).let { d -> d * d } } / n)
         // 简单线性回归
@@ -200,7 +200,7 @@ object IsotopeSeries {
         for (i in 1 until n - 1) {
             if (values[i] > values[i - 1] && values[i] > values[i + 1]) nPeaks++
         }
-        return IsotopeSeriesResult(mean, std, trend, nPeaks)
+        IsotopeSeriesResult(mean, std, trend, nPeaks)
     }
 }
 
@@ -216,7 +216,7 @@ data class AllometryResult(
 }
 
 object Allometry {
-    fun run(x: List<Double>, y: List<Double>): AllometryResult {
+    fun run(x: List<Double>, y: List<Double>): PaleoResult<AllometryResult> = PaleoResult.of("allometry.run") {
         val n = x.size
         require(y.size == n && n >= 2)
         val logX = x.map { ln(it) }
@@ -231,7 +231,7 @@ object Allometry {
         val ssRes = logY.zip(fitted).sumOf { (yi, fi) -> (yi - fi).let { d -> d * d } }
         val ssTot = logY.sumOf { (it - mean).let { d -> d * d } }
         val r2 = if (ssTot > 0) 1.0 - ssRes / ssTot else 0.0
-        return AllometryResult(a, b, r2, b)
+        AllometryResult(a, b, r2, b)
     }
 }
 
@@ -264,13 +264,13 @@ object Efa {
      *       用 2×2 旋转矩阵 R(φ): [[cos, -sin], [sin, cos]], φ 由 ∂V/∂φ = 0 求
      * 验证: vs R psych::principal + varimax, 1e-6 (期望因子载荷的 |max| 接近)
      */
-    fun run(data: List<List<Double>>, nFactors: Int = 2): EfaResult {
-        val pca = Pca.run(data, nComponents = nFactors, standardize = true).getOrElse { return@run EfaResult(emptyList(), emptyList(), emptyList(), 0, "varimax") }
+    fun run(data: List<List<Double>>, nFactors: Int = 2): PaleoResult<EfaResult> = PaleoResult.of("efa.run") {
+        val pca = Pca.run(data, nComponents = nFactors, standardize = true).getOrElse { return@of EfaResult(emptyList(), emptyList(), emptyList(), 0, "varimax") }
         val rotatedLoadings = varimaxRotate(pca.loadings, maxIter = 100, tol = 1e-8)
         // scores 在旋转后不变量 = loadings^T × data  (旋转矩阵正交)
         // 简化: 重新计算 scores via 旋转后的 loadings
         val rotatedScores = computeScoresFromLoadings(data, pca.meanVector, pca.stdVector, rotatedLoadings)
-        return EfaResult(rotatedLoadings, rotatedScores, pca.explainedVarianceRatio, nFactors, "varimax")
+        EfaResult(rotatedLoadings, rotatedScores, pca.explainedVarianceRatio, nFactors, "varimax")
     }
 
     /**
@@ -403,7 +403,7 @@ data class EvolutionRateResult(
 }
 
 object EvolutionRate {
-    fun run(traits1: List<Double>, traits2: List<Double>, nPermutations: Int = 999, seed: Long = 42L): EvolutionRateResult {
+    fun run(traits1: List<Double>, traits2: List<Double>, nPermutations: Int = 999, seed: Long = 42L): PaleoResult<EvolutionRateResult> = PaleoResult.of("evolution_rate.run") {
         fun varianceOf(xs: List<Double>): Double {
             if (xs.size < 2) return 0.0
             val m = xs.average()
@@ -427,7 +427,7 @@ object EvolutionRate {
             if (pr >= ratio) countAsExtreme++
         }
         val pVal = (countAsExtreme + 1).toDouble() / (nPermutations + 1)
-        return EvolutionRateResult(r1, r2, ratio, pVal)
+        EvolutionRateResult(r1, r2, ratio, pVal)
     }
 }
 
@@ -448,9 +448,9 @@ data class TwoBlockPlsResult(
 }
 
 object TwoBlockPls {
-    fun run(x: List<List<Double>>, y: List<List<Double>>): TwoBlockPlsResult {
-        val cca = Cca.run(x, y, nComponents = 1)
-        return TwoBlockPlsResult(
+    fun run(x: List<List<Double>>, y: List<List<Double>>): PaleoResult<TwoBlockPlsResult> = PaleoResult.of("twoblock_pls.run") {
+        val cca = Cca.run(x, y, nComponents = 1).getOrElse { return@of TwoBlockPlsResult(emptyList(), emptyList(), emptyList(), emptyList(), 0.0) }
+        TwoBlockPlsResult(
             xScores = cca.xScores,
             yScores = cca.yScores,
             xLoadings = cca.xLoadings,
@@ -472,9 +472,9 @@ data class MissingSummaryResult(
 }
 
 object MissingSummary {
-    fun run(data: List<List<Double>>, columnNames: List<String> = emptyList()): MissingSummaryResult {
+    fun run(data: List<List<Double>>, columnNames: List<String> = emptyList()): PaleoResult<MissingSummaryResult> = PaleoResult.of("missing_summary.run") {
         val n = data.size
-        if (n == 0) return MissingSummaryResult(0, 0, 0.0, emptyList())
+        if (n == 0) return@of MissingSummaryResult(0, 0, 0.0, emptyList())
         val p = data[0].size
         val cols = if (columnNames.size == p) columnNames else (0 until p).map { "col_$it" }
         val perCol = (0 until p).map { j ->
@@ -482,7 +482,7 @@ object MissingSummary {
             mapOf("column" to cols[j], "n_missing" to nMiss, "missing_rate" to nMiss.toDouble() / n)
         }
         val nMissTotal = perCol.sumOf { (it["n_missing"] as Int) }
-        return MissingSummaryResult(n * p, nMissTotal, nMissTotal.toDouble() / (n * p), perCol)
+        MissingSummaryResult(n * p, nMissTotal, nMissTotal.toDouble() / (n * p), perCol)
     }
 }
 
@@ -495,7 +495,7 @@ data class ImputeResult(
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "data" to data, "method" to method, "n_imputed" to nImputed)
 }
 object ImputeMissing {
-    fun run(data: List<List<Double>>, method: String = "mean"): ImputeResult {
+    fun run(data: List<List<Double>>, method: String = "mean"): PaleoResult<ImputeResult> = PaleoResult.of("impute_missing.run") {
         val p = if (data.isEmpty()) 0 else data[0].size
         val fill = DoubleArray(p) { j ->
             val col = data.mapNotNull { row -> if (row[j].isNaN() || row[j].isInfinite()) null else row[j] }
@@ -507,7 +507,7 @@ object ImputeMissing {
         }
         var nImputed = 0
         val out = data.map { row -> row.mapIndexed { j, v -> if (v.isNaN() || v.isInfinite()) { nImputed++; fill[j] } else v } }
-        return ImputeResult(out, method, nImputed)
+        ImputeResult(out, method, nImputed)
     }
 }
 
@@ -516,7 +516,7 @@ data class TransformResult(val data: List<List<Double>>, val method: String) {
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "data" to data, "method" to method)
 }
 object Transform {
-    fun run(data: List<List<Double>>, method: String = "zscore"): TransformResult {
+    fun run(data: List<List<Double>>, method: String = "zscore"): PaleoResult<TransformResult> = PaleoResult.of("transform.run") {
         val p = if (data.isEmpty()) 0 else data[0].size
         val out: List<List<Double>> = when (method) {
             "log" -> data.map { row -> row.map { if (it > 0) ln(it) else Double.NaN } }
@@ -535,7 +535,7 @@ object Transform {
             }
             else -> data
         }
-        return TransformResult(out, method)
+        TransformResult(out, method)
     }
 }
 
@@ -544,11 +544,11 @@ data class SubsetResult(val data: List<List<Double>>, val rowIndices: List<Int>,
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "data" to data, "row_indices" to rowIndices, "col_indices" to colIndices)
 }
 object SubsetData {
-    fun run(data: List<List<Double>>, rowIdx: List<Int> = emptyList(), colIdx: List<Int> = emptyList()): SubsetResult {
+    fun run(data: List<List<Double>>, rowIdx: List<Int> = emptyList(), colIdx: List<Int> = emptyList()): PaleoResult<SubsetResult> = PaleoResult.of("subset_data.run") {
         val rIdx = if (rowIdx.isEmpty()) data.indices.toList() else rowIdx
         val cIdx = if (colIdx.isEmpty()) (0 until data[0].size).toList() else colIdx
         val out = rIdx.map { i -> cIdx.map { j -> data[i][j] } }
-        return SubsetResult(out, rIdx, cIdx)
+        SubsetResult(out, rIdx, cIdx)
     }
 }
 
@@ -557,7 +557,7 @@ data class SheResult(val S: Int, val H: Double, val E: Double, val lnS: Double, 
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "S" to S, "H" to H, "E" to E, "lnS" to lnS, "lnE" to lnE)
 }
 object She {
-    fun run(abundances: List<Double>): SheResult {
+    fun run(abundances: List<Double>): PaleoResult<SheResult> = PaleoResult.of("she.run") {
         val pos = abundances.filter { it > 0 }
         val S = pos.size
         val N = pos.sum()
@@ -566,7 +566,7 @@ object She {
         val E = if (S > 1) H / ln(S.toDouble()) else 0.0
         val lnS = if (S > 0) ln(S.toDouble()) else 0.0
         val lnE = if (E > 0) ln(E) else 0.0
-        return SheResult(S, H, E, lnS, lnE)
+        SheResult(S, H, E, lnS, lnE)
     }
 }
 
@@ -579,7 +579,7 @@ data class AbundanceModelsResult(
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "geometric_theta" to geometricTheta, "logseries_alpha" to logseriesAlpha, "broken_stick" to brokenStickFit)
 }
 object AbundanceModels {
-    fun run(abundances: List<Double>): AbundanceModelsResult {
+    fun run(abundances: List<Double>): PaleoResult<AbundanceModelsResult> = PaleoResult.of("abundance_models.run") {
         val pos = abundances.filter { it > 0 }.sortedDescending()
         val N = pos.sum()
         val S = pos.size
@@ -600,7 +600,7 @@ object AbundanceModels {
             val harmonic = (i + 1..S).sumOf { 1.0 / it }
             (N / S.toDouble()) * harmonic
         }
-        return AbundanceModelsResult(theta, alpha, brokenStick)
+        AbundanceModelsResult(theta, alpha, brokenStick)
     }
 }
 
@@ -609,9 +609,9 @@ data class DtwResult(val distance: Double, val path: List<Pair<Int, Int>>) {
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "distance" to distance, "path" to path)
 }
 object Dtw {
-    fun run(a: List<Double>, b: List<Double>): DtwResult {
+    fun run(a: List<Double>, b: List<Double>): PaleoResult<DtwResult> = PaleoResult.of("dtw.run") {
         val n = a.size; val m = b.size
-        if (n == 0 || m == 0) return DtwResult(Double.MAX_VALUE, emptyList())
+        if (n == 0 || m == 0) return@of DtwResult(Double.MAX_VALUE, emptyList())
         val dp = Array(n + 1) { DoubleArray(m + 1) { Double.MAX_VALUE / 2 } }
         dp[0][0] = 0.0
         for (i in 1..n) for (j in 1..m) {
@@ -630,7 +630,7 @@ object Dtw {
                 else -> j--
             }
         }
-        return DtwResult(sqrt(dp[n][m]), path)
+        DtwResult(sqrt(dp[n][m]), path)
     }
 }
 
@@ -643,13 +643,13 @@ data class PaleoenvResult(
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "best_analog" to bestAnalog, "best_distance" to bestDistance, "distances" to distances)
 }
 object Paleoenv {
-    fun run(fossilSample: List<Double>, modernSamples: List<List<Double>>): PaleoenvResult {
+    fun run(fossilSample: List<Double>, modernSamples: List<List<Double>>): PaleoResult<PaleoenvResult> = PaleoResult.of("paleoenv.run") {
         val dists = modernSamples.map { s ->
             sqrt((0 until fossilSample.size).sumOf { i -> (fossilSample[i] - s[i]).let { d -> d * d } })
         }
         var bestIdx = 0; var bestD = dists[0]
         for (i in dists.indices) if (dists[i] < bestD) { bestD = dists[i]; bestIdx = i }
-        return PaleoenvResult(bestIdx, bestD, dists)
+        PaleoenvResult(bestIdx, bestD, dists)
     }
 }
 
@@ -662,7 +662,7 @@ data class MarkovResult(
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "states" to states, "transition_matrix" to transitionMatrix, "stationary" to stationary)
 }
 object Markov {
-    fun run(sequence: List<String>): MarkovResult {
+    fun run(sequence: List<String>): PaleoResult<MarkovResult> = PaleoResult.of("markov.run") {
         val states = sequence.distinct()
         val n = states.size
         val idxMap = states.withIndex().associate { (i, s) -> s to i }
@@ -687,6 +687,6 @@ object Markov {
             }
             for (j in 0 until n) pi[j] = newPi[j]
         }
-        return MarkovResult(states, matrix.map { it.toList() }, pi.toList())
+        MarkovResult(states, matrix.map { it.toList() }, pi.toList())
     }
 }

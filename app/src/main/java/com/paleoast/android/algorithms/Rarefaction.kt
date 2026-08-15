@@ -55,7 +55,7 @@ object Rarefaction {
     fun compute(
         abundances: List<Double>,
         nSteps: Int = 20,
-    ): RarefactionResult {
+    ): PaleoResult<RarefactionResult> = PaleoResult.of("rarefaction.compute") {
         val pos = abundances.filter { it > 0.0 }
         val N = pos.sum().toInt()
         require(N > 0) { "Total abundance must be > 0" }
@@ -73,7 +73,7 @@ object Rarefaction {
             expectedRichnessAt(n, N, speciesCounts)
         }
 
-        return RarefactionResult(
+        RarefactionResult(
             sampleSizes = sampleSizes,
             expectedRichness = expectedRichness,
             nIndividuals = N,

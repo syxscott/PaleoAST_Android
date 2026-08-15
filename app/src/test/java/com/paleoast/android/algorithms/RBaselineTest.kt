@@ -115,7 +115,7 @@ class RBaselineTest {
             val abundances = c.getJSONArray("abundances")
             val expectedShannon = c.getDouble("shannon_expected")
             val input = (0 until abundances.length()).map { abundances.getDouble(it) }
-            val r = Diversity.compute(input, "Sample")
+            val r = Diversity.compute(input, "Sample").orFail("diversity.compute")
             assertEquals(
                 "Shannon case $i (R vegan::diversity vs Kotlin)",
                 expectedShannon, r.shannon, 1e-9
@@ -132,7 +132,7 @@ class RBaselineTest {
             val abundances = c.getJSONArray("abundances")
             val expectedSimpson = c.getDouble("simpson_expected")
             val input = (0 until abundances.length()).map { abundances.getDouble(it) }
-            val r = Diversity.compute(input, "Sample")
+            val r = Diversity.compute(input, "Sample").orFail("diversity.compute")
             assertEquals(
                 "Simpson case $i (R vegan::diversity vs Kotlin)",
                 expectedSimpson, r.simpson, 1e-9
@@ -153,7 +153,7 @@ class RBaselineTest {
             listOf(7.0, 7.5, 7.0, 2.0, 1.5, 0.0)
         )
         val groups = listOf("A", "A", "A", "B", "B", "B")
-        val r = Anosim.test(dm, groups, nPermutations = 0)
+        val r = Anosim.test(dm, groups, nPermutations = 0).orFail("anosim.run")
         assertEquals("ANOSIM R (R vegan::anosim vs Kotlin)", expectedR, r.R, 1e-9)
         assertEquals(2, r.nGroups)
     }

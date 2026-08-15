@@ -31,7 +31,7 @@ class ParsersTest {
             4 0.0 1.1
         """.trimIndent())
 
-        val r = TpsParser.parse(tmp.absolutePath)
+        val r = TpsParser.parse(tmp.absolutePath).orFail("tps")
         assertEquals(2, r.specimens.size)
         assertEquals("spec1", r.specimens[0].id)
         assertEquals("spec2", r.specimens[1].id)
@@ -53,7 +53,7 @@ class ParsersTest {
             1 0.0 0.0
             2 1.0 1.0
         """.trimIndent())
-        val r = TpsParser.parse(tmp.absolutePath)
+        val r = TpsParser.parse(tmp.absolutePath).orFail("tps")
         assertEquals(1, r.specimens.size)
         assertEquals("spec1.png", r.specimens[0].image)
         assertEquals(2, r.specimens[0].landmarks.size)
@@ -68,7 +68,7 @@ class ParsersTest {
             1 1.5e-1 2.0E+0
             2 -1.0 3.5
         """.trimIndent())
-        val r = TpsParser.parse(tmp.absolutePath)
+        val r = TpsParser.parse(tmp.absolutePath).orFail("tps")
         assertEquals(0.15, r.specimens[0].landmarks[0][0], 1e-9)
         assertEquals(2.0, r.specimens[0].landmarks[0][1], 1e-9)
         assertEquals(-1.0, r.specimens[0].landmarks[1][0], 1e-9)
@@ -79,7 +79,7 @@ class ParsersTest {
         val tmp = File.createTempFile("paleo_tps_map_", ".tps")
         tmp.deleteOnExit()
         tmp.writeText("ID=a\n1 0 0\n2 1 0\n")
-        val r = TpsParser.parse(tmp.absolutePath)
+        val r = TpsParser.parse(tmp.absolutePath).orFail("tps")
         val m = r.toMap()
         assertEquals(true, m["ok"])
         assertNotNull(m["specimens"])
@@ -90,7 +90,7 @@ class ParsersTest {
         val tmp = File.createTempFile("paleo_nwk_", ".nwk")
         tmp.deleteOnExit()
         tmp.writeText("((A:0.1,B:0.2):0.3,C:0.4);")
-        val r = NewickFile.load(tmp.absolutePath)
+        val r = NewickFile.load(tmp.absolutePath).orFail("newickfile")
         assertEquals(1, r.nTrees)
         assertEquals(3, r.trees[0].leaves().size)
     }
@@ -100,7 +100,7 @@ class ParsersTest {
         val tmp = File.createTempFile("paleo_nwk_multi_", ".nwk")
         tmp.deleteOnExit()
         tmp.writeText("(A,B);\n((A,B),C);")
-        val r = NewickFile.load(tmp.absolutePath)
+        val r = NewickFile.load(tmp.absolutePath).orFail("newickfile")
         assertEquals(2, r.nTrees)
     }
 
@@ -109,7 +109,7 @@ class ParsersTest {
         val tmp = File.createTempFile("paleo_nwk_map_", ".nwk")
         tmp.deleteOnExit()
         tmp.writeText("(A,B);")
-        val r = NewickFile.load(tmp.absolutePath)
+        val r = NewickFile.load(tmp.absolutePath).orFail("newickfile")
         val m = r.toMap()
         assertEquals(true, m["ok"])
         assertEquals(1, m["n_trees"])

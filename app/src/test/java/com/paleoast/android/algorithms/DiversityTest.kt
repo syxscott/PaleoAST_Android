@@ -20,7 +20,7 @@ class DiversityTest {
     fun classicShannonExample() {
         // 4 物种丰度 10/5/3/2 (N=20, S=4)
         val abundances = listOf(10.0, 5.0, 3.0, 2.0)
-        val r = Diversity.compute(abundances, "classic")
+        val r = Diversity.compute(abundances, "classic").orFail("diversity.compute")
 
         // 期望值 (Python 计算, 与原 Python 版同公式):
         //   p = [0.5, 0.25, 0.15, 0.1]
@@ -40,7 +40,7 @@ class DiversityTest {
     @Test
     fun singletonSample() {
         // 单种: S=1, 各种指数应退化为退化值
-        val r = Diversity.compute(listOf(7.0), "monospecific")
+        val r = Diversity.compute(listOf(7.0), "monospecific").orFail("diversity.compute")
         assertEquals(1, r.taxaCount)
         assertEquals(7, r.individuals)
         assertEquals(0.0, r.shannon, 1e-9)
@@ -52,7 +52,7 @@ class DiversityTest {
     @Test
     fun zerosAndNegativesIgnored() {
         // [0.0, 5.0, -1.0, 3.0, 0.0] → 过滤后剩 [5.0, 3.0] (2 个非零, 忽略 0 和 -1)
-        val r = Diversity.compute(listOf(0.0, 5.0, -1.0, 3.0, 0.0), "filtered")
+        val r = Diversity.compute(listOf(0.0, 5.0, -1.0, 3.0, 0.0), "filtered").orFail("diversity.compute")
         assertEquals(2, r.taxaCount)  // 5 - 3 个非正 = 2
         assertEquals(8, r.individuals)  // 5+3 = 8
     }
@@ -66,7 +66,7 @@ class DiversityTest {
             3.0,                 // 1 triplet
             5.0, 5.0, 5.0, 5.0, 5.0  // 5 quints
         )
-        val r = Diversity.compute(abundances, "chao1-test")
+        val r = Diversity.compute(abundances, "chao1-test").orFail("diversity.compute")
         // S=12, N=36, f1=4, f2=2
         // Chao1 = 12 + 16/4 = 16
         assertEquals(12, r.taxaCount)
@@ -78,7 +78,7 @@ class DiversityTest {
     fun chao1NoDoubletons() {
         // f1>0, f2=0 → bias-corrected form
         val abundances = listOf(1.0, 1.0, 1.0, 5.0, 5.0, 10.0)  // f1=3, f2=0
-        val r = Diversity.compute(abundances, "no-doubletons")
+        val r = Diversity.compute(abundances, "no-doubletons").orFail("diversity.compute")
         // S=6, N=23
         // Chao1 = 6 + 3*2/2 = 9
         assertEquals(6, r.taxaCount)
@@ -89,7 +89,7 @@ class DiversityTest {
     fun chao1NoRareSpecies() {
         // 所有物种丰度 ≥ 2 → 用 S_obs
         val abundances = listOf(5.0, 10.0, 15.0, 20.0)
-        val r = Diversity.compute(abundances, "no-rare")
+        val r = Diversity.compute(abundances, "no-rare").orFail("diversity.compute")
         assertEquals(4, r.taxaCount)
         assertEquals(4.0, r.chao1, 1e-9)  // f1=f2=0
     }
@@ -98,24 +98,20 @@ class DiversityTest {
     fun fisherAlphaConverges() {
         // Fisher's alpha 经典例
         val abundances = listOf(10.0, 5.0, 3.0, 2.0)
-        val r = Diversity.compute(abundances, "fisher")
+        val r = Diversity.compute(abundances, "fisher").orFail("diversity.compute")
         assertNotNull("Fisher's alpha should be computed", r.fisherAlpha)
         assertTrue("Fisher's alpha should be positive: ${r.fisherAlpha}", r.fisherAlpha!! > 0)
     }
 
     @Test
     fun allEmptyFails() {
-        try {
-            Diversity.compute(listOf(0.0, 0.0, 0.0), "empty")
-            assertTrue("should have thrown", false)
-        } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("No positive"))
-        }
+        val r = Diversity.compute(listOf(0.0, 0.0, 0.0), "empty")
+        assertTrue("should be Failure: $r", r.isFailure)
     }
 
     @Test
     fun resultToMapShape() {
-        val r = Diversity.compute(listOf(3.0, 1.0, 2.0, 1.0), "shape-test")
+        val r = Diversity.compute(listOf(3.0, 1.0, 2.0, 1.0), "shape-test").orFail("diversity.compute")
         val m = r.toMap()
         assertEquals(true, m["ok"])
         assertEquals("shape-test", m["sample_name"])
