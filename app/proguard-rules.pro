@@ -1,7 +1,7 @@
 # PaleoAST Android ProGuard / R8 规则
 # 适用于 release 构建 (Phase 5)
 
-# ===== Chaquopy (Python SDK) =====
+# ===== Chaquopy (Python SDK, v0.9.0 弃, 规则保留防 build warning) =====
 -keep class com.chaquo.python.** { *; }
 -keep class org.chaquo.python.** { *; }
 -keepattributes *Annotation*
@@ -11,7 +11,7 @@
 }
 -dontwarn com.chaquo.python.**
 
-# ===== Python 算法层 (dataclass + dataclass fields 反射) =====
+# ===== Python 算法层 (v0.9.0 弃, 保留防 build warning) =====
 -keep class paleoast.** { *; }
 -keep class paleoast.paleoast_api.** { *; }
 -keepclassmembers class paleoast.** { *; }
@@ -27,7 +27,7 @@
 }
 -keep class paleoast.**$* { *; }   # 内部类 (如 EFAResult 嵌套 EFAHarmonic)
 
-# ===== Python 3.10 stdlib embedded =====
+# ===== Python 3.10 stdlib embedded (Chaquopy 间接, 保留) =====
 -keep class org.python.** { *; }
 -dontwarn org.python.**
 -dontwarn org.python.core.**
@@ -35,6 +35,14 @@
 # Bio / Biopython (可选, 缺失时不影响)
 -dontwarn org.biojava.**
 -dontwarn Bio.**
+
+# ===== Apache Commons Math 3.6.1 (核心依赖, v0.9.0+ 用于 PCA/PCoA/CCA/Morpho3D/Univariate F-test) =====
+# v1.0.0 BUG 修复: 之前 -keep 没列 commons-math3, R8 全部 strip 掉, Pca/Pcoa/Cca/Morpho3D/F-test 在 release APK 里 NoClassDefFoundError
+# 测试通过是因为 JUnit 走 testImplementation classpath, 不走 R8 流程
+-keep class org.apache.commons.math3.** { *; }
+-keepclassmembers class org.apache.commons.math3.** { *; }
+-keepattributes Signature, InnerClasses, EnclosingMethod, Exceptions
+-dontwarn org.apache.commons.math3.**
 
 # ===== Kotlinx Serialization =====
 -keepattributes RuntimeVisibleAnnotations,AnnotationDefault
@@ -69,7 +77,7 @@
 -keep class com.paleoast.android.data.ExportRepository { *; }
 -keep class com.paleoast.android.data.AnalysisRepository { *; }
 
-# Chaquopy 反射用的方法
+# Chaquopy 反射用的方法 (历史保留)
 -keepclassmembers class com.paleoast.android.bridge.PaleoPython {
     public static *** getInstance(...);
     public static *** getModule(...);
