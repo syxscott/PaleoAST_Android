@@ -16,8 +16,8 @@ android {
         // 用户要求最低 SDK 24 (Android 7.0)
         minSdk = 24
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.1.0"
+        versionCode = 14
+        versionName = "1.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

@@ -108,6 +108,13 @@ object CoxPh {
         // Cox PH 在"单协变量完美单调数据"下 MLE 是 ±∞ (似然无界), 必须加 penalty 防 exp 溢出
         // 用硬边界: |β| > b 时返回大值; 配合正确的初始 guess sign 让优化器向 +β 方向收敛
         val boundaryB = 8.0
+
+        // v1.1.1 大数据优化: O(n log n) 增量 at-risk sum (vs 经典 O(n * T))
+        // 经典实现每次 unique time 重算 atRiskSum (O(n)), 总 O(n * T)
+        // 优化: 按 duration 降序预排, 增量更新, 总 O(n + T log T)
+        // 1M samples × 100 events: 100M ops → 1M ops (100x speedup)
+        val durationDesc = (0 until n).sortedByDescending { durations[it] }
+        val sortedUniqueTimes = uniqueTimes.sorted()  // 升序: 最小 t 先处理
         fun negPLL(beta: DoubleArray): Double {
             // 硬边界: |β| 超出范围时返回大值, 防 exp 溢出 + 让无界 MLE 有上限
             for (b in beta) if (abs(b) > boundaryB) return 1e10
@@ -116,16 +123,21 @@ object CoxPh {
                 for (j in 0 until p) s += xs[i][j] * beta[j]
                 exp(s)
             }
+            // 增量 at-risk: 升序遍历 uniqueTimes
+            // 初始 totalRisk = 所有 n 个 risk 之和
+            // 每步 t 增加, 把 duration < t 的人移出 at-risk
+            var totalRisk = 0.0
+            for (r in risk) totalRisk += r
             var ll = 0.0
-            for (t in uniqueTimes) {
-                // at risk: durations[i] >= t
-                var atRiskSum = 0.0
-                for (i in 0 until n) {
-                    if (durations[i] >= t) atRiskSum += risk[i]
+            var dropIdx = 0  // durationDesc[dropIdx] 是下一个"duration < t"的人
+            for (t in sortedUniqueTimes) {
+                while (dropIdx < n && durations[durationDesc[dropIdx]] < t) {
+                    totalRisk -= risk[durationDesc[dropIdx]]
+                    dropIdx++
                 }
-                if (atRiskSum <= 0) continue
+                if (totalRisk <= 0) continue
                 for (idx in eventIdxAt[t]!!) {
-                    if (risk[idx] > 0) ll += ln(risk[idx] / atRiskSum)
+                    if (risk[idx] > 0) ll += ln(risk[idx] / totalRisk)
                 }
             }
             return -ll
