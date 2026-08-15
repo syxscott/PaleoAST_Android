@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: TPS + Newick 文件解析
+// ============================================================================
+// 数学: TPS = Rohlf 2004 格式; Newick = Felsenstein 1985
+// 文献: Rohlf 2004; Felsenstein 1985
+// 验证: vs R geomorph::readland.tps / ape::read.tree, 1e-9
+// 局限: TPS 不支持 IMAGE=base64 内嵌; 不支持曲线 / 3D 标记
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import java.io.BufferedReader

@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: Cox 比例风险回归 (Breslow 偏似然 + 数值 Hessian SE)
+// ============================================================================
+// 数学: L(β) = Π [exp(β·x_i) / Σ_j∈R(t_i) exp(β·x_j)]; p-value from Wald
+// 文献: Cox 1972; Breslow 1974; Efron 1977 (ties)
+// 验证: vs R survival::coxph, 符号 + 0.1 容差 (Nelder-Mead 收敛)
+// 局限: 假设比例风险 (Schoenfeld 检验); tied 数据用 Efron 更准 (暂用 Breslow); monotone 数据 MLE 无界 (有边界)
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.exp

@@ -1,3 +1,13 @@
+// ============================================================================
+// ALGORITHM: PaleoError — 统一错误类型 (v1.1.0 工业级错误处理)
+// ============================================================================
+// 包含: PaleoError, InsufficientData, DimensionMismatch, SingularMatrix, NotConverged, ParseError, Unsupported, NumericalInstability ...
+// 数学: sealed class 错误类型 + i18nErrorKey + algorithm 字段
+// 文献: 工业级错误处理 best practice (Kotlin sealed class)
+// 验证: vs 各算法测试 (抛 PaleoError 时 catch 验证 i18nErrorKey)
+// 局限: 老算法继续 throw (不破坏 dispatch 层); 新算法可选用 Result<T>
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 /**

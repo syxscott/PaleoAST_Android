@@ -1,3 +1,13 @@
+// ============================================================================
+// ALGORITHM: GeoJsonParser — GeoJSON 解析 (RFC 7946, 化石产地坐标)
+// ============================================================================
+// 包含: GeoJsonParser, GeoJson, GeoFeature, GeoGeometry, GeoPoint
+// 数学: JSON 解析; Point/LineString/Polygon/GeometryCollection; properties 任意 JSON
+// 文献: RFC 7946; GeoJSON 2008 (旧 CRS)
+// 验证: vs geojsonlint / QGIS 导入, 1e-9
+// 局限: 旧 GeoJSON 2008 CRS 仅保留为原始 string; 不做坐标转换
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 /**

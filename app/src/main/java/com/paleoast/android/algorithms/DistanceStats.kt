@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: ANOSIM + PERMANOVA + SIMPER + Beta diversity
+// ============================================================================
+// 数学: ANOSIM R = (r̄_B - r̄_W)/(N(N-1)/4); PERMANOVA pseudo-F = SS_A/SS_W
+// 文献: Clarke 1993; Anderson 2001; Clarke & Warwick 2001
+// 验证: vs R vegan::anosim / permanova / simper, 1e-9 (R 部分已实现)
+// 局限: ANOSIM 仅 R 值差异; PERMANOVA 对 dispersion 敏感 (Anderson 2006); 平衡组最优
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.abs

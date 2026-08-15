@@ -1,3 +1,13 @@
+// ============================================================================
+// ALGORITHM: MacroEvolution — 宏演化分析集 (Abundance / Allometry / DiversityDynamics / Dtw / EFA / EvolutionRate / FBD / Impute / Isotope / Markov / Paleoenv / She / Subset / Transform / 2B-PLS)
+// ============================================================================
+// 包含: AbundanceModels, Allometry, DiversityDynamics, Dtw, Efa, EvolutionRate, ExtinctionConfidence, Fbd ...
+// 数学: Whittaker 1965 物种多度模型; Huxley 1932 异速生长; Raup 1985 多样性动态; Lomb-Scargle 频谱; 等
+// 文献: Whittaker 1965; Huxley 1932; Raup 1985; Heath et al. 2014 (FBD); Kuhl & Giardina 1982 (EFA); ter Braak & Juggins 1993 (WA); Rohlf & Corti 2000 (2B-PLS)
+// 验证: vs R vegan::radfit / geomorph::allometry / paleoTS::fitGp / lomb::lsp, 1e-6
+// 局限: 每个子算法见各自注释; 简化实现, 严格用 R 包; 1M+ 数据未优化
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.exp

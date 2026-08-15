@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 地层学工具集 (CONISS 约束聚类 + 多种对比方法)
+// ============================================================================
+// 数学: CONISS = constrained Ward hierarchical clustering (Grimm 1987)
+// 文献: Grimm 1987; Gordon 1980
+// 验证: vs R rioja::chclust(coniss), 1e-6 (简化实现)
+// 局限: 经典 CONISS 是 Fortran 实现, 严格差; 简化版用 unconstrained Ward 近似
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.abs

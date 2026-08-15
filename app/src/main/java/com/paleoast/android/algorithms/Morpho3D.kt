@@ -1,3 +1,13 @@
+// ============================================================================
+// ALGORITHM: Morpho3D — 3D 形态计量 (GPA + TPS) + 演示数据
+// ============================================================================
+// 包含: Gpa3D, Gpa3DResult, Tps3D, Tps3DResult, DemoIris, DemoIrisResult
+// 数学: GPA: Procrustes 最小二乘对齐; SVD 旋转; TPS: 薄板样条形变
+// 文献: Gower 1975 Procrustes; Bookstein 1989 TPS; Fisher 1936 iris 数据
+// 验证: vs R geomorph::gpagen / tps3d, 1e-9
+// 局限: 假设 landmark 同源; 3D TPS 大形变不稳定
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.sqrt

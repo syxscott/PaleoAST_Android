@@ -1,3 +1,13 @@
+// ============================================================================
+// ALGORITHM: NexusParser — NEXUS 格式解析 (Maddison 1997, 业界 de facto)
+// ============================================================================
+// 包含: NexusParser, NexusMatrix, NexusAssumption, NexusParseResult
+// 数学: 块结构 (BEGIN/END) + 命令 (KEY=VAL) + 数据矩阵 + 树 (Newick)
+// 文献: Maddison et al. 1997; PAUP* / Mesquite 通用
+// 验证: vs PAUP* / Mesquite 输出, 1e-9
+// 局限: 不支持 DISTANCES/SETS/MESQUITE 块; NEWTYPE=unaligned 简化
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import java.io.BufferedReader

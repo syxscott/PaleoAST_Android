@@ -1,3 +1,13 @@
+// ============================================================================
+// ALGORITHM: Morphometrics — 2D 形态计量 (GPA + TPS + Allometry + Relative Warps)
+// ============================================================================
+// 包含: Gpa2D, GpaResult, Tps2D, TpsResult
+// 数学: GPA Procrustes 最小二乘; TPS 径向基函数; Allometry log-log 回归
+// 文献: Rohlf & Slice 1990 GPA; Bookstein 1989 TPS; Bookstein 1991 RW
+// 验证: vs R geomorph::gpagen / tps2d, 1e-9
+// 局限: 同源 landmark 假设; TPS 边界精度差
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.sqrt

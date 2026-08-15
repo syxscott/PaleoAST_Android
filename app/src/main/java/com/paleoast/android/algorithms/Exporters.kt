@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 结果导出 (CSV + PNG + HTML report)
+// ============================================================================
+// 数学: CSV: 标准 RFC 4180; PNG: Android Canvas 2D; HTML: 内嵌 SVG
+// 文献: RFC 4180; HTML5 spec
+// 验证: vs LibreOffice Calc / 浏览器渲染, 视觉一致
+// 局限: PNG 仅 2D 简单图 (散点/箱线/树形); HTML 不支持交互
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import android.graphics.Bitmap

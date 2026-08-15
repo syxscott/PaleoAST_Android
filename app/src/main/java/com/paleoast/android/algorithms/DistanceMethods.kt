@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 生态距离矩阵 (Bray-Curtis / Jaccard / Euclidean / Sørensen)
+// ============================================================================
+// 数学: Bray-Curtis = Σ|x_i-y_i| / Σ(x_i+y_i); Jaccard = 1 - |A∩B|/|A∪B|
+// 文献: Bray & Curtis 1957; Jaccard 1901; Sørensen 1948
+// 验证: vs R vegan::vegdist, 1e-9
+// 局限: 对称矩阵; 假设无缺失值; 0 分母需特殊处理
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.sqrt

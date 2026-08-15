@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 层次聚类 (Ward / Average / Complete / Single) + K-means
+// ============================================================================
+// 数学: Ward: 合并后 SSE 增量最小; K-means: Lloyd 迭代
+// 文献: Ward 1963; Lloyd 1982; Hartigan & Wong 1979
+// 验证: vs R stats::hclust, 1e-9
+// 局限: K-means 局部最优, 多次重启; Ward 仅适用欧氏距离
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.abs

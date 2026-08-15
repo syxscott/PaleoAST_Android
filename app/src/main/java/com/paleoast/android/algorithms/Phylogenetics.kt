@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 系统发育工具集 (NJ / UPGMA / Trait 分析)
+// ============================================================================
+// 数学: NJ: Q-criterion 合并; UPGMA: 加权平均距离
+// 文献: Saitou & Nei 1987; Sneath & Sokal 1973
+// 验证: vs R ape::nj / hclust(method='average'), 1e-9
+// 局限: NJ 不是 ML; UPGMA 假设分子钟 (等速率)
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.sqrt

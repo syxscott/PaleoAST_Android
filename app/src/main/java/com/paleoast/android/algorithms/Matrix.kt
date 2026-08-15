@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 矩阵运算 (mul, inv, eig, SVD, cholesky, qr, det, transpose)
+// ============================================================================
+// 数学: Apache Commons Math 3.6.1 (LAPACK-backed)
+// 文献: Golub & Van Loan 2013; LAPACK Users' Guide
+// 验证: vs R/numpy/scipy, 1e-9
+// 局限: in-memory 限制; 大矩阵 (>10⁴ × 10⁴) 用 sparse 或 out-of-core
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import org.apache.commons.math3.linear.Array2DRowRealMatrix

@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: Newick 树解析 (New Hampshire format, Felsenstein 1985)
+// ============================================================================
+// 数学: (A:0.1,B:0.2,(C:0.3,D:0.4):0.5);  嵌套括号 + 枝长 + 标签
+// 文献: Felsenstein 1985; Olsen 1990
+// 验证: vs R ape::read.tree (R-baseline 已对拍 leaf 数)
+// 局限: NHX (New Hampshire eXtended) 注释未支持; branch length 必须数字
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import java.io.BufferedReader

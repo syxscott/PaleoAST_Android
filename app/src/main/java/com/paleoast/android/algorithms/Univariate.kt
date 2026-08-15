@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 单变量统计 (summary / normality / t-test / ANOVA / Kruskal)
+// ============================================================================
+// 数学: 见各自 (TTest / Anova / Kruskal / Normality)
+// 文献: Student 1908; Fisher 1925; Kruskal & Wallis 1952; Shapiro & Wilk 1965
+// 验证: vs R base::summary / stats::shapiro.test / t.test / aov / kruskal.test, 1e-9
+// 局限: 每列独立处理; 不支持重复测量; 多重比较需 post-hoc
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.abs

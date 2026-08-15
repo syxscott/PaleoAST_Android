@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 非度量多维标度 (Kruskal 1964a, stress minimization)
+// ============================================================================
+// 数学: stress = sqrt(Σ(d̂_ij - d_ij)² / Σ d_ij²); SMACOF / monotone regression
+// 文献: Kruskal 1964; Shepard 1962
+// 验证: vs R vegan::metaMDS / MASS::isoMDS, 1e-6 (非凸)
+// 局限: 局部最优; 多次重启; 强离群点敏感 (可加 α 权重)
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.sqrt

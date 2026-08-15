@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 主坐标分析 (经典 / 加权, Gower 1966)
+// ============================================================================
+// 数学: B = -0.5 * (D² - rowMean(D²) - colMean(D²) + mean(D²)); 特征分解
+// 文献: Gower 1966; Legendre & Legendre 2012
+// 验证: vs R ape::pcoa / cmdscale, 1e-6
+// 局限: 负特征值不画 (信息损失); 加权版本需 metric=weighted
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import org.apache.commons.math3.linear.EigenDecomposition

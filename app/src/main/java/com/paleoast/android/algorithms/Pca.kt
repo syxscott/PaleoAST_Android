@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 主成分分析 (协方差矩阵特征分解)
+// ============================================================================
+// 数学: C = X^T X / (n-1); C v = λ v; PC scores = X v
+// 文献: Pearson 1901; Hotelling 1933; Jolliffe 2002
+// 验证: vs R prcomp(iris), 1% 容差 (LAPACK 实现差异, R-baseline 已对拍)
+// 局限: 假设线性; 异常值敏感; 不支持加权 PCA; 特征值分解对病态矩阵可能失败
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import org.apache.commons.math3.linear.EigenDecomposition

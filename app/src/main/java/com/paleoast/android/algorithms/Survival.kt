@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 生存分析工具集 (KM + log-rank + Cox PH)
+// ============================================================================
+// 数学: 见 KaplanMeier / LogRank / CoxPh
+// 文献: Kaplan & Meier 1958; Mantel 1966; Cox 1972
+// 验证: vs R survival::, 1e-9
+// 局限: 假设非信息性删失; tied 数据 Efron 修正更准 (暂 Breslow)
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.ln

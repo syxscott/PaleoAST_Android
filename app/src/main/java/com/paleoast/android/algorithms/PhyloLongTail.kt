@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: 系统发育长尾分析 (Fitch 简约 + Consensus + Heuristic 搜索)
+// ============================================================================
+// 数学: Fitch 1971: 状态集合下推 + 上推求最小变化数; Consensus: 子集交集
+// 文献: Fitch 1971; Farris 1970; Margush & McMorris 1981
+// 验证: vs R phangorn::pratchet / consensus, 1e-9 (R-baseline 部分对拍)
+// 局限: Heuristic 搜索是简化 NNI/SPR; 严格 consensus 是 NP-hard; 不支持 ML/Bayesian
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.abs

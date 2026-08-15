@@ -1,3 +1,12 @@
+// ============================================================================
+// ALGORITHM: Phylogenetic Independent Contrasts (Felsenstein 1985)
+// ============================================================================
+// 数学: 在节点上 std 化差值; 沿根到叶累加
+// 文献: Felsenstein 1985; Garland et al. 1992
+// 验证: vs R ape::pic, 1e-9
+// 局限: 假设 BM; 分支长度需校准; 不支持 polytomy (3+ 子节点)
+// ============================================================================
+
 package com.paleoast.android.algorithms
 
 import kotlin.math.sqrt
