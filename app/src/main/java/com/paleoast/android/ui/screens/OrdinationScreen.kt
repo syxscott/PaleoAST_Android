@@ -56,6 +56,8 @@ import com.paleoast.android.data.NMDSResult
 import com.paleoast.android.data.PCAResult
 import com.paleoast.android.data.PCoAResult
 import com.paleoast.android.ui.components.AnalysisResultWrapper
+import com.paleoast.android.ui.components.Biplot
+import com.paleoast.android.ui.components.BiplotData
 import com.paleoast.android.ui.components.EmptyState
 import com.paleoast.android.ui.components.ErrorCard
 import com.paleoast.android.ui.components.LoadingState
@@ -161,6 +163,7 @@ private fun PCATab() {
     val pcaResultTitle = stringResource(R.string.ord_pca_result)
     val pcaSubtitleFmt = stringResource(R.string.ord_pca_subtitle_format)
     val biplotLabel = stringResource(R.string.ord_biplot_loadings)
+    val pcaBiplotTitle = stringResource(R.string.ord_biplot_pca_title)
     val exportPngLabel = stringResource(R.string.ord_export_png)
     val exportPdfLabel = stringResource(R.string.ord_export_pdf)
     val loadingsTitleFmt = stringResource(R.string.ord_loadings_title_format)
@@ -224,12 +227,14 @@ private fun PCATab() {
                 result != null -> PCAResultView(
                     result = result!!,
                     rowLabels = data!!.rowLabels,
+                    colLabels = data!!.colLabels,
                     axis1Label = axis1Label,
                     axis2Label = axis2Label,
                     cumulativeLabel = cumulativeLabel,
                     pcaResultTitle = pcaResultTitle,
                     pcaSubtitleFmt = pcaSubtitleFmt,
                     biplotLabel = biplotLabel,
+                    pcaBiplotTitle = pcaBiplotTitle,
                     exportPngLabel = exportPngLabel,
                     exportPdfLabel = exportPdfLabel,
                     loadingsTitleFmt = loadingsTitleFmt,
@@ -249,12 +254,14 @@ private fun PCATab() {
 private fun PCAResultView(
     result: PCAResult,
     rowLabels: List<String>,
+    colLabels: List<String>,
     axis1Label: String,
     axis2Label: String,
     cumulativeLabel: String,
     pcaResultTitle: String,
     pcaSubtitleFmt: String,
     biplotLabel: String,
+    pcaBiplotTitle: String,
     exportPngLabel: String,
     exportPdfLabel: String,
     loadingsTitleFmt: String,
@@ -271,12 +278,31 @@ private fun PCAResultView(
     // 自动按 rowLabels 推断 groups (前缀匹配, 例如 "setosa_0" → "setosa")
     val groups = rowLabels.map { it.substringBeforeLast("_", it) }
     val groupSet = groups.distinct().sorted()
-    val groupIndex: (String) -> Int = { name -> groupSet.indexOf(name) }
-    val groupIdx = groups.map(groupIndex)
 
     val ctx = LocalContext.current
     val plotLayer = rememberPlotGraphicsLayer()
     val pngScope = rememberCoroutineScope()
+
+    // v1.6.0+: BiplotData — 散点 (scores) + 加载箭头 (loadings) + 组着色
+    val biplotScores: List<Pair<Double, Double>> = r.scores.map { row ->
+        (row.getOrNull(0) ?: 0.0) to (row.getOrNull(1) ?: 0.0)
+    }
+    val biplotLoadings: List<Pair<Pair<Double, Double>, String>> =
+        if (r.loadings.size >= 2 && r.loadings[0].isNotEmpty()) {
+            val nFeatures = r.loadings[0].size
+            (0 until nFeatures).map { i ->
+                val lx = r.loadings[0].getOrNull(i) ?: 0.0
+                val ly = r.loadings[1].getOrNull(i) ?: 0.0
+                val label = colLabels.getOrNull(i) ?: "f${i + 1}"
+                (lx to ly) to label
+            }
+        } else emptyList()
+    val biplotData = BiplotData(
+        title = pcaBiplotTitle,
+        scores = biplotScores,
+        loadings = biplotLoadings,
+        groupLabels = groups,
+    )
 
     AnalysisResultWrapper(
         title = pcaResultTitle,
@@ -292,16 +318,9 @@ private fun PCAResultView(
                 plotLayer.record { this@drawWithContent }
             }
         ) {
-            ScatterPlot(
-                points = r.scores.map { it.take(2) },
-                labels = r.rowLabels.ifEmpty { rowLabels },
-                groups = groupIdx,
-                groupNames = groupSet,
-                xLabel = axis1Label,
-                yLabel = axis2Label,
-                title = biplotLabel,
-                showEllipses = true,
-                showLabels = true,
+            Biplot(
+                data = biplotData,
+                modifier = Modifier.fillMaxSize(),
                 contentDesc = "Biplot: $axis1Label vs $axis2Label, ${r.scores.size} samples across ${groupSet.size} groups",
             )
         }
@@ -394,7 +413,7 @@ private fun PCoATab() {
     val distanceNameLabel = stringResource(R.string.ord_distance)
     val pcoaResultTitle = stringResource(R.string.ord_pcoa_result)
     val pcoaSubtitleFmt = stringResource(R.string.ord_pcoa_subtitle_format)
-    val pcoaPlotTitle = stringResource(R.string.ord_pcoa_plot)
+    val pcoaBiplotTitle = stringResource(R.string.ord_biplot_pcoa_title)
     var showHeatmap by remember { mutableStateOf(false) }
     val showHeatmapLabel = stringResource(R.string.ord_show_heatmap)
     val hideHeatmapLabel = stringResource(R.string.ord_hide_heatmap)
@@ -453,7 +472,16 @@ private fun PCoATab() {
                     )
                     val groups = data!!.rowLabels.map { it.substringBeforeLast("_", it) }
                     val groupSet = groups.distinct().sorted()
-                    val groupIdx = groups.map { groupSet.indexOf(it) }
+                    // v1.6.0+: BiplotData — PCoA 没有 loadings 概念, 仅散点 + 组着色
+                    val biplotScores: List<Pair<Double, Double>> = r.coordinates.map { row ->
+                        (row.getOrNull(0) ?: 0.0) to (row.getOrNull(1) ?: 0.0)
+                    }
+                    val biplotData = BiplotData(
+                        title = pcoaBiplotTitle,
+                        scores = biplotScores,
+                        loadings = emptyList(),
+                        groupLabels = groups,
+                    )
                     AnalysisResultWrapper(
                         title = pcoaResultTitle,
                         subtitle = pcoaSubtitleFmt.format(r.coordinates.size, r.distanceMetric),
@@ -477,16 +505,10 @@ private fun PCoATab() {
                                 modifier = Modifier.fillMaxSize().height(420.dp),
                             )
                         } else {
-                            ScatterPlot(
-                                points = r.coordinates,
-                                labels = r.rowLabels.ifEmpty { data!!.rowLabels },
-                                groups = groupIdx,
-                                groupNames = groupSet,
-                                xLabel = axis1Label,
-                                yLabel = axis2Label,
-                                title = pcoaPlotTitle,
-                                showEllipses = true,
-                                showLabels = true,
+                            Biplot(
+                                data = biplotData,
+                                modifier = Modifier.fillMaxSize(),
+                                contentDesc = "PCoA biplot: $axis1Label vs $axis2Label, ${r.coordinates.size} samples across ${groupSet.size} groups",
                             )
                         }
                     }
