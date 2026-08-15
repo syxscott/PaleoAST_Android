@@ -40,17 +40,25 @@ sealed class PaleoError(
     val i18nErrorKey: String,
     message: String,
     cause: Throwable? = null,
-) : RuntimeException(message, cause) {
+) : RuntimeException(message) {
+    // 注意: 不调 `RuntimeException(message, cause)` — 那会把 cause 字段设成 null
+    // (若 cause=null), 后续 initCause 会因 "Can't overwrite cause" 失败.
+    // 改用 `RuntimeException(message)` 保留 self-referential 状态, 再 initCause 设置 cause.
+    init {
+        if (cause != null) initCause(cause)
+    }
 
     /** 输入数据不足 (空 / 行数 < 2 / 唯一组 < 2) */
     class InsufficientData(
         algorithm: String,
         val required: Int,
         val actual: Int,
+        cause: Throwable? = null,
     ) : PaleoError(
         algorithm = algorithm,
         i18nErrorKey = "err_insufficient_data",
         message = "$algorithm: 需要至少 $required 个样本, 实际 $actual",
+        cause = cause,
     )
 
     /** 数据维度不匹配 (列数不一致 / 协变量长度不等) */
@@ -161,7 +169,7 @@ inline fun <T> paleoRun(algorithm: String, block: () -> T): Result<T> = try {
 } catch (e: PaleoError) {
     Result.failure(e)
 } catch (e: IllegalArgumentException) {
-    Result.failure(PaleoError.InsufficientData(algorithm, 0, 0).also { it.initCause(e) })
+    Result.failure(PaleoError.InsufficientData(algorithm, 0, 0, cause = e))
 } catch (e: Throwable) {
     Result.failure(PaleoError.Unexpected(algorithm, e))
 }
