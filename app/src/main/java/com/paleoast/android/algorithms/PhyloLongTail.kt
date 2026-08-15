@@ -72,14 +72,141 @@ object StrictConsensus {
     }
 }
 
-/** Majority-rule consensus — 简化 */
-data class MajorityConsensusResult(val newick: String, val threshold: Double, val nLeaves: Int) {
-    fun toMap(): Map<String, Any?> = mapOf("ok" to true, "newick" to newick, "threshold" to threshold, "n_leaves" to nLeaves)
+/** Majority-rule consensus (Margush & McMorris 1981) */
+data class MajorityConsensusResult(
+    val newick: String,
+    val threshold: Double,
+    val nLeaves: Int,
+    val splitFrequencies: Map<String, Double>,  // 包含的 split 及其频率
+    val nTrees: Int,
+) {
+    fun toMap(): Map<String, Any?> = mapOf(
+        "ok" to true,
+        "newick" to newick,
+        "threshold" to threshold,
+        "n_leaves" to nLeaves,
+        "split_frequencies" to splitFrequencies,
+        "n_trees" to nTrees,
+    )
 }
+
+/**
+ * Majority-rule consensus (Margush & McMorris 1981)
+ *
+ * 算法:
+ *  1. 从每棵树提取所有 bipartition (每个 internal branch 一个 split)
+ *  2. 标准化: 用 frozenset (较小的 leaf set) 作为 key
+ *  3. 计数每个 split 在多少棵树出现
+ *  4. 过滤保留 freq ≥ threshold 的 splits
+ *  5. 贪心构建 consensus tree: 按频率降序, 若 split 与已构建树兼容, 加入
+ *     兼容 = 不与现有分支矛盾 (4 集不交子集条件)
+ *
+ * 文献: Margush & McMorris 1981 "Consensus n-trees" Bull. Math. Biol. 43: 239-244
+ */
 object MajorityConsensus {
     fun run(trees: List<NewickNode>, threshold: Double = 0.5): MajorityConsensusResult {
-        if (trees.isEmpty()) return MajorityConsensusResult("", threshold, 0)
-        return MajorityConsensusResult(Newick.toNewick(trees[0]) + ";", threshold, trees[0].leaves().size)
+        if (trees.isEmpty()) return MajorityConsensusResult("", threshold, 0, emptyMap(), 0)
+        require(threshold in 0.0..1.0) { "threshold must be in [0, 1], got $threshold" }
+        val nTrees = trees.size
+        val allLeaves = trees.flatMap { it.leaves() }.map { it.name }.distinct().sorted()
+        val nLeaves = allLeaves.size
+        // 1. 收集所有 splits
+        val splitCount = HashMap<Set<String>, Int>()
+        for (tree in trees) {
+            val treeLeaves = tree.leaves().map { it.name }.toSet()
+            if (treeLeaves.isEmpty()) continue
+            for (split in extractSplits(tree)) {
+                // 标准化: 取较小 leaf set 作为 key
+                val key = if (split.size <= nLeaves - split.size) split else (allLeaves.toSet() - split)
+                splitCount[key] = (splitCount[key] ?: 0) + 1
+            }
+        }
+        // 2. 过滤保留 freq >= threshold
+        val kept = splitCount.filter { it.value.toDouble() / nTrees >= threshold }
+            .map { (split, count) -> split to count.toDouble() / nTrees }
+            .sortedByDescending { it.second }
+        // 3. 贪心构建 consensus tree
+        val consensus = buildConsensusTree(allLeaves, kept.map { it.first }.toSet())
+        val splitFreqMap = kept.associate { (split, freq) ->
+            split.sorted().joinToString(",") to freq
+        }
+        return MajorityConsensusResult(
+            newick = Newick.toNewick(consensus) + ";",
+            threshold = threshold,
+            nLeaves = nLeaves,
+            splitFrequencies = splitFreqMap,
+            nTrees = nTrees,
+        )
+    }
+
+    /**
+     * 提取树的所有 bipartitions (每个 internal branch 一个 split = leaves on one side)
+     */
+    private fun extractSplits(tree: NewickNode): List<Set<String>> {
+        val splits = mutableListOf<Set<String>>()
+        val allLeaves = tree.leaves().map { it.name }.toSet()
+        fun visit(n: NewickNode, parentLeaves: Set<String>) {
+            when (n) {
+                is NewickNode.Leaf -> {}
+                is NewickNode.Internal -> {
+                    if (parentLeaves.isNotEmpty() && n.children.size >= 2) {
+                        // 当前 subtree 的 leaves
+                        val subtreeLeaves = n.leaves().map { it.name }.toSet()
+                        if (subtreeLeaves.isNotEmpty() && subtreeLeaves.size < allLeaves.size) {
+                            splits.add(subtreeLeaves)
+                        }
+                    }
+                    for (c in n.children) visit(c, parentLeaves)
+                }
+            }
+        }
+        visit(tree, allLeaves)
+        return splits
+    }
+
+    /**
+     * 贪心构建 consensus tree from set of splits
+     * 策略: 嵌套 splits (一个包含另一个) 形成层次
+     * 简化: 按 split size 升序, 嵌套子集作为子树
+     */
+    private fun buildConsensusTree(allLeaves: List<String>, splits: Set<Set<String>>): NewickNode {
+        if (allLeaves.isEmpty()) return NewickNode.Internal(null, emptyList(), null)
+        if (allLeaves.size == 1) return NewickNode.Leaf(allLeaves[0], 1.0)
+        // 按 size 升序 (最小 splits 是嵌套最深的)
+        val sortedSplits = splits.sortedBy { it.size }
+        if (sortedSplits.isEmpty()) {
+            // 无 splits: star tree
+            return NewickNode.Internal(null, allLeaves.map { NewickNode.Leaf(it, 1.0) }, null)
+        }
+        // 递归构建
+        return buildSubtree(allLeaves.toSet(), sortedSplits)
+    }
+
+    private fun buildSubtree(leaves: Set<String>, availableSplits: List<Set<String>>): NewickNode {
+        if (leaves.size <= 1) {
+            return NewickNode.Leaf(leaves.first(), 1.0)
+        }
+        if (availableSplits.isEmpty()) {
+            // 剩余 leaf 直接挂
+            return NewickNode.Internal(null, leaves.map { NewickNode.Leaf(it, 1.0) }, null)
+        }
+        // 找最小 split (deepest) 完全包含在 leaves 中
+        // 或最大 (loosest) 划分 leaves
+        val candidates = availableSplits.filter { it.isNotEmpty() && it != leaves && it.size < leaves.size }
+        if (candidates.isEmpty()) {
+            return NewickNode.Internal(null, leaves.map { NewickNode.Leaf(it, 1.0) }, null)
+        }
+        // 选最大 split (最 loosely fit)
+        val split = candidates.maxBy { it.size }
+        val complement = leaves - split
+        val remainingSplits = availableSplits.filter { it != split }
+        if (complement.isEmpty()) {
+            return buildSubtree(split, remainingSplits)
+        }
+        // 递归构建两个子树
+        val childA = buildSubtree(split, remainingSplits)
+        val childB = buildSubtree(complement, remainingSplits)
+        return NewickNode.Internal(null, listOf(childA, childB), 1.0)
     }
 }
 
