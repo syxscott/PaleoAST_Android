@@ -53,8 +53,8 @@ object Cca {
         val sxy = crossCov(xc, yc)
         val syx = transposeMatrix(sxy)
         // 求解 Sxx^-1 · Sxy · Syy^-1 · Syx
-        val sxxInv = invert(sxx)
-        val syyInv = invert(syy)
+        val sxxInv = invertRidge(sxx)
+        val syyInv = invertRidge(syy)
         val mid = multiply(multiply(sxxInv, sxy), syyInv)
         val m = multiply(mid, syx)  // p × p 矩阵
         // 特征分解, 取 top nc
@@ -62,7 +62,12 @@ object Cca {
         val eigAll = ed.realEigenvalues
         val sortedIdx = (0 until eigAll.size).sortedByDescending { eigAll[it] }.take(nc)
         val corrs = sortedIdx.map { sqrt(kotlin.math.abs(eigAll[it])) }
-        val xLoadings = Array(nc) { i -> DoubleArray(p) { j -> ed.getEigenvector(sortedIdx[i]).getEntry(j) } }
+        val xLoadingsRaw = Array(nc) { i -> DoubleArray(p) { j -> ed.getEigenvector(sortedIdx[i]).getEntry(j) } }
+        // 显式归一化: EigenDecomposition 应返回单位向量, 但显式做更稳
+        val xLoadings = xLoadingsRaw.map { v ->
+            val n = sqrt(v.sumOf { it * it }).coerceAtLeast(1e-12)
+            v.map { it / n }
+        }
         // y_loadings = (Syy^-1 · Syx · x_loadings) / corr
         val yLoadings = Array(nc) { i ->
             val corr = corrs[i].coerceAtLeast(1e-12)
@@ -184,6 +189,13 @@ object Cca {
         val inv = Array(n) { DoubleArray(n) }
         for (i in 0 until n) for (j in 0 until n) inv[i][j] = aug[i][n + j] / aug[i][i]
         return inv
+    }
+
+    /** Ridge-regularized 矩阵求逆: (M + λI)^-1, 用于可能奇异的协方差 (CCA 在小样本 / 共线时) */
+    private fun invertRidge(m: Array<DoubleArray>, lambda: Double = 1e-6): Array<DoubleArray> {
+        val n = m.size
+        val reg = Array(n) { i -> m[i].copyOf().also { it[i] += lambda } }
+        return invert(reg)
     }
 }
 

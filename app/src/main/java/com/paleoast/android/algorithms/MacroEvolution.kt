@@ -83,20 +83,37 @@ object DiversityDynamics {
         val fitted: List<Double>
         when (model) {
             "logistic" -> {
-                // 简化: K = max(div), r = ln(K/D(0) / 1) / t
-                val K = diversities.max()
-                val D0 = diversities[0].coerceAtLeast(1e-6)
-                val tTotal = tNorm.last().coerceAtLeast(1e-6)
-                val r = ln(K / D0 - 1) / tTotal
-                // fitted = K / (1 + (K/D0 - 1) exp(-r t))
-                fitted = tNorm.map { t -> K / (1.0 + (K / D0 - 1) * exp(-r * t)) }
-                params = mapOf("K" to K, "r" to r, "D0" to D0)
+                // 真拟合: 网格搜 K (carrying capacity) + 最小二乘 r
+                // D(t) = K / (1 + ((K-D0)/D0) · exp(-r·t))
+                val dMax = diversities.max()
+                val d0Init = diversities[0].coerceAtLeast(1e-6)
+                val KCandidates = listOf(dMax, 1.2 * dMax, 1.5 * dMax, 2.0 * dMax, 3.0 * dMax, 5.0 * dMax, 10.0 * dMax)
+                val rCandidates = listOf(0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 3.0)
+                var bestK = KCandidates[0]
+                var bestR = 0.5
+                var bestSSE = Double.POSITIVE_INFINITY
+                for (K in KCandidates) {
+                    for (r in rCandidates) {
+                        val pred = tNorm.map { t -> K / (1.0 + (K / d0Init - 1.0) * exp(-r * t)) }
+                        val sse = pred.zip(diversities).sumOf { (p, d) -> (p - d) * (p - d) }
+                        if (sse < bestSSE) { bestSSE = sse; bestK = K; bestR = r }
+                    }
+                }
+                fitted = tNorm.map { t -> bestK / (1.0 + (bestK / d0Init - 1.0) * exp(-bestR * t)) }
+                params = mapOf("K" to bestK, "r" to bestR, "D0" to d0Init)
             }
             "exponential" -> {
-                val D0 = diversities[0].coerceAtLeast(1e-6)
-                val DEnd = diversities.last().coerceAtLeast(1e-6)
-                val tTotal = tNorm.last().coerceAtLeast(1e-6)
-                val r = ln(DEnd / D0) / tTotal
+                // 真最小二乘: log(D) = log(D0) + r·t, 线性回归
+                val logD = diversities.map { ln(it.coerceAtLeast(1e-12)) }
+                val tMean = tNorm.average()
+                val ldMean = logD.average()
+                var num = 0.0; var den = 0.0
+                for (i in tNorm.indices) {
+                    val dt = tNorm[i] - tMean; val dl = logD[i] - ldMean
+                    num += dt * dl; den += dt * dt
+                }
+                val r = if (den > 1e-12) num / den else 0.0
+                val D0 = exp(ldMean - r * tMean).coerceAtLeast(1e-6)
                 fitted = tNorm.map { t -> D0 * exp(r * t) }
                 params = mapOf("D0" to D0, "r" to r)
             }

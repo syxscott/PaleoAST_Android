@@ -36,7 +36,8 @@ class Morpho3DTest {
     @Test
     fun gpa3D_invalid_dim_throws() {
         try {
-            Gpa3D.run(listOf(listOf(1.0, 2.0, 3.0)))
+            // p=4 不是 3 的倍数, 应当抛异常
+            Gpa3D.run(listOf(listOf(1.0, 2.0, 3.0, 4.0)))
             assertTrue("should have thrown", false)
         } catch (e: IllegalArgumentException) {
             assertTrue(e.message!!.contains("configs3d must be 3*k"))

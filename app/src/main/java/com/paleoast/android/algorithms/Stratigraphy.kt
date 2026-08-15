@@ -241,7 +241,11 @@ object StratCorrelation {
             }
             val corr = if (denA > 0 && denB > 0) num / sqrt(denA * denB) else 0.0
             corrs.add(corr)
-            if (corr > bestCorr) { bestCorr = corr; bestShift = shift }
+            // tie 时: 1) 优先 corr 更大  2) 优先 |shift| 更小 (shift=0 最优)  3) 优先 shift < 0 (数据早于)
+            val better = corr > bestCorr + 1e-12 ||
+                (kotlin.math.abs(corr - bestCorr) < 1e-12 && kotlin.math.abs(shift) < kotlin.math.abs(bestShift)) ||
+                (kotlin.math.abs(corr - bestCorr) < 1e-12 && kotlin.math.abs(shift) == kotlin.math.abs(bestShift) && shift < bestShift)
+            if (better) { bestCorr = corr; bestShift = shift }
         }
         return CorrelationResult(bestShift, bestCorr, corrs)
     }

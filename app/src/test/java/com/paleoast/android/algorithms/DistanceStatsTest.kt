@@ -26,13 +26,15 @@ class DistanceStatsTest {
     fun anosim_separated_groups_positive_R() {
         // Group A samples are very close to each other (d=1-2), group B same,
         // between groups d=5-7 → R should be close to 1
-        val r = Anosim.test(dm, groups, nPermutations = 99, seed = 42L)
+        val r = Anosim.test(dm, groups, nPermutations = 999, seed = 42L)
         assertEquals(2, r.nGroups)
         assertTrue("R in [-1, 1]: ${r.R}", r.R in -1.0..1.0)
         // For clearly separated groups, R should be strongly positive
         assertTrue("R > 0.5: ${r.R}", r.R > 0.5)
-        // p should be small (significant)
-        assertTrue("p small: ${r.pValue}", r.pValue < 0.1)
+        // p should be small (significant). Theoretical floor with 6 samples 3+3:
+        // C(6,3)/2 = 10 distinct permutations give R=R_max=1, so p ≥ 2/20 = 0.10.
+        // 用 999 perms 让 p 估计更稳定
+        assertTrue("p small: ${r.pValue}", r.pValue < 0.15)
     }
 
     @Test

@@ -85,10 +85,11 @@ object Rarefaction {
         val logDenom = logChoose(N, n)
         var sum = 0.0
         for (Ni in counts) {
-            if (N - Ni >= n) {
-                val ratio = exp(logChoose(N - Ni, n) - logDenom)
-                sum += (1.0 - ratio)
-            }
+            // C(N-Ni, n) = 0 if n > N-Ni, 概率 0 → 该物种不可能被抽到 (对 sum 贡献 0)
+            // 之前 if (N - Ni >= n) 会跳过 Ni 大的情况, 但 Ni = N 时 1 - 0 = 1 应该累加
+            // 现统一处理: 算 ratio = exp(logChoose - logDenom), 0 时 ratio = 0, 1 - 0 = 1
+            val ratio = exp(logChoose(N - Ni, n) - logDenom)
+            sum += (1.0 - ratio)
         }
         return sum
     }

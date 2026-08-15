@@ -56,7 +56,9 @@ object Anosim {
             val total = n * (n - 1) / 2.0
             val meanW = if (nW > 0) rW / nW else 0.0
             val meanB = if (nB > 0) rB / nB else 0.0
-            return (meanB - meanW) / (total / 4.0)
+            // R = (r_B - r_W) / (N(N-1)/4) — Clarke 1993 标准, 范围 [-1, 1]
+            // 之前 / (total / 4.0) = / (N(N-1)/8) 错 2x, R 会越界
+            return (meanB - meanW) / (total / 2.0)
         }
         val R = computeR(groups)
         val rng = java.util.Random(seed)

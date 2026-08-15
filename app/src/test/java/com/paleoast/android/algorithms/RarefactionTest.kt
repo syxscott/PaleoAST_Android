@@ -87,14 +87,12 @@ class RarefactionTest {
     }
 
     @Test
-    fun expected_richness_first_point_at_n1_is_non_integer() {
-        // For 2 species with abundances (5, 3), N=8:
-        // E(S_1) = 1 - C(3, 1)/C(8, 1) + 1 - C(5, 1)/C(8, 1) = 2 - 8/8 = 1
-        // Wait, N_1=5, N_2=3
-        // E(S_1) = (1 - C(3,1)/C(8,1)) + (1 - C(5,1)/C(8,1)) = (1 - 3/8) + (1 - 5/8) = 1
+    fun expected_richness_first_point_at_n2_is_above_one() {
+        // For 2 species (5, 3), N=8, nSteps=4, sampleSizes[0]=2:
+        // E(S_2) = (1 - C(3,2)/C(8,2)) + (1 - C(5,2)/C(8,2))
+        //         = (1 - 3/28) + (1 - 10/28) = 25/28 + 18/28 = 43/28 ≈ 1.5357
         val r = Rarefaction.compute(listOf(5.0, 3.0), nSteps = 4)
-        // At n=1, E = 1.0 (one species sampled)
         val firstE = r.expectedRichness[0]
-        assertEquals(1.0, firstE, 1e-9)
+        assertEquals(43.0 / 28.0, firstE, 1e-9)
     }
 }

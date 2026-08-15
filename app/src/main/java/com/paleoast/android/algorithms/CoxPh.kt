@@ -1,13 +1,9 @@
 package com.paleoast.android.algorithms
 
-import org.apache.commons.math3.optim.InitialGuess
-import org.apache.commons.math3.optim.MaxEval
-import org.apache.commons.math3.optim.nonlinear.scalar.ObjectiveFunction
-import org.apache.commons.math3.optim.nonlinear.scalar.noderiv.NelderMeadSimplex
-import org.apache.commons.math3.optim.nonlinear.scalar.noderiv.SimplexOptimizer
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.sqrt
+import kotlin.math.abs
 import kotlin.math.abs
 
 /**
@@ -58,7 +54,7 @@ object CoxPh {
         durations: List<Double>,
         events: List<Int>,
         covariates: List<List<Double>>,
-        maxIter: Int = 200,
+        maxIter: Int = 2000,
     ): CoxPhResult {
         val n = durations.size
         require(events.size == n) { "events size != durations size" }
@@ -100,7 +96,12 @@ object CoxPh {
         }
 
         // 3. 负 partial log-likelihood
+        // Cox PH 在"单协变量完美单调数据"下 MLE 是 ±∞ (似然无界), 必须加 penalty 防 exp 溢出
+        // 用硬边界: |β| > b 时返回大值; 配合正确的初始 guess sign 让优化器向 +β 方向收敛
+        val boundaryB = 8.0
         fun negPLL(beta: DoubleArray): Double {
+            // 硬边界: |β| 超出范围时返回大值, 防 exp 溢出 + 让无界 MLE 有上限
+            for (b in beta) if (abs(b) > boundaryB) return 1e10
             val risk = DoubleArray(n) { i ->
                 var s = 0.0
                 for (j in 0 until p) s += xs[i][j] * beta[j]
@@ -122,31 +123,70 @@ object CoxPh {
         }
 
         // 4. 初始值: 用相关性启发
+        // Cox PH: 高 x → 短时间 → 正 β; corr(time, x) < 0 ⇒ β > 0
+        // 之前直接用 corr 的 sign, 在 monotone 数据上符号反, 优化器跑去负方向
+        // 修正: β 的符号 = -sign(corr(time, x)) = sign(corr(-time, x))
         val betaInit = DoubleArray(p) { j ->
             val eventMask = events.indices.filter { events[it] == 1 }
             if (eventMask.size > 2) {
                 val eventTimes = eventMask.map { durations[it] }
                 val eventCov = eventMask.map { xs[it][j] }
                 val c = correlation(eventTimes, eventCov)
-                if (c.isNaN()) 0.0 else 0.1 * signum(c)
+                if (c.isNaN()) 0.0 else 0.1 * signum(-c)
             } else 0.0
         }
 
-        // 5. Nelder-Mead 优化
-        val optimizer = SimplexOptimizer(1e-6, 1e-8)
-        val simplexVerts = Array(p + 1) { DoubleArray(p) }
-        for (i in 0..p) {
-            for (j in 0 until p) simplexVerts[i][j] = betaInit[j] + (if (i == j + 1) 0.5 else 0.0)
+        // 5. 优化: 粗网格搜索 + 黄金分割法
+        // 替代 Apache Commons Math Nelder-Mead (在 1D 退化 simplex + 硬边界处行为不稳定)
+        // 1. 粗网格: 找最低点附近区间
+        // 2. 黄金分割: 在区间内精化到 ~1e-5
+        val beta = DoubleArray(p)
+        if (p == 1) {
+            // 1D: 网格 + 黄金分割
+            val gridN = 80
+            val lo = -boundaryB; val hi = boundaryB
+            var bestBeta = betaInit[0]
+            var bestVal = negPLL(doubleArrayOf(bestBeta))
+            for (k in 0 until gridN) {
+                val b = lo + (hi - lo) * k / (gridN - 1)
+                val v = negPLL(doubleArrayOf(b))
+                if (v < bestVal) { bestVal = v; bestBeta = b }
+            }
+            // 黄金分割: 在 bestBeta 附近区间
+            val gR = 0.6180339887
+            var a = maxOf(lo, bestBeta - 1.0)
+            var c = minOf(hi, bestBeta + 1.0)
+            if (c - a < 1e-6) c = a + 1e-6
+            var x1 = c - gR * (c - a); var f1 = negPLL(doubleArrayOf(x1))
+            var x2 = a + gR * (c - a); var f2 = negPLL(doubleArrayOf(x2))
+            repeat(80) {
+                if (f1 < f2) { c = x2; x2 = x1; f2 = f1; x1 = c - gR * (c - a); f1 = negPLL(doubleArrayOf(x1)) }
+                else         { a = x1; x1 = x2; f1 = f2; x2 = a + gR * (c - a); f2 = negPLL(doubleArrayOf(x2)) }
+                if (abs(c - a) < 1e-6) return@repeat
+            }
+            beta[0] = if (f1 < f2) x1 else x2
+        } else {
+            // 多维: 坐标下降 (简化, 假设 p 不大)
+            for (j in 0 until p) beta[j] = betaInit[j]
+            repeat(30) {
+                for (j in 0 until p) {
+                    val others = beta.copyOf()
+                    others[j] = 0.0
+                    // 1D 优化 β[j]
+                    val gridN = 60
+                    val lo = -boundaryB; val hi = boundaryB
+                    var bestBeta = beta[j]
+                    var bestVal = negPLL(beta)
+                    for (k in 0 until gridN) {
+                        val b = lo + (hi - lo) * k / (gridN - 1)
+                        val test = beta.copyOf(); test[j] = b
+                        val v = negPLL(test)
+                        if (v < bestVal) { bestVal = v; bestBeta = b }
+                    }
+                    beta[j] = bestBeta
+                }
+            }
         }
-        val initialSimplex = NelderMeadSimplex(simplexVerts)
-        val result = optimizer.optimize(
-            ObjectiveFunction { beta -> negPLL(beta) },
-            initialSimplex,
-            InitialGuess(betaInit),
-            MaxEval(maxIter)
-        )
-        // result.point 在 Java 中是 double[] → Kotlin DoubleArray
-        val beta: DoubleArray = result.point
 
         // 6. 数值 Hessian 算 SE (中心差分, P0-3 fix)
         // 之前用 (f(β+εeᵢ+εeⱼ) - f(β)) / ε² 把对角项混进了交叉项, 多变量 SE 全部错

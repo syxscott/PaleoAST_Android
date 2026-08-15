@@ -147,8 +147,8 @@ class BenchmarkTest {
             println("[BENCH-ERR] $op n=$size all runs failed")
             return -1L
         }
-        valid.sort()
-        val median = valid[valid.size / 2]
+        val sorted = valid.sorted()
+        val median = sorted[sorted.size / 2]
         results.add(BenchRow(op, size, median))
         println("[BENCH] $op n=$size median_ms=${"%.4f".format(median / 1_000_000.0)}")
         return median

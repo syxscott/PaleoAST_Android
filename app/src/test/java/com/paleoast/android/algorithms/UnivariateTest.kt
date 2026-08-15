@@ -41,11 +41,18 @@ class UnivariateTest {
     @Test
     fun summary_min_max_median() {
         val r = Univariate.summary(summaryData)
-        for (j in 0 until 3) {
-            assertEquals((j + 1).toDouble(), r.min[j], 0.0)
-            assertEquals(((j + 1) * 5).toDouble(), r.max[j], 0.0)
-            assertEquals(((j + 1) * 3).toDouble(), r.median[j], 0.0)
-        }
+        // column 0: data=[1,2,3,4,5], min=1, max=5, median=3
+        // column 1: data=[10,20,30,40,50], min=10, max=50, median=30
+        // column 2: data=[100,200,300,400,500], min=100, max=500, median=300
+        assertEquals(1.0, r.min[0], 0.0)
+        assertEquals(5.0, r.max[0], 0.0)
+        assertEquals(3.0, r.median[0], 0.0)
+        assertEquals(10.0, r.min[1], 0.0)
+        assertEquals(50.0, r.max[1], 0.0)
+        assertEquals(30.0, r.median[1], 0.0)
+        assertEquals(100.0, r.min[2], 0.0)
+        assertEquals(500.0, r.max[2], 0.0)
+        assertEquals(300.0, r.median[2], 0.0)
     }
 
     @Test

@@ -18,6 +18,7 @@ object Fitch {
         val leaves = tree.leaves()
         require(leaves.size == alignment.size)
         val scores = HashMap<NewickNode, Set<Char>>()
+        var changes = 0
         fun visit(n: NewickNode): Set<Char> {
             return when (n) {
                 is NewickNode.Leaf -> alignment[leaves.indexOfFirst { it.name == n.name }].toSet()
@@ -27,6 +28,8 @@ object Fitch {
                     val inter = cs[0].toMutableSet()
                     for (k in 1 until cs.size) inter.retainAll(cs[k])
                     if (inter.isNotEmpty()) { scores[n] = inter; return inter }
+                    // intersection 空: 一次平行同塑 (homoplasy) → score +1, 用 union
+                    changes++
                     val u = mutableSetOf<Char>()
                     for (s in cs) u.addAll(s)
                     scores[n] = u; return u
@@ -34,9 +37,8 @@ object Fitch {
             }
         }
         visit(tree)
-        val totalScore = scores.values.count { it.size == 1 }
         val reconstructed = scores.mapNotNull { (n, s) -> if (n is NewickNode.Internal && !n.name.isNullOrEmpty()) n.name to s.toString() else null }.toMap()
-        return FitchResult(totalScore, reconstructed)
+        return FitchResult(changes, reconstructed)
     }
 }
 

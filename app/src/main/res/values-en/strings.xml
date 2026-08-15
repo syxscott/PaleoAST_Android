@@ -384,6 +384,7 @@
     <string name="tab_phyloanova_run">Run Phylo ANOVA</string>
     <string name="tab_phyloanova_empty">Phylogenetic ANOVA — permutation test comparing group means</string>
     <string name="tab_phyloanova_loading">Running Phylo ANOVA permutations…</string>
+    <string name="tab_phyloanova_result">Phylogenetic ANOVA result</string>
 
     <string name="tab_she">SHE</string>
     <string name="tab_she_subtitle">Buzas &amp; Hayek 1998 — species richness information analysis</string>
@@ -399,6 +400,7 @@
     <string name="tab_abundance_run">Run Abundance</string>
     <string name="tab_abundance_empty">Abundance distribution fitting — geometric / log / broken-stick / Zipf-Mandelbrot</string>
     <string name="tab_abundance_loading">Fitting 4 distributions…</string>
+    <string name="tab_abundance_result">Species abundance distribution fit (sorted by AIC)</string>
 
     <string name="tab_simper">SIMPER</string>
     <string name="tab_simper_subtitle">Clarke 1993 — between-group species contribution decomposition</string>
@@ -603,6 +605,7 @@
     <string name="morpho_gpa_desc">Align multiple samples\' landmark points to a common coordinate frame, removing translation/rotation/scale differences</string>
     <string name="morpho_demo_landmarks">Use demo data (4 trilobite specimens × 8 landmarks)</string>
     <string name="morpho_run_gpa">Run GPA</string>
+    <string name="morpho_run_tps">Run TPS</string>
     <string name="morpho_reset">Reset</string>
     <string name="morpho_loading">GPA iterative alignment…</string>
     <string name="morpho_wait_title">Ready to run</string>

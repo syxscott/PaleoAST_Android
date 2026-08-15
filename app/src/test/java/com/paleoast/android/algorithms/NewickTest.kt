@@ -27,7 +27,9 @@ class NewickTest {
         assertEquals(1, trees.size)
         val root = trees[0]
         assertEquals(3, root.leaves().size)
-        assertEquals(3, root.countNodes())
+        // 1 root + 1 internal + 3 leaves = 5
+        assertEquals(5, root.countNodes())
+        // maxDepth 是边数: root → left → leaf = 2
         assertEquals(2, root.maxDepth())
     }
 

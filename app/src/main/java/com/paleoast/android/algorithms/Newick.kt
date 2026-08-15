@@ -50,10 +50,10 @@ sealed class NewickNode {
         return out
     }
 
-    /** 根到叶的最大深度 (节点数) */
+    /** 根到叶的最大深度 (边数, 0-based: 单叶节点 = 0) */
     fun maxDepth(): Int {
         return when (this) {
-            is Leaf -> 1
+            is Leaf -> 0
             is Internal -> 1 + (children.maxOfOrNull { it.maxDepth() } ?: 0)
         }
     }
@@ -163,7 +163,7 @@ private class NewickParser(val text: String) {
 
     fun parseTree(): NewickNode? {
         skipWhitespace()
-        if (peek() == null || peek() == ';' || peek() == ',') return null
+        if (peek() == null || peek() == ';' || peek() == ',' || peek() == ')') return null
         return parseSubtree()
     }
 
@@ -200,7 +200,9 @@ private class NewickParser(val text: String) {
      */
     private fun parseLabelAndLength(): Triple<String?, Double?, String?> {
         skipWhitespace()
-        val name = parseUnquotedOrQuotedLabel() ?: return Triple(null, null, null)
+        // 注意: 即使没有 label (如 `:0.5` 紧跟 `)`), 也要继续读 branch length 和 comment,
+        // 否则 parser 会卡住. 之前 ?: return 会让 pos 留在 `:`, 触发外部 while 无限循环.
+        val name = parseUnquotedOrQuotedLabel()
         skipWhitespace()
         var bl: Double? = null
         if (peek() == ':') {
@@ -216,6 +218,13 @@ private class NewickParser(val text: String) {
             if (end < 0) throw IllegalArgumentException("Unclosed [comment] at $pos")
             comment = text.substring(pos, end).trim()
             pos = end + 1
+            // 兼容: comment 后还可能有 branch length (A[comment]:0.1)
+            skipWhitespace()
+            if (peek() == ':') {
+                pos++
+                skipWhitespace()
+                bl = parseNumber()
+            }
         }
         return Triple(name, bl, comment)
     }
@@ -254,8 +263,14 @@ private class NewickParser(val text: String) {
     private fun parseNumber(): Double {
         val start = pos
         if (peek() == '-') pos++
-        while (pos < text.length && (text[pos].isDigit() || text[pos] == '.' || text[pos] == 'e' || text[pos] == 'E' || text[pos] == '-' || text[pos] == '+')) {
-            pos++
+        // 严格: 数字 / . / eE, eE 后可跟 +/-, 其他位置不接 +/-
+        while (pos < text.length) {
+            val ch = text[pos]
+            when {
+                ch.isDigit() || ch == '.' || ch == 'e' || ch == 'E' -> pos++
+                (ch == '+' || ch == '-') && pos > start && (text[pos - 1] == 'e' || text[pos - 1] == 'E') -> pos++
+                else -> break
+            }
         }
         val s = text.substring(start, pos)
         return s.toDoubleOrNull() ?: throw IllegalArgumentException("Invalid number '$s' at $start")

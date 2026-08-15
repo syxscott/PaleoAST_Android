@@ -80,10 +80,14 @@ class MatrixTest {
         val r = A * B
         assertEquals(2, r.nRows)
         assertEquals(2, r.nCols)
+        // r[0][0] = 1*1 + 2*0 + 3*1 = 4
         assertEquals(4.0, r.data[0][0], 1e-12)
-        assertEquals(3.0, r.data[0][1], 1e-12)
+        // r[0][1] = 1*0 + 2*1 + 3*1 = 5
+        assertEquals(5.0, r.data[0][1], 1e-12)
+        // r[1][0] = 4*1 + 5*0 + 6*1 = 10
         assertEquals(10.0, r.data[1][0], 1e-12)
-        assertEquals(6.0, r.data[1][1], 1e-12)
+        // r[1][1] = 4*0 + 5*1 + 6*1 = 11
+        assertEquals(11.0, r.data[1][1], 1e-12)
     }
 
     @Test
