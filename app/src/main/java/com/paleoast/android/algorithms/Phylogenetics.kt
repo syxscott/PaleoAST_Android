@@ -123,8 +123,9 @@ object TreeBuilders {
     }
 
     /**
-     * NJ — 简化版 (不考虑负分支长度的 correction)
-     * 对小 n 完全够用
+     * NJ — Neighbor Joining (Saitou & Nei 1987) + 负分支长度修正 (Studier & Keppler 1988)
+     * 修正规则: 若 blI < 0 或 blJ < 0, 两者都置 0, 多余的距离加到另一边
+     * 文献: Saitou & Nei 1987; Studier & Keppler 1988; Gascuel 1997
      */
     fun neighborJoining(distanceMatrix: List<List<Double>>, labels: List<String>): TreeResult {
         val n = distanceMatrix.size
@@ -171,11 +172,13 @@ object TreeBuilders {
                 val q = (activeCount - 2) * dist[i][j] - r[i]!! - r[j]!!
                 if (q < bestQ) { bestQ = q; bestI = i; bestJ = j }
             }
-            // 新分支长度
-            val blI = (dist[bestI][bestJ] + r[bestI]!! - r[bestJ]!!) / 2.0
-            val blJ = dist[bestI][bestJ] - blI
-            val childI = withBL(nodes[bestI]!!, blI.coerceAtLeast(0.0))
-            val childJ = withBL(nodes[bestJ]!!, blJ.coerceAtLeast(0.0))
+            // 新分支长度 + 负长度修正 (Studier & Keppler 1988)
+            var blI = (dist[bestI][bestJ] + r[bestI]!! - r[bestJ]!!) / 2.0
+            var blJ = dist[bestI][bestJ] - blI
+            if (blI < 0) { blJ += blI; blI = 0.0 }  // blI < 0 → blI = 0, blJ 加多余
+            if (blJ < 0) { blI += blJ; blJ = 0.0 }  // 同理
+            val childI = withBL(nodes[bestI]!!, blI)
+            val childJ = withBL(nodes[bestJ]!!, blJ)
             val newNode = NewickNode.Internal(null, listOf(childI, childJ), null)
             // 新距离: D[k, new] = (D[k,i] + D[k,j] - D[i,j]) / 2
             for (k in activeList) {
@@ -195,11 +198,14 @@ object TreeBuilders {
         val root: NewickNode
         if (active3.size == 3) {
             val a = active3[0]; val b = active3[1]; val c = active3[2]
-            // NJ 不算精确 3-分支长度, 用 midpoint
+            // NJ 不算精确 3-分支长度, 用 midpoint + 负长度修正
             val dAB = dist[a][b]; val dAC = dist[a][c]; val dBC = dist[b][c]
-            val blA = (dAB + dAC - dBC) / 2.0
-            val blB = dAB - blA
-            val blC = dAC - blA
+            var blA = (dAB + dAC - dBC) / 2.0
+            var blB = dAB - blA
+            var blC = dAC - blA
+            if (blA < 0) { blB += blA / 2.0; blC += blA / 2.0; blA = 0.0 }
+            if (blB < 0) { blA += blB / 2.0; blC += blB / 2.0; blB = 0.0 }
+            if (blC < 0) { blA += blC / 2.0; blB += blC / 2.0; blC = 0.0 }
             val ia = withBL(nodes[a]!!, blA.coerceAtLeast(0.0))
             val ib = withBL(nodes[b]!!, blB.coerceAtLeast(0.0))
             val ic = withBL(nodes[c]!!, blC.coerceAtLeast(0.0))
