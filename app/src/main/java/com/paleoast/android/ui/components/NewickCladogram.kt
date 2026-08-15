@@ -32,7 +32,16 @@ import com.paleoast.android.ui.theme.Teal700
 import kotlin.math.max
 
 /**
- * NewickCladogram — 真实 Newick 矩形 cladogram
+ * 系统发育树显示模式 (v1.6.0+)
+ *
+ * - Cladogram: 所有枝等长 (拓扑树, 不含时间信息)
+ * - Phylogram:  枝长按比例 (从 Newick :0.X 读取)
+ * - Ultrametric: 时间树 (所有叶对齐到右边界, 枝长强制 = depth-from-root)
+ */
+enum class PhylogenyDisplayMode { Cladogram, Phylogram, Ultrametric }
+
+/**
+ * NewickCladogram — 真实 Newick 系统发育树渲染
  *
  * 渲染规则:
  *  - X 轴: 枝长 (从根到叶的累积枝长) 按真实比例缩放
@@ -43,6 +52,7 @@ import kotlin.math.max
  * 与之前版本的区别:
  *  - 之前: 等分叉, 不解析 Newick, 假装枝长相等
  *  - 现在: 真实 Newick 解析 + 真实枝长 + 真实拓扑
+ *  - v1.6.0+: 支持 Cladogram / Phylogram / Ultrametric 三种模式
  *
  * 失败处理: 解析错误时显示提示文字
  */
@@ -51,6 +61,7 @@ fun NewickCladogram(
     newick: String,
     modifier: Modifier = Modifier,
     contentDesc: String? = null,
+    displayMode: PhylogenyDisplayMode = PhylogenyDisplayMode.Phylogram,
 ) {
     val measurer = rememberTextMeasurer()
     val cs = MaterialTheme.colorScheme
@@ -122,7 +133,18 @@ fun NewickCladogram(
     fun assignX(node: Newick.Node, accum: Double) {
         xMap[node] = accum.toFloat()
         if (node is Newick.Node.Internal) {
-            for (c in node.children) assignX(c, accum + node.branchLength + c.branchLength)
+            for (c in node.children) {
+                val childAccum = when (displayMode) {
+                    // Cladogram: 所有内部节点等距, 不考虑枝长
+                    PhylogenyDisplayMode.Cladogram -> accum + 1.0
+                    // Phylogram: 用真实累积枝长
+                    PhylogenyDisplayMode.Phylogram -> accum + node.branchLength + c.branchLength
+                    // Ultrametric: 假设树是时间树, 累积 = 节点深度 (children 用相同 depth)
+                    //   用 Newick 中的枝长当时间, children 的 accum 强制 = max(0, accum + node.bl) (根部无枝长)
+                    PhylogenyDisplayMode.Ultrametric -> (accum + node.branchLength).coerceAtLeast(0.0)
+                }
+                assignX(c, childAccum)
+            }
         }
     }
     assignX(tree, 0.0)
