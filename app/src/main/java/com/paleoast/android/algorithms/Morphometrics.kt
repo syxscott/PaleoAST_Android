@@ -186,13 +186,8 @@ object Tps2D {
             lMat[i][n + j] = pMat[i][j]
             lMat[n + j][i] = pMat[i][j]
         }
-        // Y = [targetX, targetY, 0, 0, 0]
-        val yMat = DoubleArray(lSize)
-        for (i in 0 until n) { yMat[i] = targetY[i][0]; yMat[n + 1] = 0.0 }  // 占位
-        for (i in 0 until n) yMat[i] = targetY[i][0]
-        val yMat2 = DoubleArray(lSize)
-        for (i in 0 until n) yMat2[i] = targetY[i][1]
         // 解 L · W = Y (两次, x 方向和 y 方向)
+        // Y = [targetX, 0, 0, 0] / [targetY, 0, 0, 0] (后 3 个 0 是仿射约束 Σw_affine = 0)
         val wx = solveLinear(lMat, DoubleArray(lSize) { i: Int -> if (i < n) targetY[i][0] else 0.0 })
         val wy = solveLinear(lMat, DoubleArray(lSize) { i: Int -> if (i < n) targetY[i][1] else 0.0 })
         // 预测 query points

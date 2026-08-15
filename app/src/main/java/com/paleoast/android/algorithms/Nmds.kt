@@ -86,13 +86,18 @@ object Nmds {
                 val newX = smacofUpdate(distanceMatrix, x, alpha = 0.2)
                 val s = computeStress(distanceMatrix, newX, stressFormula)
                 history.add(s)
-                if (kotlin.math.abs(prev - s) < tolerance) {
+                // Line search: 只在 stress 改善时接受新 X
+                if (s < prev) {
                     x.indices.forEach { idx -> x[idx] = newX[idx].copyOf() }
+                    if (kotlin.math.abs(prev - s) < tolerance) {
+                        prev = s
+                        break
+                    }
                     prev = s
-                    break
+                } else {
+                    // 拒绝: stress 增加, 保持当前 X
+                    history[history.size - 1] = prev
                 }
-                x.indices.forEach { idx -> x[idx] = newX[idx].copyOf() }
-                prev = s
             }
             if (prev < bestStress) {
                 bestStress = prev
@@ -140,9 +145,11 @@ object Nmds {
     }
 
     /**
-     * Guttman transform (简化, 不用单调回归):
+     * Guttman transform + 单调回归 (Pool Adjacent Violators):
      *   1. d̂_ij = ||x_i - x_j||
-     *   2. 线性回归: d̂_match_ij = alpha + beta * d̂_ij, 用最小二乘对 d_ij
+     *   2. 单调回归 (isotonic): d̂_match_ij = isotonic(d_hat_ij, d_ij)
+     *      - 按 d_hat 升序排列, 用 PAVA 强制 d̂_match 满足单调性
+     *      - 关键: 比线性回归更符合"非度量"假设 (Kruskal 1964)
      *   3. B(Z)_ij = -d̂_match_ij / d̂_ij (i≠j); B_ii = -Σ_{j≠i} B_ij
      *   4. X_new = (1/n) · B · X
      */
@@ -159,20 +166,25 @@ object Nmds {
             hat[i][j] = v
             hat[j][i] = v
         }
-        // 线性回归 d = alpha + beta * d_hat
-        var sX = 0.0; var sY = 0.0; var sXX = 0.0; var sXY = 0.0; var nn = 0
+        // 单调回归 (PAVA): 按 d_hat 升序排列, 配对的 d 值取块平均
+        // 收集所有 (d_hat_ij, d_ij) 对 (i<j)
+        val pairs = mutableListOf<Pair<Double, Double>>()
         for (i in 0 until n) for (j in i + 1 until n) {
-            sX += hat[i][j]; sY += d[i][j]
-            sXX += hat[i][j] * hat[i][j]
-            sXY += hat[i][j] * d[i][j]
-            nn++
+            pairs.add(hat[i][j] to d[i][j])
         }
-        val beta = if (nn > 1) ((nn * sXY - sX * sY) / (nn * sXX - sX * sX).coerceAtLeast(1e-12)) else 1.0
-        val a = (sY - beta * sX) / nn.coerceAtLeast(1)
-        // match 矩阵
+        // 按 d_hat 升序
+        pairs.sortBy { it.first }
+        val sortedHat = pairs.map { it.first }
+        val sortedD = pairs.map { it.second }
+        // PAVA: 单调递增 (non-metric MDS 假设 d̂_match 与 d_hat 单调)
+        val isotonicD = poolAdjacentViolators(sortedD, increasing = true)
+        // 重建 match 矩阵
         val match = Array(n) { DoubleArray(n) }
-        for (i in 0 until n) for (j in 0 until n) {
-            match[i][j] = if (i == j) 0.0 else (a + beta * hat[i][j]).coerceAtLeast(0.0)
+        var idx = 0
+        for (i in 0 until n) for (j in i + 1 until n) {
+            match[i][j] = isotonicD[idx]
+            match[j][i] = isotonicD[idx]
+            idx++
         }
         // B 矩阵
         val bMat = Array(n) { DoubleArray(n) }
@@ -196,6 +208,47 @@ object Nmds {
             }
         }
         return newX
+    }
+
+    /**
+     * Pool Adjacent Violators Algorithm (PAVA) — isotonic regression
+     * 输入: y (排序后, x 已升序)  输出: 与 x 单调的 y 估计
+     * 强制 y[i] ≤ y[i+1] (increasing) 或 y[i] ≥ y[i+1] (decreasing)
+     * 算法: 块平均 + 合并违反单调的相邻块
+     * 文献: Ayer et al. 1955; Kruskal 1964 (non-metric MDS)
+     */
+    private fun poolAdjacentViolators(y: List<Double>, increasing: Boolean): DoubleArray {
+        val n = y.size
+        if (n == 0) return DoubleArray(0)
+        val result = DoubleArray(n)
+        // 用 stack 模拟块 (block) 合并
+        // 每个 block: (startIndex, endIndex, average)
+        val blockStart = mutableListOf<Int>()
+        val blockEnd = mutableListOf<Int>()
+        val blockAvg = mutableListOf<Double>()
+        for (i in 0 until n) {
+            blockStart.add(i); blockEnd.add(i); blockAvg.add(y[i])
+            // 合并违反单调的相邻块
+            while (blockAvg.size >= 2) {
+                val last = blockAvg.size - 1
+                val prev = last - 1
+                val ok = if (increasing) blockAvg[prev] <= blockAvg[last] else blockAvg[prev] >= blockAvg[last]
+                if (ok) break
+                // 合并 prev + last, 计算新平均
+                val n0 = blockEnd[prev] - blockStart[prev] + 1
+                val n1 = blockEnd[last] - blockStart[last] + 1
+                val newAvg = (blockAvg[prev] * n0 + blockAvg[last] * n1) / (n0 + n1)
+                blockEnd[prev] = blockEnd[last]
+                blockAvg[prev] = newAvg
+                blockStart.removeAt(last); blockEnd.removeAt(last); blockAvg.removeAt(last)
+            }
+        }
+        // 填回 result
+        for (b in blockStart.indices) {
+            val v = blockAvg[b]
+            for (i in blockStart[b]..blockEnd[b]) result[i] = v
+        }
+        return result
     }
 
     private fun euclidean(a: DoubleArray, b: DoubleArray): Double {
