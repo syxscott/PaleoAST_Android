@@ -86,3 +86,11 @@ build_v070_partial.log
 
 # ====================== Design work-in-progress (不提交) ======================
 /logo-design/
+
+# ====================== Build log scratch files (not in repo) ======================
+build_*.log
+test_err.log
+build_errlogs/
+# ====================== Tool scratch outputs (not in repo) ======================
+tools/*.txt
+tools/*.py.bak

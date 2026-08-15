@@ -77,6 +77,12 @@ fun AnalysisTab(
     resultTitle: String? = null,
     onReset: () -> Unit = {},
     parameters: (@Composable () -> Unit)? = null,
+    /**
+     * v1.6.0+: 自定义结果区渲染. 若非 null, 替换默认的 AutoChart;
+     * ResultMapView 仍会保留 (折叠的 key-value 列表, 让用户可对比原始字段).
+     * 典型用法: CONISS 渲染 StratigraphyPlot 树状图, 替代通用图表.
+     */
+    resultContent: (@Composable (Map<String, Any?>) -> Unit)? = null,
     onExportPdf: (suspend (Map<String, Any?>) -> android.net.Uri)? = null,
 ) {
     val scope = rememberCoroutineScope()
@@ -229,8 +235,13 @@ fun AnalysisTab(
             loading -> LoadingState(loadingMessage ?: computingFmt.format(title))
             result != null -> {
                 // v0.7.0+: 用 AutoChart 智能选可视化 (折线/直方/热图/散点/条形)
+                // v1.6.0+: 若调用方传入 resultContent, 优先用自定义渲染 (例 StratigraphyPlot)
                 // 不可视化时自动 fallback 到 ResultMapView 文本
-                AutoChart(data = result!!, modifier = Modifier.fillMaxWidth())
+                if (resultContent != null) {
+                    resultContent.invoke(result!!)
+                } else {
+                    AutoChart(data = result!!, modifier = Modifier.fillMaxWidth())
+                }
                 // 附折叠的原始 key-value 列表, 让用户可对比
                 Spacer(Modifier.size(8.dp))
                 ResultMapView(effectiveResultTitle, result!!)

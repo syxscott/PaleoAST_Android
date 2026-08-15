@@ -2,16 +2,10 @@
 <!--
     PaleoAST Android 网络安全配置
 
-    100% 离线应用, 禁止任何明文/加密的网络流量.
-    显式声明:
-      1. 不允许 cleartextTraffic
-      2. 不允许任何 domain 的网络连接
-      3. 即使设备被恶意修改根证书也连不上 (本应用根本不需要联网)
-
-    Android 7.0 (API 24) 强制要求显式 HTTPS, 加这个文件是为了:
-      1. 保险: 万一某天不小心加 INTERNET 权限, 阻止流量
-      2. 通过 Play Store 安全审核 (需要明确禁止 cleartext)
-      3. 防止供应链攻击 (如某个 Chaquopy 间接依赖尝试发请求)
+    v1.6.0+ (PhyloPic 集成):
+      - 默认 HTTPS 出站, 仍然禁止 cleartext
+      - 白名单 api.phylopic.org (CC 协议剪影库)
+      - 其余 domain 全部禁, 防止隐私泄露 / 供应链攻击
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
@@ -20,7 +14,13 @@
         </trust-anchors>
     </base-config>
 
-    <!-- 显式禁止所有 domain (兜底) -->
+    <!-- v1.6.0+ PhyloPic 域名白名单: 仅允许下载开源剪影 -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.phylopic.org</domain>
+        <domain includeSubdomains="true">images.phylopic.org</domain>
+    </domain-config>
+
+    <!-- 兜底: 显式禁止所有其他 domain (允许清空白名单以彻底锁死) -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">localhost</domain>
         <domain includeSubdomains="true">127.0.0.1</domain>

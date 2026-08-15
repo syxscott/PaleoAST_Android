@@ -6,6 +6,7 @@ import android.os.StrictMode
 import android.util.Log
 import com.paleoast.android.bridge.PaleoPython
 import com.paleoast.android.data.PreferencesRepository
+import com.paleoast.android.data.phylo.PhyloPicRepository
 
 /**
  * Application 入口
@@ -29,6 +30,8 @@ class PaleoASTApp : Application() {
         }
         // v0.9.0+: 不再 init Python kernel. PaleoPython 改 stub, 启动 0 延迟.
         PreferencesRepository.init(this)
+        // v1.6.0+ (PhyloPic): 注入 application context, 默认 enabled=false (保持离线)
+        PhyloPicRepository.init(this)
         Log.i(TAG, "PaleoASTApp: kotlin-core init done (Python kernel removed)")
     }
 

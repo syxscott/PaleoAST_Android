@@ -114,6 +114,24 @@
     <string name="settings_changelog">Changelog</string>
     <string name="settings_privacy_short">Privacy</string>
 
+    <!-- Settings screen: PhyloPic integration -->
+    <string name="settings_phylopic_title">PhyloPic integration</string>
+    <string name="settings_phylopic_subtitle">Download open-licensed biological silhouettes · offline cache · show attribution</string>
+    <string name="settings_phylopic_enable">Enable network downloads</string>
+    <string name="settings_phylopic_enable_desc">When off, the app remains 100%% usable — only real silhouettes are unavailable (falls back to built-in geometric icons)</string>
+    <string name="settings_phylopic_licenses">Allowed licenses</string>
+    <string name="settings_phylopic_licenses_desc">Only download silhouettes with licenses you accept</string>
+    <string name="settings_phylopic_cache_label">Local cache</string>
+    <string name="settings_phylopic_cache_size_format">%1$s · %2$d files</string>
+    <string name="settings_phylopic_cache_clear">Clear cache</string>
+    <string name="settings_phylopic_last_sync">Last sync: %1$s</string>
+    <string name="settings_phylopic_status_disabled">Current: disabled (offline mode)</string>
+    <string name="settings_phylopic_status_enabled">Current: enabled (api.phylopic.org reachable)</string>
+    <string name="settings_phylopic_status_cleared">PhyloPic cache cleared</string>
+    <string name="settings_phylopic_clear_confirm_title">Clear PhyloPic cache?</string>
+    <string name="settings_phylopic_clear_confirm_message">Will delete all downloaded silhouette SVGs and attribution data. Re-downloading will consume network traffic again.</string>
+    <string name="settings_phylopic_clear_confirm_action">Clear</string>
+
     <!-- About screen -->
     <string name="about_subtitle">Paleontological Morphometric Analysis Platform</string>
     <string name="about_data_stats">Data overview</string>
@@ -145,6 +163,28 @@
     <string name="about_github_link">GitHub repo</string>
     <string name="about_desktop_link">Desktop PaleoAST</string>
     <string name="about_copyright">© 2026 PaleoAST · Apache 2.0</string>
+
+    <!-- About screen: PhyloPic silhouettes -->
+    <string name="about_phylopic_title">Biological silhouettes</string>
+    <string name="about_phylopic_body">This app fetches open-licensed biological silhouettes from PhyloPic (phylopic.org). All silhouettes follow Creative Commons licenses (CC BY 3.0 / CC BY-SA 3.0 / CC0 / Public Domain), and full attribution is shown on every silhouette detail page.</string>
+    <string name="about_phylopic_credit">Silhouette source: PhyloPic · Authors: see per-silhouette attribution cards · Licenses: CC BY 3.0 / CC BY-SA 3.0 / CC0 1.0</string>
+    <string name="about_phylopic_visit">Visit PhyloPic</string>
+
+    <!-- PhyloPic attribution card -->
+    <string name="phylopic_attribution_title">Silhouette attribution</string>
+    <string name="phylopic_attribution_author">Author</string>
+    <string name="phylopic_attribution_anonymous">Anonymous / Public Domain</string>
+    <string name="phylopic_attribution_links">Related links</string>
+    <string name="phylopic_attribution_license_link">License details</string>
+    <string name="phylopic_attribution_contributor_link">Contributor page</string>
+    <string name="phylopic_attribution_page_link">PhyloPic page</string>
+    <string name="phylopic_attribution_no_links">No additional links</string>
+    <string name="phylopic_license_cc0">CC0 1.0 (Public Domain)</string>
+    <string name="phylopic_license_cc_by_3">CC BY 3.0 (Attribution)</string>
+    <string name="phylopic_license_cc_by_sa_3">CC BY-SA 3.0 (Attribution-ShareAlike)</string>
+    <string name="phylopic_license_cc_by_4">CC BY 4.0</string>
+    <string name="phylopic_license_cc_by_sa_4">CC BY-SA 4.0</string>
+    <string name="phylopic_license_public_domain">Public Domain</string>
 
     <!-- Changelog screen -->
     <string name="changelog_title">Changelog</string>
@@ -1026,4 +1066,17 @@
     <string name="settings_language_follow_system">Follow system (System default)</string>
     <string name="settings_language_zh">简体中文</string>
     <string name="settings_language_en">English</string>
+
+    <!-- v1.6.0+ TPS results (pre-existing references, placeholder) -->
+    <string name="morpho_tps_deform_title">TPS deformation grid</string>
+    <string name="morpho_tps_bend_energy_format">Bending energy: %1$s</string>
+    <string name="morpho_tps_source_label">Source</string>
+    <string name="morpho_tps_target_label">Target</string>
+    <string name="morpho_tps_3d_projection_note">3D projection (Bookstein 1989)</string>
+
+    <!-- v1.6.0+ CONISS dendrogram (pre-existing references, placeholder) -->
+    <string name="strat_coniss_dendro_title">CONISS dendrogram</string>
+    <string name="strat_coniss_dendro_empty">Run CONISS to display the dendrogram</string>
+    <string name="strat_coniss_cut_note">Cut height: %1$d clusters · threshold %2$s</string>
+    <string name="strat_coniss_cut_note_none">No significant clusters (try raising cut height)</string>
 </resources>

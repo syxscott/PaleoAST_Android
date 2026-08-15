@@ -1,0 +1,168 @@
+package com.paleoast.android.data.phylo
+
+import com.paleoast.android.data.phylo.models.Attribution
+import com.paleoast.android.data.phylo.models.SilhouetteImage
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.io.IOException
+
+/**
+ * PhyloPic 本地缓存 (v1.6.0+)
+ *
+ * 三类文件, 全部存在 `filesDir/phylopic/`:
+ *  - `{uuid}.svg`           — 剪影 SVG / PNG 二进制
+ *  - `{uuid}.meta.json`     — 剪影元数据 (SilhouetteImage, 完整版权信息)
+ *  - `attribution/{uuid}.json` — 归属副本 (脱离网络也能渲染 attribution)
+ *
+ * TTL: 默认 30 天. 过期文件下次访问时清掉 (lazy eviction).
+ *
+ * 设计:
+ *  - 用普通 File API (不引入 Room), 简单可靠
+ *  - 所有 IO 都 try-catch, 失败不让整个 Repository 挂
+ *  - 暴露 `clear()` / `currentSizeBytes()` 给 Settings "清空缓存" 用
+ */
+class PhyloPicCache(
+    val cacheDir: File,
+    private val ttlMillis: Long = DEFAULT_TTL_MILLIS,
+) {
+
+    private val metaDir: File = File(cacheDir, "meta")
+    private val attrDir: File = File(cacheDir, "attribution")
+
+    init {
+        if (!cacheDir.exists()) cacheDir.mkdirs()
+        if (!metaDir.exists()) metaDir.mkdirs()
+        if (!attrDir.exists()) attrDir.mkdirs()
+    }
+
+    // ===== SVG / 二进制 =====
+
+    /** 把 SVG 写入本地 cache. 覆盖已存在的. */
+    @Throws(IOException::class)
+    fun putSilhouette(uuid: String, bytes: ByteArray): File {
+        val safe = safeName(uuid)
+        val file = File(cacheDir, "$safe.svg")
+        file.writeBytes(bytes)
+        return file
+    }
+
+    /** 读取剪影二进制. 命中 + 未过期返回 File, 否则 null. */
+    fun getSilhouette(uuid: String): File? {
+        val safe = safeName(uuid)
+        val file = File(cacheDir, "$safe.svg")
+        if (!file.exists()) return null
+        if (isExpired(file)) {
+            file.delete()
+            return null
+        }
+        return file
+    }
+
+    // ===== 元数据 =====
+
+    fun putMetadata(uuid: String, image: SilhouetteImage) {
+        val safe = safeName(uuid)
+        val file = File(metaDir, "$safe.json")
+        try {
+            file.writeText(json.encodeToString(image))
+        } catch (_: Throwable) {
+            // metadata 是 best-effort, 失败不致命
+        }
+    }
+
+    fun getMetadata(uuid: String): SilhouetteImage? {
+        val safe = safeName(uuid)
+        val file = File(metaDir, "$safe.json")
+        if (!file.exists()) return null
+        if (isExpired(file)) {
+            file.delete()
+            return null
+        }
+        return try {
+            json.decodeFromString<SilhouetteImage>(file.readText())
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    // ===== Attribution =====
+
+    fun putAttribution(uuid: String, attribution: Attribution) {
+        val safe = safeName(uuid)
+        val file = File(attrDir, "$safe.json")
+        try {
+            file.writeText(json.encodeToString(attribution))
+        } catch (_: Throwable) {
+        }
+    }
+
+    fun getAttribution(uuid: String): Attribution? {
+        val safe = safeName(uuid)
+        val file = File(attrDir, "$safe.json")
+        if (!file.exists()) return null
+        if (isExpired(file)) {
+            file.delete()
+            return null
+        }
+        return try {
+            json.decodeFromString<Attribution>(file.readText())
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    // ===== 维护 =====
+
+    /** 当前 cache 占用字节数 (SVG + meta + attribution) */
+    fun currentSizeBytes(): Long {
+        return (cacheDir.listFiles()?.sumOf { it.length() } ?: 0L) +
+            (metaDir.listFiles()?.sumOf { it.length() } ?: 0L) +
+            (attrDir.listFiles()?.sumOf { it.length() } ?: 0L)
+    }
+
+    /** 清空全部 cache */
+    fun clear() {
+        cacheDir.listFiles()?.forEach { it.delete() }
+        metaDir.listFiles()?.forEach { it.delete() }
+        attrDir.listFiles()?.forEach { it.delete() }
+    }
+
+    /** 清掉所有过期文件. 返回被删数量. */
+    fun evictExpired(now: Long = System.currentTimeMillis()): Int {
+        var deleted = 0
+        fun walk(dir: File) {
+            dir.listFiles()?.forEach { f ->
+                if (f.isFile && (now - f.lastModified()) > ttlMillis) {
+                    if (f.delete()) deleted++
+                } else if (f.isDirectory) {
+                    walk(f)
+                }
+            }
+        }
+        walk(cacheDir)
+        return deleted
+    }
+
+    fun contains(uuid: String): Boolean = getSilhouette(uuid) != null
+
+    private fun isExpired(file: File): Boolean =
+        (System.currentTimeMillis() - file.lastModified()) > ttlMillis
+
+    /** 防止路径注入 (uuid 应该已经是安全的, 但兜底) */
+    private fun safeName(uuid: String): String =
+        uuid.replace(Regex("[^a-zA-Z0-9_\\-]"), "_")
+
+    companion object {
+        /** 默认 TTL: 30 天. 剪影本身不会变, 主要是 metadata / attribution 偶有更新. */
+        const val DEFAULT_TTL_MILLIS: Long = 30L * 24 * 60 * 60 * 1000
+
+        /** 默认 cache 目录大小上限: 100 MB. */
+        const val DEFAULT_MAX_SIZE_BYTES: Long = 100L * 1024L * 1024L
+
+        private val json: Json = Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
+    }
+}

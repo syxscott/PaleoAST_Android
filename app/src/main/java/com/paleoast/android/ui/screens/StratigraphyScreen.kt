@@ -51,6 +51,7 @@ import com.paleoast.android.data.AnalysisResult
 import com.paleoast.android.data.AppRepository
 import com.paleoast.android.ui.components.AnalysisTab
 import com.paleoast.android.ui.components.Chip2
+import com.paleoast.android.ui.components.ConissMerge
 import com.paleoast.android.ui.components.EmptyState
 import com.paleoast.android.ui.components.ErrorCard
 import com.paleoast.android.ui.components.LoadingState
@@ -58,6 +59,8 @@ import com.paleoast.android.ui.components.PaleoCard
 import com.paleoast.android.ui.components.ParamRow
 import com.paleoast.android.ui.components.ScreenHeader
 import com.paleoast.android.ui.components.StatChipRow
+import com.paleoast.android.ui.components.StratigraphyData
+import com.paleoast.android.ui.components.StratigraphyPlot
 import com.paleoast.android.ui.theme.Amber500
 import com.paleoast.android.ui.theme.Amber600
 import com.paleoast.android.ui.theme.InfoBlue
@@ -134,6 +137,11 @@ private fun ConissStratTab() {
     val data by AppRepository.data.collectAsState()
     val nRows = data?.nRows ?: 0
     val nCols = data?.nCols ?: 0
+    val sampleNames: List<String> = remember(data, nRows) {
+        val labels = data?.rowLabels.orEmpty()
+        if (labels.size == nRows && nRows > 0) labels
+        else (0 until nRows).map { "S${it + 1}" }
+    }
     var nZones by remember { mutableStateOf(3) }
     val repo = remember { AnalysisRepository() }
     AnalysisTab(
@@ -152,6 +160,8 @@ private fun ConissStratTab() {
             val d = data ?: return@AnalysisTab AnalysisResult.Failure(ctx.getString(R.string.error_no_data), "StateError")
             repo.conissRun(d.data, nZones)
         },
+        // v1.6.0+: 渲染 StratigraphyPlot 树状图 (替代默认 AutoChart)
+        resultContent = { result -> ConissDendrogramView(result, sampleNames) },
     )
 }
 
@@ -421,4 +431,128 @@ private fun ArmaTab() {
             }
         },
     )
+}
+
+// ============================================================================
+// CONISS 树状图辅助 (v1.6.0 StratigraphyPlot 接入)
+// ============================================================================
+//
+// 把 AnalysisRepository.conissRun() 返回的 Map (含 merge_history: List<List<Double>>)
+// 转成 StratigraphyPlot 需要的 List<ConissMerge>, 按 dissimilarity 升序.
+//
+// 算法:
+//   1. merge_history[i] = [a, b, dispersion, size]
+//      - a, b 是 clusterId (constrained Ward 顺序合并, 0..n-1 为初始, n..2n-2 为合并产生)
+//      - 合并 i 产生的新簇 id = n + i (与 Coniss.constrainedWard() 内部一致)
+//   2. 维护 clusterMembers[clusterId] = List<sampleId>
+//   3. 模拟合并: 每次把 a, b 的成员合并成新簇
+//   4. 输出 ConissMerge(dispersion, |a|, |b|, combinedMembers), 按 disp 升序
+//
+// CONISS 约束 Ward 始终合并相邻簇, 所以 combinedMembers 是连续 sampleId 区间.
+// ============================================================================
+
+/**
+ * 把 conissRun 的 Map 结果转成 StratigraphyPlot 需要的 merges + cutHeight.
+ *
+ * @return Pair(merges 按 disp 升序, cutHeight); 缺数据时 merges 为空.
+ */
+private fun Map<String, Any?>.toConissData(nSamples: Int): Pair<List<ConissMerge>, Double?> {
+    if (nSamples < 2) return emptyList<ConissMerge>() to null
+    @Suppress("UNCHECKED_CAST")
+    val raw = this["merge_history"] as? List<List<Double>> ?: return emptyList<ConissMerge>() to null
+    if (raw.isEmpty()) return emptyList<ConissMerge>() to null
+
+    // 1. 按执行顺序重建每步合并的 memberIds
+    val clusterMembers = HashMap<Int, List<Int>>()
+    for (i in 0 until nSamples) clusterMembers[i] = listOf(i)
+
+    val ordered = ArrayList<ConissMerge>(raw.size)
+    for ((idx, row) in raw.withIndex()) {
+        if (row.size < 4) continue
+        val a = row[0].toInt()
+        val b = row[1].toInt()
+        val disp = row[2]
+        val size = row[3].toInt()
+        val membersA = clusterMembers[a] ?: listOf(a)
+        val membersB = clusterMembers[b] ?: listOf(b)
+        val combined = membersA + membersB
+        val newId = nSamples + idx
+        clusterMembers[newId] = combined
+        ordered.add(
+            ConissMerge(
+                dissimilarity = disp,
+                leftSize = membersA.size,
+                rightSize = membersB.size,
+                memberIds = combined,
+            ),
+        )
+        // sanity: size 一致性
+        if (combined.size != size) {
+            // 不抛错, 仅记日志 (Constrained Ward 不会触发, 留作防御)
+        }
+    }
+
+    // 2. 按 dissimilarity 升序
+    val sorted = ordered.sortedBy { it.dissimilarity }
+
+    // 3. cutHeight = broken_stick_k 对应的 merge 高度
+    val brokenK = (this["broken_stick_k"] as? Number)?.toInt() ?: 1
+    val cutHeight: Double? = if (brokenK in 2..nSamples) {
+        // 切到 k 簇 = 应用前 n-k 次合并, cut 在第 (n-k) 次合并的高度
+        val cutIdx = (nSamples - brokenK).coerceIn(0, ordered.size - 1)
+        ordered[cutIdx].dissimilarity
+    } else {
+        null
+    }
+
+    return sorted to cutHeight
+}
+
+/**
+ * CONISS 结果区: 渲染 StratigraphyPlot 树状图 (替代默认 AutoChart).
+ * - sampleNames 来自 AppRepository.data.rowLabels, 缺则用 "S1..Sn"
+ * - cutHeight 来自 broken_stick_k 判定的最优分区数对应的合并高度
+ */
+@Composable
+private fun ConissDendrogramView(
+    result: Map<String, Any?>,
+    sampleNames: List<String>,
+) {
+    val nSamples = sampleNames.size
+    val (merges, cutHeight) = remember(result, nSamples) { result.toConissData(nSamples) }
+    val title = stringResource(R.string.strat_coniss_dendro_title)
+    if (merges.isEmpty()) {
+        Text(
+            text = stringResource(R.string.strat_coniss_dendro_empty),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    val brokenK = (result["broken_stick_k"] as? Number)?.toInt() ?: 1
+    val cutNote = if (cutHeight != null) {
+        stringResource(R.string.strat_coniss_cut_note, brokenK, "%.3f".format(cutHeight))
+    } else {
+        stringResource(R.string.strat_coniss_cut_note_none)
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = cutNote,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.size(4.dp))
+        PaleoCard(modifier = Modifier.fillMaxWidth().height(320.dp)) {
+            StratigraphyPlot(
+                data = StratigraphyData(
+                    title = title,
+                    sampleNames = sampleNames,
+                    merges = merges,
+                    cutHeight = cutHeight,
+                ),
+                modifier = Modifier.fillMaxSize().padding(4.dp),
+                contentDesc = title,
+            )
+        }
+    }
 }

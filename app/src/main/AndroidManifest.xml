@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- PaleoAST 是 100% 离线应用 — 无网络, 无存储权限 (用 SAF) -->
+    <!-- v1.6.0+ (PhyloPic 集成): 可选网络访问, 用于下载开源生物剪影.
+         用户可在 Settings → 高级 → PhyloPic 关闭, 关后 App 仍 100% 可用. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- 旧设备兼容 (API ≤ 32) 用 SAF 读文件, 无需声明 READ_EXTERNAL_STORAGE -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"

@@ -56,6 +56,7 @@ import com.paleoast.android.ui.theme.SuccessGreen
 import com.paleoast.android.ui.theme.Teal500
 import com.paleoast.android.ui.theme.Teal700
 import com.paleoast.android.ui.theme.Teal900
+import androidx.compose.material.icons.filled.Brush
 
 /**
  * AboutScreen — 关于 PaleoAST Android
@@ -209,6 +210,46 @@ fun AboutScreen(
                 TechRow(stringResource(R.string.about_tech_algo), stringResource(R.string.about_tech_algo_desc))
                 TechRow(stringResource(R.string.about_tech_arch), stringResource(R.string.about_tech_arch_desc))
                 TechRow(stringResource(R.string.about_tech_sdk), stringResource(R.string.about_tech_sdk_desc))
+            }
+
+            // v1.6.0+ PhyloPic 致谢
+            PaleoCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        color = Amber500.copy(alpha = 0.18f),
+                        shape = CircleShape,
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.Brush, null,
+                            tint = Amber500,
+                            modifier = Modifier.padding(6.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        stringResource(R.string.about_phylopic_title),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.about_phylopic_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.about_phylopic_credit),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = Mono),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                LinkRow(
+                    icon = Icons.Filled.Brush,
+                    text = stringResource(R.string.about_phylopic_visit),
+                    onClick = { openUrl(ctx, "https://www.phylopic.org/") },
+                )
             }
 
             // 法律 + 链接

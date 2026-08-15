@@ -62,6 +62,8 @@ import com.paleoast.android.ui.components.PaleoCard
 import com.paleoast.android.ui.components.ScreenHeader
 import com.paleoast.android.ui.components.ScreenScaffold
 import com.paleoast.android.ui.components.StatChipRow
+import com.paleoast.android.ui.components.TpsDeformationData
+import com.paleoast.android.ui.components.TpsDeformationGrid
 import com.paleoast.android.ui.theme.Mono
 import com.paleoast.android.ui.theme.PlotPalette
 import com.paleoast.android.ui.theme.Teal500
@@ -480,6 +482,7 @@ private fun TPSTab() {
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var result by remember { mutableStateOf<TpsDemoResult?>(null) }
 
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         PaleoCard {
@@ -523,13 +526,16 @@ private fun TPSTab() {
                                 val r = PaleoPython.callApi("tps_run_2d", src, tgt, 20)
                                 when (r) {
                                     is com.paleoast.android.bridge.ApiResult.Success -> {
-                                        val bending = r.data["bending_energy"] as? Number
-                                        val nLm = r.data["n_landmarks"] as? Number
-                                        error = null
-                                        // 显示结果摘要; 完整 grid 在 result 里
-                                        error = "TPS 完成 — ${nLm?.toInt() ?: 0} landmarks, 弯曲能 = ${"%.6f".format(bending?.toDouble() ?: 0.0)}\n" +
-                                            "（grid 形状: ${(r.data["grid_shape"] as? List<*>)?.joinToString(" × ")}, " +
-                                            "${(r.data["grid"] as? List<*>)?.size ?: 0} grid points）"
+                                        val bending = (r.data["bend_energy"] as? Number)?.toDouble() ?: 0.0
+                                        @Suppress("UNCHECKED_CAST")
+                                        val srcLm = (r.data["source_landmarks"] as? List<List<Double>>) ?: src
+                                        @Suppress("UNCHECKED_CAST")
+                                        val tgtLm = (r.data["target_landmarks"] as? List<List<Double>>) ?: tgt
+                                        result = TpsDemoResult(
+                                            source = srcLm,
+                                            target = tgtLm,
+                                            bendingEnergy = bending,
+                                        )
                                     }
                                     is com.paleoast.android.bridge.ApiResult.Failure -> error = com.paleoast.android.bridge.ErrorMessages.format(ctx, r)
                                 }
@@ -551,14 +557,86 @@ private fun TPSTab() {
                     Spacer(Modifier.size(6.dp))
                     Text(stringResource(R.string.morpho_run_tps))
                 }
-                FilledTonalButton(onClick = { error = null }) { Text(stringResource(R.string.morpho_reset)) }
+                FilledTonalButton(onClick = { result = null; error = null }) { Text(stringResource(R.string.morpho_reset)) }
             }
         }
         Spacer(Modifier.height(12.dp))
         error?.let {
-            PaleoCard {
-                Text(it, style = MaterialTheme.typography.bodySmall)
+            ErrorCard(message = it, onRetry = { error = null })
+            Spacer(Modifier.height(8.dp))
+        }
+        when {
+            loading -> LoadingState(stringResource(R.string.morpho_loading))
+            result != null -> TpsResultCard(result!!)
+            else -> EmptyState(
+                icon = Icons.Filled.Biotech,
+                title = stringResource(R.string.morpho_wait_title),
+                description = stringResource(R.string.morpho_wait_desc),
+            )
+        }
+    }
+}
+
+/**
+ * 2D TPS 演示结果 — 源 / 目标 / 弯曲能
+ */
+data class TpsDemoResult(
+    val source: List<List<Double>>,
+    val target: List<List<Double>>,
+    val bendingEnergy: Double,
+)
+
+@Composable
+private fun TpsResultCard(r: TpsDemoResult) {
+    PaleoCard(contentPadding = PaddingValues(0.dp)) {
+        Column {
+            androidx.compose.material3.Surface(
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        stringResource(R.string.morpho_tps_deform_title),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                    Text(
+                        stringResource(R.string.morpho_tps_bend_energy_format, r.bendingEnergy),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = Mono),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
+            Box(
+                modifier = Modifier.fillMaxWidth().height(280.dp).padding(16.dp),
+            ) {
+                val src2d = r.source.map { Pair(it[0], it[1]) }
+                val tgt2d = r.target.map { Pair(it[0], it[1]) }
+                TpsDeformationGrid(
+                    data = TpsDeformationData(
+                        sourceLandmarks = src2d,
+                        targetLandmarks = tgt2d,
+                    ),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    stringResource(R.string.morpho_tps_source_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    stringResource(R.string.morpho_tps_target_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
         }
     }
 }
@@ -591,6 +669,9 @@ private fun Gpa3dTab() {
 
 /**
  * 3D TPS — 用户加载 2 个 landmark 集合, 算 TPS 变形
+ *
+ * 上面用标准 AnalysisTab 显示完整 result (bending energy, source/target 完整三维坐标);
+ * 下面用 TpsDeformationGrid 显示 3D → 2D (XY 平面) 投影, 直观对比源/目标 landmark 形变.
  */
 @Composable
 private fun Tps3dTab() {
@@ -599,23 +680,89 @@ private fun Tps3dTab() {
     val nRows = data?.nRows ?: 0
     val nCols = data?.nCols ?: 0
     val repo = remember { AnalysisRepository() }
-    AnalysisTab(
-        icon = Icons.Filled.Biotech,
-        title = stringResource(R.string.morpho_tps3d_title),
-        subtitle = stringResource(R.string.morpho_tps3d_user, nRows, nCols),
-        runLabel = stringResource(R.string.morpho_tps3d_run),
-        emptyDescription = stringResource(R.string.morpho_tps3d_empty),
-        isReady = data != null && nCols >= 3 && nCols % 3 == 0 && nRows >= 2,
-        onRun = {
-            val d = data ?: return@AnalysisTab AnalysisResult.Failure(ctx.getString(R.string.error_no_data), "StateError")
-            // 第 0 行作 source, 第 1 行作 target
-            val src = d.data[0].chunked(3)
-            val tgt = d.data[1].chunked(3)
-            if (src.size != tgt.size) {
-                AnalysisResult.Failure("source/target landmark 数需一致 (${src.size} vs ${tgt.size})", "InputError")
-            } else {
-                repo.tps3dRun(src, tgt)
+    // 准备 3D → 2D (XY 平面) 投影 — 在用户加载数据后即可显示
+    val src2d: List<Pair<Double, Double>>? = remember(data, nRows, nCols) {
+        if (nCols < 3 || nCols % 3 != 0 || nRows < 1) null
+        else data?.data?.getOrNull(0)?.chunked(3)?.map { Pair(it[0], it[1]) }
+    }
+    val tgt2d: List<Pair<Double, Double>>? = remember(data, nRows, nCols) {
+        if (nCols < 3 || nCols % 3 != 0 || nRows < 2) null
+        else data?.data?.getOrNull(1)?.chunked(3)?.map { Pair(it[0], it[1]) }
+    }
+    val sameSize = src2d != null && tgt2d != null && src2d.size == tgt2d.size
+
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        AnalysisTab(
+            icon = Icons.Filled.Biotech,
+            title = stringResource(R.string.morpho_tps3d_title),
+            subtitle = stringResource(R.string.morpho_tps3d_user, nRows, nCols),
+            runLabel = stringResource(R.string.morpho_tps3d_run),
+            emptyDescription = stringResource(R.string.morpho_tps3d_empty),
+            isReady = data != null && nCols >= 3 && nCols % 3 == 0 && nRows >= 2,
+            onRun = {
+                val d = data ?: return@AnalysisTab AnalysisResult.Failure(ctx.getString(R.string.error_no_data), "StateError")
+                // 第 0 行作 source, 第 1 行作 target
+                val src = d.data[0].chunked(3)
+                val tgt = d.data[1].chunked(3)
+                if (src.size != tgt.size) {
+                    AnalysisResult.Failure("source/target landmark 数需一致 (${src.size} vs ${tgt.size})", "InputError")
+                } else {
+                    repo.tps3dRun(src, tgt)
+                }
+            },
+        )
+        // 3D → 2D (XY 平面投影) 形变网格 — 当用户加载了 2 行 3D landmark 即显示
+        if (sameSize) {
+            Spacer(Modifier.height(8.dp))
+            PaleoCard(contentPadding = PaddingValues(0.dp)) {
+                Column {
+                    androidx.compose.material3.Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                stringResource(R.string.morpho_tps_deform_title),
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            )
+                            Text(
+                                stringResource(R.string.morpho_tps_3d_projection_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(280.dp).padding(16.dp),
+                    ) {
+                        TpsDeformationGrid(
+                            data = TpsDeformationData(
+                                sourceLandmarks = src2d,
+                                targetLandmarks = tgt2d,
+                            ),
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            stringResource(R.string.morpho_tps_source_label),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            stringResource(R.string.morpho_tps_target_label),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
             }
-        },
-    )
+        }
+    }
 }

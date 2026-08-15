@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,9 +47,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.paleoast.android.R
-import com.paleoast.android.ui.CoreStatus
 import com.paleoast.android.data.AppRepository
+import com.paleoast.android.data.PreferencesRepository
+import com.paleoast.android.data.phylo.PhyloPicConfig
+import com.paleoast.android.data.phylo.PhyloPicRepository
+import com.paleoast.android.ui.CoreStatus
 import com.paleoast.android.ui.components.PaleoCard
+import com.paleoast.android.ui.components.PhyloPicSettingsSection
 import com.paleoast.android.ui.components.ScreenHeader
 import com.paleoast.android.ui.theme.Amber500
 import com.paleoast.android.ui.theme.InfoBlue
@@ -57,6 +62,7 @@ import com.paleoast.android.ui.theme.Teal400
 import com.paleoast.android.ui.theme.Teal500
 import com.paleoast.android.ui.theme.Teal600
 import kotlinx.coroutines.launch
+import java.io.File
 
 /**
  * 设置 — 内核信息 / 主题 / 语言 / 数据管理 / 关于
@@ -78,6 +84,20 @@ fun SettingsScreen(
     val coreStatus = remember { CoreStatus() }
     var refreshing by remember { mutableStateOf(false) }
     var showClearConfirm by remember { mutableStateOf(false) }
+    // v1.6.0+ PhyloPic config 持久化
+    val phylopicConfig by PreferencesRepository.phylopicConfigFlow()
+        .collectAsState(initial = PhyloPicConfig.DEFAULT)
+    var cacheSizeBytes by remember { mutableStateOf(0L) }
+    var cacheFileCount by remember { mutableStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        // 拉一次 cache 统计
+        cacheSizeBytes = PhyloPicRepository.cacheSizeBytes()
+        cacheFileCount = (PhyloPicRepository.cache()?.cacheDir?.listFiles()?.size ?: 0) +
+            (PhyloPicRepository.cache()?.let {
+                File(it.cacheDir, "meta").listFiles()?.size ?: 0
+            } ?: 0)
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(contentPadding).verticalScroll(scroll)) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
@@ -222,6 +242,23 @@ fun SettingsScreen(
                     Text(stringResource(R.string.settings_data_clear))
                 }
             }
+            // v1.6.0+ PhyloPic 集成面板
+            PhyloPicSettingsSection(
+                config = phylopicConfig,
+                onConfigChange = { newConfig ->
+                    scope.launch {
+                        PreferencesRepository.setPhylopicConfig(newConfig)
+                        PhyloPicRepository.setConfig(newConfig)
+                    }
+                },
+                onClearCache = {
+                    PhyloPicRepository.clearCache()
+                    cacheSizeBytes = 0L
+                    cacheFileCount = 0
+                },
+                cacheSizeBytes = cacheSizeBytes,
+                cacheFileCount = cacheFileCount,
+            )
             // 关于
             PaleoCard {
                 Text(

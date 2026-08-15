@@ -226,11 +226,16 @@ dependencies {
     // ============ Serialization ============
     implementation(libs.kotlinx.serialization.json)
 
+    // ============ Network (v1.6.0 PhyloPic integration) ============
+    implementation(libs.okhttp.core)
+    implementation(libs.okhttp.logging.interceptor)
+
     // ============ Numerical (Phase 1: 替代 Chaquopy + numpy/scipy) ============
     implementation(libs.commons.math3)
 
     // ============ Test ============
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
     testImplementation("org.json:json:20231013")  // 真实 JSONObject 用于单元测试 (Android framework org.json 在 JVM 测试中未 mock)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

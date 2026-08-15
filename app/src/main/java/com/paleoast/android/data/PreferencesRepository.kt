@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.paleoast.android.data.phylo.PhyloPicConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -22,6 +23,8 @@ object PreferencesRepository {
     private val KEY_LANGUAGE = stringPreferencesKey("language")
     /** 最近项目 — JSON 数组, 每项是 RecentProject.toJson() */
     private val KEY_RECENT_PROJECTS = stringPreferencesKey("recent_projects_json")
+    /** v1.6.0+ PhyloPic 配置 JSON */
+    private val KEY_PHYLOPIC_CONFIG = stringPreferencesKey("phylopic_config_json")
     private val MAX_RECENT = 5
 
     private lateinit var appContext: Context
@@ -70,5 +73,16 @@ object PreferencesRepository {
 
     suspend fun clearRecentProjects() {
         appContext.dataStore.edit { it.remove(KEY_RECENT_PROJECTS) }
+    }
+
+    // ============ v1.6.0+ PhyloPic 配置 ============
+
+    /** PhyloPic 配置 (JSON 序列化) */
+    fun phylopicConfigFlow(): Flow<PhyloPicConfig> = appContext.dataStore.data.map { prefs ->
+        PhyloPicConfig.fromJson(prefs[KEY_PHYLOPIC_CONFIG])
+    }
+
+    suspend fun setPhylopicConfig(config: PhyloPicConfig) {
+        appContext.dataStore.edit { it[KEY_PHYLOPIC_CONFIG] = PhyloPicConfig.toJson(config) }
     }
 }

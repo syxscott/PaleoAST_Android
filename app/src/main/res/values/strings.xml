@@ -1066,4 +1066,17 @@
     <string name="settings_language_follow_system">跟随系统 (System default)</string>
     <string name="settings_language_zh">简体中文</string>
     <string name="settings_language_en">English</string>
+
+    <!-- v1.6.0+ TPS 结果区 (pre-existing 引用, 占位) -->
+    <string name="morpho_tps_deform_title">TPS 形变网格</string>
+    <string name="morpho_tps_bend_energy_format">弯曲能: %1$s</string>
+    <string name="morpho_tps_source_label">源 (Source)</string>
+    <string name="morpho_tps_target_label">目标 (Target)</string>
+    <string name="morpho_tps_3d_projection_note">3D 投影 (Bookstein 1989)</string>
+
+    <!-- v1.6.0+ CONISS 树状图 (pre-existing 引用, 占位) -->
+    <string name="strat_coniss_dendro_title">CONISS 树状图</string>
+    <string name="strat_coniss_dendro_empty">运行 CONISS 后显示树状图</string>
+    <string name="strat_coniss_cut_note">切割高度: %1$d 层 · 临界值 %2$s</string>
+    <string name="strat_coniss_cut_note_none">无显著分层 (建议提高切割高度)</string>
 </resources>
