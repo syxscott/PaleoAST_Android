@@ -77,6 +77,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val repo = remember { AnalysisRepository() }
     val scope = rememberCoroutineScope()
     val data by AppRepository.data.collectAsState()
@@ -123,7 +124,7 @@ fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                             val r = repo.diversityCompute(data!!.data)
                             when (r) {
                                 is AnalysisResult.Success -> AppRepository.setDiversityResults(r.data)
-                                is AnalysisResult.Failure -> error = r.error
+                                is AnalysisResult.Failure -> error = com.paleoast.android.bridge.ErrorMessages.format(ctx, r)
                             }
                             // 同时算第一行的 rarefaction
                             if (r is AnalysisResult.Success) {

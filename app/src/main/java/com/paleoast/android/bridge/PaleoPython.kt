@@ -473,7 +473,15 @@ const val TOTAL_PALEOAST_APIS = 88
 
 sealed class ApiResult {
     data class Success(val data: Map<String, Any?>) : ApiResult()
-    data class Failure(val error: String, val errorType: String, val traceback: String) : ApiResult()
+    data class Failure(
+        val error: String,
+        val errorType: String,
+        val traceback: String,
+        /** i18n key (e.g. "err_insufficient_data") — UI 层用这个在 strings.xml 查找本地化消息. */
+        val i18nErrorKey: String? = null,
+        /** 格式化 i18n 字符串模板的参数 (顺序匹配 i18nErrorKey 模板的占位符). */
+        val errorArgs: List<Any?> = emptyList(),
+    ) : ApiResult()
     val isOk: Boolean get() = this is Success
     val isFailure: Boolean get() = this is Failure
 }

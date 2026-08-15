@@ -40,6 +40,22 @@
     <string name="error_unknown">Unknown error</string>
     <string name="error_compute">Computation failed</string>
 
+    <!-- PaleoError i18n keys (v1.5.0 full-stack error handling) -->
+    <string name="err_insufficient_data">%1$s: need at least %2$d samples, got %3$d</string>
+    <string name="err_dimension_mismatch">%1$s: expected dimension %2$d, got %3$d</string>
+    <string name="err_singular_matrix">%1$s: singular matrix%2$s</string>
+    <string name="err_not_converged">%1$s: failed to converge after %2$d iterations (residual=%3$s &gt; tolerance=%4$s)</string>
+    <string name="err_parse">%1$s: parse error — %2$s</string>
+    <string name="err_unsupported">%1$s: unsupported %2$s</string>
+    <string name="err_numerical">%1$s: numerical instability (%2$s)</string>
+    <string name="err_unexpected">%1$s: %2$s</string>
+    <string name="warn_simplified">%1$s: simplified implementation — %2$s. %3$s</string>
+    <!-- Data layer errors (AppRepository etc.) -->
+    <string name="err_app_io">Failed to read file \'%1$s\': %2$s</string>
+    <string name="err_app_unsupported_format">Unsupported file format: %1$s (.%2$s)</string>
+    <string name="err_app_security">File access denied: %1$s</string>
+    <string name="err_app_oom">File too large, out of memory: %1$s</string>
+
     <!-- A11y -->
     <string name="a11y_navigate_to">Navigate to %1$s</string>
     <string name="a11y_loading_python">Initializing Python kernel</string>

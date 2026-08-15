@@ -601,6 +601,10 @@ sealed class AnalysisResult<out T> {
         val error: String,
         val errorType: String,
         val traceback: String = "",
+        /** i18n key (e.g. "err_insufficient_data") — UI 层用这个在 strings.xml 查找本地化消息. */
+        val i18nErrorKey: String? = null,
+        /** 格式化 i18n 字符串模板的参数. */
+        val errorArgs: List<Any?> = emptyList(),
     ) : AnalysisResult<Nothing>()
 
     val isOk: Boolean get() = this is Success

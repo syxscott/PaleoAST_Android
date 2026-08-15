@@ -59,7 +59,9 @@ sealed class PaleoError(
         i18nErrorKey = "err_insufficient_data",
         message = "$algorithm: 需要至少 $required 个样本, 实际 $actual",
         cause = cause,
-    )
+    ) {
+        override fun errorArgs(): List<Any?> = listOf(algorithm, required, actual)
+    }
 
     /** 数据维度不匹配 (列数不一致 / 协变量长度不等) */
     class DimensionMismatch(
@@ -70,7 +72,9 @@ sealed class PaleoError(
         algorithm = algorithm,
         i18nErrorKey = "err_dimension_mismatch",
         message = "$algorithm: 期望维度 $expected, 实际 $actual",
-    )
+    ) {
+        override fun errorArgs(): List<Any?> = listOf(algorithm, expected, actual)
+    }
 
     /** 矩阵奇异 (PCA 不可逆 / 协方差矩阵退化) */
     class SingularMatrix(
@@ -80,7 +84,9 @@ sealed class PaleoError(
         algorithm = algorithm,
         i18nErrorKey = "err_singular_matrix",
         message = "$algorithm: 矩阵奇异${if (context.isEmpty()) "" else " ($context)"}",
-    )
+    ) {
+        override fun errorArgs(): List<Any?> = listOf(algorithm, if (context.isEmpty()) "" else " ($context)")
+    }
 
     /** 优化器未收敛 (Cox PH / NMDS / FBD 模拟) */
     class NotConverged(
@@ -92,7 +98,9 @@ sealed class PaleoError(
         algorithm = algorithm,
         i18nErrorKey = "err_not_converged",
         message = "$algorithm: $iterations 次迭代后未收敛 (残差=$residual > tol=$tolerance)",
-    )
+    ) {
+        override fun errorArgs(): List<Any?> = listOf(algorithm, iterations, residual, tolerance)
+    }
 
     /** 解析错误 (Newick / NEXUS / TPS / GeoJSON) */
     class ParseError(
@@ -106,7 +114,9 @@ sealed class PaleoError(
         message = "$algorithm: 解析失败" +
             (if (line >= 0) " (行 $line${if (column >= 0) ":$column" else ""})" else "") +
             " — $reason",
-    )
+    ) {
+        override fun errorArgs(): List<Any?> = listOf(algorithm, reason)
+    }
 
     /** 不支持的特性 (留作未来扩展) */
     class Unsupported(
@@ -116,7 +126,9 @@ sealed class PaleoError(
         algorithm = algorithm,
         i18nErrorKey = "err_unsupported",
         message = "$algorithm: 不支持 $feature",
-    )
+    ) {
+        override fun errorArgs(): List<Any?> = listOf(algorithm, feature)
+    }
 
     /** 数值溢出 / NaN / Infinity */
     class NumericalInstability(
@@ -126,7 +138,9 @@ sealed class PaleoError(
         algorithm = algorithm,
         i18nErrorKey = "err_numerical",
         message = "$algorithm: 数值不稳定 ($context)",
-    )
+    ) {
+        override fun errorArgs(): List<Any?> = listOf(algorithm, context)
+    }
 
     /** 兜底 (包住意外异常) */
     class Unexpected(
@@ -137,7 +151,12 @@ sealed class PaleoError(
         i18nErrorKey = "err_unexpected",
         message = "$algorithm: ${cause.message ?: cause.javaClass.simpleName}",
         cause = cause,
-    )
+    ) {
+        override fun errorArgs(): List<Any?> {
+            val msg = cause?.message ?: cause?.javaClass?.simpleName ?: "unknown"
+            return listOf(algorithm, msg)
+        }
+    }
 
     /** 简化实现警告 (不是错误, 但用户应该知道结果精度有限) */
     class Simplified(
@@ -148,7 +167,9 @@ sealed class PaleoError(
         algorithm = algorithm,
         i18nErrorKey = "warn_simplified",
         message = "$algorithm: 简化实现 — $limitation. $recommendation",
-    )
+    ) {
+        override fun errorArgs(): List<Any?> = listOf(algorithm, limitation, recommendation)
+    }
 
     companion object {
         /** 把任意 Throwable 包装成 PaleoError (用于 dispatch 层兜底) */
@@ -159,6 +180,20 @@ sealed class PaleoError(
             else -> Unexpected(algorithm, t)
         }
     }
+
+    /**
+     * 错误字段 (按 i18nErrorKey 顺序) — 供 UI 层格式化本地化消息
+     *
+     * 设计: 子类按 i18nErrorKey 对应的字符串模板的占位符顺序提供参数.
+     * 例如 "err_insufficient_data" 模板是 "%1$s: 需要至少 %2$d 个样本, 实际 %3$d",
+     * 则 args = [algorithm, required, actual].
+     *
+     * @return 参数列表 (顺序匹配 i18nErrorKey 模板), 若 i18nErrorKey 未知则回退到 message
+     */
+    open fun errorArgs(): List<Any?> = listOf(message)
+
+    // 按错误类型提供具体参数 (override errorArgs 暴露算法特定字段)
+    override fun toString(): String = "${this::class.simpleName}($i18nErrorKey, $message)"
 }
 
 /**

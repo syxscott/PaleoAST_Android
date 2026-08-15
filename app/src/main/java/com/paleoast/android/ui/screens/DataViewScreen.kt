@@ -93,7 +93,7 @@ fun DataViewScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                             repo.matrixSummary(it.data).getOrNull()
                         )
                     }
-                    .onFailure { error = it.message ?: "Import failed" }
+                    .onFailure { error = com.paleoast.android.bridge.ErrorMessages.format(context, (it as? Throwable) ?: RuntimeException("Import failed")) }
                 loading = false
                 importingName = null
                 importJob = null
@@ -181,7 +181,7 @@ fun DataViewScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                                     .onSuccess { f ->
                                         com.paleoast.android.data.ExportRepository.shareFile(context, f, "text/csv")
                                     }
-                                    .onFailure { error = it.message }
+                                    .onFailure { error = com.paleoast.android.bridge.ErrorMessages.format(context, (it as? Throwable) ?: RuntimeException("Error")) }
                             }
                         }
                     ) {
@@ -197,7 +197,7 @@ fun DataViewScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                                     .onSuccess { f ->
                                         com.paleoast.android.data.ExportRepository.shareFile(context, f, "text/html")
                                     }
-                                    .onFailure { error = it.message }
+                                    .onFailure { error = com.paleoast.android.bridge.ErrorMessages.format(context, (it as? Throwable) ?: RuntimeException("Error")) }
                             }
                         }
                     ) {
@@ -381,3 +381,4 @@ private fun formatTimeAgo(ts: Long): String {
         else -> ctx.getString(R.string.time_days_ago, diff / 86_400_000)
     }
 }
+

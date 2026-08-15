@@ -40,6 +40,22 @@
     <string name="error_unknown">未知错误</string>
     <string name="error_compute">计算过程出错</string>
 
+    <!-- PaleoError i18n keys (v1.5.0 全栈错误处理) -->
+    <string name="err_insufficient_data">%1$s: 需要至少 %2$d 个样本, 实际 %3$d</string>
+    <string name="err_dimension_mismatch">%1$s: 期望维度 %2$d, 实际 %3$d</string>
+    <string name="err_singular_matrix">%1$s: 矩阵奇异%2$s</string>
+    <string name="err_not_converged">%1$s: %2$d 次迭代后未收敛 (残差=%3$s &gt; 容差=%4$s)</string>
+    <string name="err_parse">%1$s: 解析失败 — %2$s</string>
+    <string name="err_unsupported">%1$s: 不支持 %2$s</string>
+    <string name="err_numerical">%1$s: 数值不稳定 (%2$s)</string>
+    <string name="err_unexpected">%1$s: %2$s</string>
+    <string name="warn_simplified">%1$s: 简化实现 — %2$s. %3$s</string>
+    <!-- Data layer 错误 (AppRepository 等) -->
+    <string name="err_app_io">读取文件 \'%1$s\' 失败: %2$s</string>
+    <string name="err_app_unsupported_format">不支持的文件格式: %1$s (.%2$s)</string>
+    <string name="err_app_security">文件访问被拒绝: %1$s</string>
+    <string name="err_app_oom">文件过大, 内存不足: %1$s</string>
+
     <!-- A11y -->
     <string name="a11y_navigate_to">导航到 %1$s</string>
     <string name="a11y_loading_python">初始化 Python 内核</string>

@@ -113,6 +113,7 @@ fun MorphometricsScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
 
 @Composable
 private fun GPATab(is3D: Boolean) {
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -168,10 +169,10 @@ private fun GPATab(is3D: Boolean) {
                                     is com.paleoast.android.bridge.ApiResult.Success -> {
                                         result = GPAResult.from(r.data)
                                     }
-                                    is com.paleoast.android.bridge.ApiResult.Failure -> error = r.error
+                                    is com.paleoast.android.bridge.ApiResult.Failure -> error = com.paleoast.android.bridge.ErrorMessages.format(ctx, r)
                                 }
                             } catch (t: Throwable) {
-                                error = t.message ?: t.javaClass.simpleName
+                                error = com.paleoast.android.bridge.ErrorMessages.format(ctx, t)
                             }
                             loading = false
                         }
@@ -475,6 +476,7 @@ private fun GPAProjection(
 
 @Composable
 private fun TPSTab() {
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -529,10 +531,10 @@ private fun TPSTab() {
                                             "（grid 形状: ${(r.data["grid_shape"] as? List<*>)?.joinToString(" × ")}, " +
                                             "${(r.data["grid"] as? List<*>)?.size ?: 0} grid points）"
                                     }
-                                    is com.paleoast.android.bridge.ApiResult.Failure -> error = r.error
+                                    is com.paleoast.android.bridge.ApiResult.Failure -> error = com.paleoast.android.bridge.ErrorMessages.format(ctx, r)
                                 }
                             } catch (t: Throwable) {
-                                error = t.message ?: t.javaClass.simpleName
+                                error = com.paleoast.android.bridge.ErrorMessages.format(ctx, t)
                             }
                             loading = false
                         }

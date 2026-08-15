@@ -29,6 +29,8 @@ fun <T> PaleoResult<T>.toApiResult(valueToMap: (T) -> Map<String, Any?>): ApiRes
         error = error.message ?: error.i18nErrorKey,
         errorType = error.javaClass.simpleName,
         traceback = error.stackTraceToString().take(2000),  // 限长, 防止 OOM
+        i18nErrorKey = error.i18nErrorKey,
+        errorArgs = error.errorArgs(),
     )
 }
 
@@ -44,4 +46,6 @@ fun PaleoError.toApiResultFailure(): ApiResult.Failure = ApiResult.Failure(
     error = message ?: i18nErrorKey,
     errorType = javaClass.simpleName,
     traceback = stackTraceToString().take(2000),
+    i18nErrorKey = i18nErrorKey,
+    errorArgs = errorArgs(),
 )
