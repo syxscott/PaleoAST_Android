@@ -915,6 +915,7 @@
     <string name="error_cox_mismatch">times and covariates length mismatch</string>
     <string name="error_dist_matrix_format">Distance matrix format error: need N×N symmetric matrix</string>
     <string name="error_min_2_taxa">Need at least 2 taxa</string>
+    <string name="error_cca_insufficient_env">CCA insufficient environment data: data columns (%1$d) fewer than required environment variables (%2$d). Enter them in the \"Environment Matrix\" field, or reduce the number of environment variables.</string>
     <string name="strat_correlation_s1_label">Section 1 (depth,age per line)</string>
     <string name="strat_correlation_s2_label">Section 2 (depth,age per line)</string>
     <string name="strat_biostrat_ranges_label">Ranges (taxon, FAD, LAD per line)</string>
@@ -1083,4 +1084,20 @@
     <string name="strat_coniss_dendro_empty">Run CONISS to display the dendrogram</string>
     <string name="strat_coniss_cut_note">Cut height: %1$d clusters · threshold %2$s</string>
     <string name="strat_coniss_cut_note_none">No significant clusters (try raising cut height)</string>
+
+    <!-- P1.6.3 fix: revert i18n regressions from v1.6.2 -->
+    <string name="error_boundary_title">Something went wrong</string>
+    <string name="error_boundary_cause_format">Cause: %1$s</string>
+    <string name="settings_phylopic_cleared_toast">Cleared</string>
+    <string name="home_core_ready">Core ready</string>
+    <string name="plot_pdf_footer_format">PaleoAST · %1$s</string>
+    <string name="macro_survival_dropped_times_events">Unparseable tokens (times=%1$s, events=%2$s) — ignored, results may be inaccurate</string>
+    <string name="macro_survival_dropped_tokens_check">Unparseable tokens: %1$s — please check input</string>
+    <string name="macro_survival_dropped_covariates">Covariate matrix contains unparseable tokens: %1$s</string>
+    <string name="diversity_plot_title_rank_abundance">Rank-Abundance</string>
+    <string name="diversity_plot_title_rarefaction">Rarefaction</string>
+    <string name="diversity_plot_axis_rank">rank</string>
+    <string name="diversity_plot_axis_n">N</string>
+    <string name="heatmap_a11y_with_metric_format">Heatmap: %1$d samples, distance metric %2$s, range [%3$.2f, %4$.2f]</string>
+    <string name="heatmap_a11y_format">Heatmap: %1$d samples, range [%2$.2f, %3$.2f]</string>
 </resources>

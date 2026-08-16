@@ -915,6 +915,7 @@
     <string name="error_cox_mismatch">times 与 covariates 长度不匹配</string>
     <string name="error_dist_matrix_format">距离矩阵格式错误: 需 N×N 对称矩阵</string>
     <string name="error_min_2_taxa">至少需要 2 个 taxon</string>
+    <string name="error_cca_insufficient_env">CCA 环境变量不足：数据列数 (%1$d) 少于所需环境变量数 (%2$d)，请在「环境变量矩阵」中手动输入，或减少环境变量数</string>
     <string name="strat_correlation_s1_label">Section 1 (depth,age 每行)</string>
     <string name="strat_correlation_s2_label">Section 2 (depth,age 每行)</string>
     <string name="strat_biostrat_ranges_label">Ranges (taxon, FAD, LAD 每行)</string>
@@ -1083,4 +1084,20 @@
     <string name="strat_coniss_dendro_empty">运行 CONISS 后显示树状图</string>
     <string name="strat_coniss_cut_note">切割高度: %1$d 层 · 临界值 %2$s</string>
     <string name="strat_coniss_cut_note_none">无显著分层 (建议提高切割高度)</string>
+
+    <!-- P1.6.3 fix: 消除 v1.6.2→v1.6.3 残留的硬编码中文字符串 (i18n 死灰复燃) -->
+    <string name="error_boundary_title">出错了</string>
+    <string name="error_boundary_cause_format">原因: %1$s</string>
+    <string name="settings_phylopic_cleared_toast">已清空</string>
+    <string name="home_core_ready">核心就绪</string>
+    <string name="plot_pdf_footer_format">PaleoAST · %1$s</string>
+    <string name="macro_survival_dropped_times_events">无法解析的 token (times=%1$s, events=%2$s) — 已忽略, 结果可能不准确</string>
+    <string name="macro_survival_dropped_tokens_check">无法解析的 token: %1$s — 请检查输入</string>
+    <string name="macro_survival_dropped_covariates">协变量矩阵含无法解析的 token: %1$s</string>
+    <string name="diversity_plot_title_rank_abundance">Rank-Abundance</string>
+    <string name="diversity_plot_title_rarefaction">Rarefaction</string>
+    <string name="diversity_plot_axis_rank">rank</string>
+    <string name="diversity_plot_axis_n">N</string>
+    <string name="heatmap_a11y_with_metric_format">Heatmap: %1$d samples, distance metric %2$s, range [%3$.2f, %4$.2f]</string>
+    <string name="heatmap_a11y_format">Heatmap: %1$d samples, range [%2$.2f, %3$.2f]</string>
 </resources>

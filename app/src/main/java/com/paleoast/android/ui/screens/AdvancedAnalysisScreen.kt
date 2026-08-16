@@ -316,11 +316,17 @@ private fun CcaTab() {
             val d = data ?: return@AnalysisTab AnalysisResult.Failure(ctx.getString(R.string.error_no_data), "StateError")
             // 解析用户输入的环境变量, 失败则回退到用前 nEnv 列真数据
             val parsed = parseMatrixText(envText, d.nRows, nEnv)
-            val env = parsed ?: d.data.take(d.nRows).map { row ->
-                row.take(nEnv).map { it as Double }
-            }.map { row ->
-                // 不足 nEnv 列时随机补齐
-                if (row.size >= nEnv) row.take(nEnv) else row + List(nEnv - row.size) { Math.random() }
+            val env = parsed ?: run {
+                // P0 fix: 数据不足 nEnv 列时拒绝运行, 不静默用 Math.random() 填充
+                // Math.random() 会产生伪随机环境变量, 使 CCA 结果完全失去生态学意义
+                val rowsWithEnoughCols = d.data.take(d.nRows).filter { it.size >= nEnv }
+                if (rowsWithEnoughCols.size < d.nRows) {
+                    return@AnalysisTab AnalysisResult.Failure(
+                        ctx.getString(R.string.error_cca_insufficient_env, d.nCols, nEnv),
+                        "CCAInsufficientEnvData",
+                    )
+                }
+                d.data.take(d.nRows).map { row -> row.take(nEnv).map { it as Double } }
             }
             repo.ccaRun(d.data, env, 2)
         },

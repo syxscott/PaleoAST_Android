@@ -4,8 +4,11 @@
 
     v1.6.0+ (PhyloPic 集成):
       - 默认 HTTPS 出站, 仍然禁止 cleartext
-      - 白名单 api.phylopic.org (CC 协议剪影库)
+      - 白名单 api.phylopic.org (CC 协议剪影库) — v1.6.2 清理: 只保留实际使用域名
       - 其余 domain 全部禁, 防止隐私泄露 / 供应链攻击
+    v1.6.2 清理:
+      - 删 images.phylopic.org (代码未引用)
+      - 删 localhost/127.0.0.1 兜底 domain (base-config 已禁 cleartext, 本地回环不会合法访问)
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
@@ -17,12 +20,5 @@
     <!-- v1.6.0+ PhyloPic 域名白名单: 仅允许下载开源剪影 -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">api.phylopic.org</domain>
-        <domain includeSubdomains="true">images.phylopic.org</domain>
-    </domain-config>
-
-    <!-- 兜底: 显式禁止所有其他 domain (允许清空白名单以彻底锁死) -->
-    <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">localhost</domain>
-        <domain includeSubdomains="true">127.0.0.1</domain>
     </domain-config>
 </network-security-config>

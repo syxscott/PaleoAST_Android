@@ -1,5 +1,24 @@
 # 更新日志 (Changelog)
 
+## [1.6.4] - 2026-08-16 · "UI P0 bug 修复 (Histogram 重组累积 + CCA Math.random 静默填充)"
+
+> v1.6.3 之后 UI 专项审阅发现的 2 个 P0 修复
+
+**P0 UI Bug 修复 (2 个)**
+
+1. `Histogram.kt:56-62` — **重组后柱高翻倍 (counts 数组重复累加)**:
+   - `counts` 在 `remember` 内分配 `IntArray(actualBins)`, 但 `finite.forEach { counts[idx]++ }` 在 `remember` **外**运行
+   - 每次重组都重新执行 forEach, `IntArray` 是可变引用, 柱高指数倍增长
+   - 修复: 把整个 forEach 逻辑移入 `remember { }` 闭包, 使计数结果随 `finite`/`actualBins` 变化而正确失效/重算
+
+2. `AdvancedAnalysisScreen.kt:319-325` — **CCA 用 Math.random() 静默填充缺失列**:
+   - 当数据列数 < nEnv 时, 代码用 `Math.random()` 随机生成环境变量, 不报错不提示
+   - 伪随机环境变量使 CCA 结果完全失去生态学意义, 用户可能误以为结果有效
+   - 修复: 数据不足时直接返回 `AnalysisResult.Failure`, 提示用户在「环境变量矩阵」手动输入或减少 nEnv
+   - 新增 `R.string.error_cca_insufficient_env` (zh+en i18n 对齐)
+
+---
+
 ## [1.6.3] - 2026-08-16 · "代码审阅后 6 个 P0 算法 bug + 4 个 P1 修复 hotfix"
 
 > **重要说明**: 经过 4 个 sub-agent 深度代码审阅 (1 个 worker 算法 + 1 个 worker UI + 1 个 worker 数据/PhyloPic + 1 个 verifier 交叉验证), 发现 v1.6.0 ~ v1.6.2 多个 P0 必修 bug, 已全部修复. **强烈建议 v1.6.0/v1.6.1/v1.6.2 用户升级**.

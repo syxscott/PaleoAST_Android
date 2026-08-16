@@ -53,12 +53,15 @@ fun Histogram(
     if (vMax == vMin) return
     val actualBins = bins.coerceIn(5, 100)
     val binWidth = (vMax - vMin) / actualBins
+    // P0 fix: 整个计数逻辑必须在 remember 内, 否则 forEach 在 remember 外会重复累加
+    // (counts 是 mutable IntArray, remember 只保护引用, 不保护内容)
     val counts = remember(finite, actualBins) {
-        IntArray(actualBins)
-    }
-    finite.forEach { v ->
-        val idx = ((v - vMin) / binWidth).toInt().coerceIn(0, actualBins - 1)
-        counts[idx]++
+        val arr = IntArray(actualBins)
+        finite.forEach { v ->
+            val idx = ((v - vMin) / binWidth).toInt().coerceIn(0, actualBins - 1)
+            arr[idx]++
+        }
+        arr
     }
     val maxCount = counts.max().coerceAtLeast(1)
     val cs = MaterialTheme.colorScheme
