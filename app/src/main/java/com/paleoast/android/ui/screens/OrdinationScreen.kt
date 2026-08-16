@@ -186,7 +186,16 @@ private fun PCATab() {
                         scope.launch {
                             loading = true
                             error = null
-                            val r = repo.pcaRun(data!!.data, nComponents, standardize)
+                            // P1.6.3 fix: 消除 data!! 强制解包
+                            val d = data ?: run {
+                                error = ErrorMessages.format(
+                                    ctx,
+                                    AnalysisResult.Failure(ctx.getString(R.string.error_no_data), "StateError"),
+                                )
+                                loading = false
+                                return@launch
+                            }
+                            val r = repo.pcaRun(d.data, nComponents, standardize)
                             when (r) {
                                 is AnalysisResult.Success -> AppRepository.setPCAResult(r.data)
                                 is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
@@ -225,27 +234,36 @@ private fun PCATab() {
             Spacer(Modifier.height(8.dp))
             when {
                 loading -> LoadingState(loadingMsg)
-                result != null -> PCAResultView(
-                    result = result!!,
-                    rowLabels = data!!.rowLabels,
-                    colLabels = data!!.colLabels,
-                    axis1Label = axis1Label,
-                    axis2Label = axis2Label,
-                    cumulativeLabel = cumulativeLabel,
-                    pcaResultTitle = pcaResultTitle,
-                    pcaSubtitleFmt = pcaSubtitleFmt,
-                    biplotLabel = biplotLabel,
-                    pcaBiplotTitle = pcaBiplotTitle,
-                    exportPngLabel = exportPngLabel,
-                    exportPdfLabel = exportPdfLabel,
-                    loadingsTitleFmt = loadingsTitleFmt,
-                    loadingArrowFmt = loadingArrowFmt,
-                )
-                else -> EmptyState(
-                    icon = Icons.Filled.AutoGraph,
-                    title = waitingLabel,
-                    description = waitDescFmt.format(data!!.nRows, data!!.nCols),
-                )
+                result != null -> {
+                    // P1.6.3 fix: 提取本地 val, 集中管理 nullable state, 避免重复 data!!
+                    val d = data!!
+                    val r = result!!
+                    PCAResultView(
+                        result = r,
+                        rowLabels = d.rowLabels,
+                        colLabels = d.colLabels,
+                        axis1Label = axis1Label,
+                        axis2Label = axis2Label,
+                        cumulativeLabel = cumulativeLabel,
+                        pcaResultTitle = pcaResultTitle,
+                        pcaSubtitleFmt = pcaSubtitleFmt,
+                        biplotLabel = biplotLabel,
+                        pcaBiplotTitle = pcaBiplotTitle,
+                        exportPngLabel = exportPngLabel,
+                        exportPdfLabel = exportPdfLabel,
+                        loadingsTitleFmt = loadingsTitleFmt,
+                        loadingArrowFmt = loadingArrowFmt,
+                    )
+                }
+                else -> {
+                    // P1.6.3 fix: 提取本地 val
+                    val d = data!!
+                    EmptyState(
+                        icon = Icons.Filled.AutoGraph,
+                        title = waitingLabel,
+                        description = waitDescFmt.format(d.nRows, d.nCols),
+                    )
+                }
             }
         }
     }
@@ -270,6 +288,9 @@ private fun PCAResultView(
 ) {
     val r = result
     val explained = r.explainedVariance
+    // P1.6.3 fix: 用 i18n 资源, 替换 Biplot 内部硬编码的 "PC1" / "PC2"
+    val pcaAxis1LabelFmt = stringResource(R.string.ord_axis_pc1_with_var)
+    val pcaAxis2LabelFmt = stringResource(R.string.ord_axis_pc2_with_var)
     val chips = listOfNotNull(
         if (explained.isNotEmpty()) Triple("PC1", "%.2f%%".format(explained[0] * 100), Teal500) else null,
         if (explained.size > 1) Triple("PC2", "%.2f%%".format(explained[1] * 100), Amber500) else null,
@@ -303,6 +324,9 @@ private fun PCAResultView(
         scores = biplotScores,
         loadings = biplotLoadings,
         groupLabels = groups,
+        // P1.6.3 fix: 把硬编码 "PC1" / "PC2" 替换为 i18n 带 variance 的标签
+        xLabel = pcaAxis1LabelFmt.format((r.explainedVariance.getOrNull(0) ?: 0.0) * 100),
+        yLabel = pcaAxis2LabelFmt.format((r.explainedVariance.getOrNull(1) ?: 0.0) * 100),
     )
 
     AnalysisResultWrapper(
@@ -431,7 +455,16 @@ private fun PCoATab() {
                         scope.launch {
                             loading = true
                             error = null
-                            val r = repo.pcoaRun(data!!.data, distanceMetric, 2)
+                            // P1.6.3 fix: 消除 data!! 强制解包
+                            val d = data ?: run {
+                                error = ErrorMessages.format(
+                                    ctx,
+                                    AnalysisResult.Failure(ctx.getString(R.string.error_no_data), "StateError"),
+                                )
+                                loading = false
+                                return@launch
+                            }
+                            val r = repo.pcoaRun(d.data, distanceMetric, 2)
                             when (r) {
                                 is AnalysisResult.Success -> AppRepository.setPCoAResult(r.data)
                                 is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
@@ -472,7 +505,9 @@ private fun PCoATab() {
                         Triple(cumulativeLabel, "%.2f%%".format(cumvar * 100), Teal700),
                         Triple(distanceNameLabel, r.distanceMetric, InfoBlue),
                     )
-                    val groups = data!!.rowLabels.map { it.substringBeforeLast("_", it) }
+                    // P1.6.3 fix: 提取本地 val, 集中管理 nullable data
+                    val d = data!!
+                    val groups = d.rowLabels.map { it.substringBeforeLast("_", it) }
                     val groupSet = groups.distinct().sorted()
                     // v1.6.0+: BiplotData — PCoA 没有 loadings 概念, 仅散点 + 组着色
                     val biplotScores: List<Pair<Double, Double>> = r.coordinates.map { row ->
@@ -483,6 +518,9 @@ private fun PCoATab() {
                         scores = biplotScores,
                         loadings = emptyList(),
                         groupLabels = groups,
+                        // P1.6.3 fix: PCoA 用通用 "轴 1" / "轴 2" 标签 (i18n)
+                        xLabel = axis1Label,
+                        yLabel = axis2Label,
                     )
                     AnalysisResultWrapper(
                         title = pcoaResultTitle,
@@ -502,7 +540,7 @@ private fun PCoATab() {
                         if (showHeatmap && r.distanceMatrix.isNotEmpty()) {
                             com.paleoast.android.ui.components.HeatmapView(
                                 matrix = r.distanceMatrix,
-                                labels = r.rowLabels.ifEmpty { data!!.rowLabels },
+                                labels = r.rowLabels.ifEmpty { d.rowLabels },
                                 metric = r.distanceMetric,
                                 modifier = Modifier.fillMaxSize().height(420.dp),
                             )
@@ -565,7 +603,16 @@ private fun NMDSTab() {
                         scope.launch {
                             loading = true
                             error = null
-                            val r = repo.nmdsRun(data!!.data, distanceMetric, 2, nInit = 4)
+                            // P1.6.3 fix: 消除 data!! 强制解包
+                            val d = data ?: run {
+                                error = ErrorMessages.format(
+                                    ctx,
+                                    AnalysisResult.Failure(ctx.getString(R.string.error_no_data), "StateError"),
+                                )
+                                loading = false
+                                return@launch
+                            }
+                            val r = repo.nmdsRun(d.data, distanceMetric, 2, nInit = 4)
                             when (r) {
                                 is AnalysisResult.Success -> AppRepository.setNMDSResult(r.data)
                                 is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
@@ -612,7 +659,9 @@ private fun NMDSTab() {
                         Triple(itersLabel, "${r.nIterations}", InfoBlue),
                         Triple(convergedLabel, if (r.converged) yesLabel else noLabel, if (r.converged) Teal500 else Amber600),
                     )
-                    val groups = data!!.rowLabels.map { it.substringBeforeLast("_", it) }
+                    // P1.6.3 fix: 提取本地 val, 集中管理 nullable data
+                    val d = data!!
+                    val groups = d.rowLabels.map { it.substringBeforeLast("_", it) }
                     val groupSet = groups.distinct().sorted()
                     val groupIdx = groups.map { groupSet.indexOf(it) }
                     AnalysisResultWrapper(
@@ -622,7 +671,7 @@ private fun NMDSTab() {
                     ) {
                         ScatterPlot(
                             points = r.coordinates,
-                            labels = r.rowLabels.ifEmpty { data!!.rowLabels },
+                            labels = r.rowLabels.ifEmpty { d.rowLabels },
                             groups = groupIdx,
                             groupNames = groupSet,
                             xLabel = "NMDS 1",

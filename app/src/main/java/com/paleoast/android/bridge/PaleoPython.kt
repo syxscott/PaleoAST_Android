@@ -170,6 +170,10 @@ object PaleoPython {
                 else -> notImplemented(funcName)
             }
             r
+        } catch (c: kotlinx.coroutines.CancellationException) {
+            // P1.6.3 fix: 协程取消必须向上传播, 不能吞 (破坏结构化并发契约).
+            // PhyloPicIcon.kt 等已显式 re-throw, 这里也要 re-throw 让 withContext 正确取消.
+            throw c
         } catch (t: Throwable) {
             ApiResult.Failure(error = t.message ?: t.javaClass.simpleName,
                 errorType = t.javaClass.simpleName, traceback = "")

@@ -51,7 +51,7 @@ object Fitch {
     }
 }
 
-/** Strict consensus — 取所有树共有的 split (简化: 找共有叶子的共有结构) */
+/** Strict consensus — 取所有树共有的 split (出现频率 100%) */
 data class StrictConsensusResult(val newick: String, val nLeaves: Int) {
     fun toMap(): Map<String, Any?> = mapOf("ok" to true, "newick" to newick, "n_leaves" to nLeaves)
 }
@@ -61,14 +61,33 @@ object StrictConsensus {
         if (trees.size == 1) {
             return@of StrictConsensusResult(Newick.toNewick(trees[0]) + ";", trees[0].leaves().size)
         }
-        // 简化: 找所有树共有的叶 (假设所有 tree 用相同 label)
+        // P1.6.3 fix: 之前直接返第一棵树, 完全没做 split 交集. 严格一致树 = threshold=1.0 的多数一致树.
+        // 真正的算法: 收集所有树的 splits, 保留出现于所有树的 (freq=1.0), 贪心构建 consensus tree.
+        // 同时: 严格一致性要求所有树有相同 leaf set (不同 leaf 集合无法产生有意义的 consensus),
+        // 不一致时通过 PaleoResult.of 的 catch (IllegalArgumentException) 自动包成 Failure.
         val refLeaves = trees[0].leaves().map { it.name }.toSet()
-        for (t in trees) {
+        for (t in trees.drop(1)) {
             val ls = t.leaves().map { it.name }.toSet()
-            require(ls == refLeaves) { "All trees must have same leaf set" }
+            require(ls == refLeaves) {
+                "All trees must have same leaf set: ref=$refLeaves got=$ls"
+            }
         }
-        // 用第一棵树作为 consensus
-        StrictConsensusResult(Newick.toNewick(trees[0]) + ";", refLeaves.size)
+        val allLeaves = refLeaves.sorted()
+        val nLeaves = allLeaves.size
+        val nTrees = trees.size
+        val splitCount = HashMap<Set<String>, Int>()
+        for (tree in trees) {
+            val treeLeaves = tree.leaves().map { it.name }.toSet()
+            if (treeLeaves.isEmpty()) continue
+            for (split in MajorityConsensus.extractSplits(tree)) {
+                val key = if (split.size <= nLeaves - split.size) split else (allLeaves.toSet() - split)
+                splitCount[key] = (splitCount[key] ?: 0) + 1
+            }
+        }
+        // strict = 所有树都有的 split (freq = 1.0)
+        val kept = splitCount.filter { it.value == nTrees }.keys
+        val consensus = MajorityConsensus.buildConsensusTree(allLeaves, kept)
+        StrictConsensusResult(Newick.toNewick(consensus) + ";", nLeaves)
     }
 }
 
@@ -141,8 +160,9 @@ object MajorityConsensus {
 
     /**
      * 提取树的所有 bipartitions (每个 internal branch 一个 split = leaves on one side)
+     * P1.6.3 fix: 提升为 internal 让 StrictConsensus 复用 (同 module 可见).
      */
-    private fun extractSplits(tree: NewickNode): List<Set<String>> {
+    internal fun extractSplits(tree: NewickNode): List<Set<String>> {
         val splits = mutableListOf<Set<String>>()
         val allLeaves = tree.leaves().map { it.name }.toSet()
         fun visit(n: NewickNode, parentLeaves: Set<String>) {
@@ -168,8 +188,9 @@ object MajorityConsensus {
      * 贪心构建 consensus tree from set of splits
      * 策略: 嵌套 splits (一个包含另一个) 形成层次
      * 简化: 按 split size 升序, 嵌套子集作为子树
+     * P1.6.3 fix: 提升为 internal 让 StrictConsensus 复用.
      */
-    private fun buildConsensusTree(allLeaves: List<String>, splits: Set<Set<String>>): NewickNode {
+    internal fun buildConsensusTree(allLeaves: List<String>, splits: Set<Set<String>>): NewickNode {
         if (allLeaves.isEmpty()) return NewickNode.Internal(null, emptyList(), null)
         if (allLeaves.size == 1) return NewickNode.Leaf(allLeaves[0], 1.0)
         // 按 size 升序 (最小 splits 是嵌套最深的)

@@ -236,6 +236,7 @@ private fun UpgmaTab() {
         Spacer(Modifier.height(12.dp))
         error?.let { ErrorCard(message = it, onRetry = { error = null }); Spacer(Modifier.height(8.dp)) }
         if (treeResult != null) {
+            // P1.6.3 fix: 用本地 val, 集中管理 nullable state
             val res = treeResult!!
             TreeVisualization(newick = res.newick, labels = res.labels)
         } else if (!loading) {
@@ -349,6 +350,7 @@ private fun NjTab() {
         Spacer(Modifier.height(12.dp))
         error?.let { ErrorCard(message = it, onRetry = { error = null }); Spacer(Modifier.height(8.dp)) }
         if (treeResult != null) {
+            // P1.6.3 fix: 用本地 val, 集中管理 nullable state
             val res = treeResult!!
             TreeVisualization(newick = res.newick, labels = res.labels)
         } else if (!loading) {
@@ -547,8 +549,10 @@ private fun ParsimonyTab() {
                 textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
             )
             if (data != null) {
+                // P1.6.3 fix: 提取本地 val, 集中管理 nullable data
+                val d = data!!
                 Text(
-                    stringResource(R.string.phylo_parsimony_data_hint, data!!.nRows),
+                    stringResource(R.string.phylo_parsimony_data_hint, d.nRows),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

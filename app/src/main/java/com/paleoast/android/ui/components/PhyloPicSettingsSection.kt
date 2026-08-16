@@ -63,6 +63,8 @@ fun PhyloPicSettingsSection(
 ) {
     var showClearConfirm by remember { mutableStateOf(false) }
     var snackMessage by remember { mutableStateOf<String?>(null) }
+    // P1.6.3 fix: 提前 hoist stringResource, 避免在 onClick (非 Composable) 里调用
+    val phylopicClearedMessage = stringResource(R.string.settings_phylopic_cleared_toast)
 
     PaleoCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,7 +220,8 @@ fun PhyloPicSettingsSection(
                 TextButton(onClick = {
                     onClearCache()
                     showClearConfirm = false
-                    snackMessage = "已清空"  // override on next state update
+                    // P1.6.3 fix: 硬编码 "已清空" → getString (R.string 已经在外层注册)
+                    snackMessage = phylopicClearedMessage  // override on next state update
                 }) {
                     Text(
                         stringResource(R.string.settings_phylopic_clear_confirm_action),

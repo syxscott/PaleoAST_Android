@@ -395,8 +395,13 @@ private fun SurvivalTab() {
                         t.isEmpty() || t.size != e.size ->
                             AnalysisResult.Failure(ctx.getString(R.string.error_survival_g1_mismatch), "InputError")
                         droppedT.isNotEmpty() || droppedE.isNotEmpty() ->
+                            // P1.6.3 fix: 硬编码中文 → getString
                             AnalysisResult.Failure(
-                                "无法解析的 token (times=${droppedT}, events=${droppedE}) — 已忽略, 结果可能不准确",
+                                ctx.getString(
+                                    R.string.macro_survival_dropped_times_events,
+                                    droppedT.toString(),
+                                    droppedE.toString(),
+                                ),
                                 "InputError",
                             )
                         else ->
@@ -411,8 +416,9 @@ private fun SurvivalTab() {
                         findDroppedTokens(g2TimesText) +
                         findDroppedTokens(g2EventsText, "int")
                     if (dropped.isNotEmpty()) {
+                        // P1.6.3 fix: 硬编码中文 → getString
                         AnalysisResult.Failure(
-                            "无法解析的 token: $dropped — 请检查输入",
+                            ctx.getString(R.string.macro_survival_dropped_tokens_check, dropped.toString()),
                             "InputError",
                         )
                     } else {
@@ -433,8 +439,9 @@ private fun SurvivalTab() {
                                 "InputError",
                             )
                         droppedCov.isNotEmpty() ->
+                            // P1.6.3 fix: 硬编码中文 → getString
                             AnalysisResult.Failure(
-                                "协变量矩阵含无法解析的 token: $droppedCov",
+                                ctx.getString(R.string.macro_survival_dropped_covariates, droppedCov.toString()),
                                 "InputError",
                             )
                         else ->

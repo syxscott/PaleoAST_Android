@@ -73,11 +73,14 @@ object Gpa2D {
         for (it in 1..maxIter) {
             iter = it
             // 对齐每个 config 到 mean (找最优旋转)
+            // P1.6.3 fix: procrustesAlign 是 no-op, a = centered[i], b = mean.
+            // applyOptimalRotation 需要的是 mean (target) 而非 centered[i] (自身),
+            // 否则 m = X'X 自点积, 最优旋转 = 单位阵, GPA 不动.
             for (i in 0 until n) {
                 val (a, b) = procrustesAlign(centered[i], mean, k)
                 // rotate config a (orthogonal Procrustes):
                 //   config_new = a * R where R is the optimal rotation
-                val newCoords = applyOptimalRotation(centered[i], a, k)
+                val newCoords = applyOptimalRotation(centered[i], b, k)
                 for (j in 0 until p) centered[i][j] = newCoords[j]
             }
             // 重新算 mean

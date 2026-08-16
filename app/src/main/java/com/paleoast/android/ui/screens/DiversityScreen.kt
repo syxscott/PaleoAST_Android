@@ -99,6 +99,9 @@ fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
             }
             return
         }
+        // P1.6.3 fix: 集中提取本地 val, 避免在 5+ 处重复 data!!
+        // 上面 if (data == null) return 保证此处 data 非空
+        val d = data!!
 
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
             // 控件
@@ -108,7 +111,8 @@ fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                         scope.launch {
                             loading = true
                             error = null
-                            val r = repo.diversityCompute(data!!.data)
+                            // P1.6.3 fix: 用提取的本地 val, 不用 data!!
+                            val r = repo.diversityCompute(d.data)
                             when (r) {
                                 is AnalysisResult.Success -> AppRepository.setDiversityResults(r.data)
                                 is AnalysisResult.Failure -> error = com.paleoast.android.bridge.ErrorMessages.format(ctx, r)
@@ -120,7 +124,7 @@ fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                                     // v0.8.0+: rarefaction 是丰度数据, 不应含负数.
                                     // 显式拒绝, 不静默替换为 0 — 静默改数据会让用户
                                     // 拿到错误结果而不知情.
-                                    val firstData = data!!.data.first()
+                                    val firstData = d.data.first()
                                     val negCount = firstData.count { it < 0 }
                                     if (negCount > 0) {
                                         error = ctx.getString(R.string.err_app_negative_abundance, 1, negCount)
@@ -209,8 +213,9 @@ fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                         )
                         Spacer(Modifier.height(8.dp))
                         val first10 = results!!.take(10)
-                        first10.forEachIndexed { i, d ->
-                            DiversityRow(i, data!!.rowLabels.getOrNull(i) ?: "#$i", d)
+                        first10.forEachIndexed { i, diversity ->
+                            // P1.6.3 fix: 用提取的本地 val (避免与 diversity 重名)
+                            DiversityRow(i, d.rowLabels.getOrNull(i) ?: "#$i", diversity)
                             if (i < first10.size - 1) {
                                 Spacer(Modifier.height(4.dp))
                             }
@@ -221,8 +226,9 @@ fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                     // 用 DiversityPlot 组件替换原单曲线 RarefactionChart, 同时展示所有样本的
                     // rank-abundance 曲线 + 第 1 个样本的稀疏化曲线.
                     DiversityCurvesCard(
-                        matrix = data!!.data,
-                        rowLabels = data!!.rowLabels,
+                        // P1.6.3 fix: 用提取的本地 val
+                        matrix = d.data,
+                        rowLabels = d.rowLabels,
                         rarefaction = rarefaction,
                     )
                     Spacer(Modifier.height(20.dp))

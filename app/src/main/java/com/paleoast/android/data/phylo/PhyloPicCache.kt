@@ -44,7 +44,29 @@ class PhyloPicCache(
     fun putSilhouette(uuid: String, bytes: ByteArray): File {
         val safe = safeName(uuid)
         val file = File(cacheDir, "$safe.svg")
-        file.writeBytes(bytes)
+        // v1.6.2+: 原子写入 — 先写 .tmp, fsync, 再 rename 替换.
+        // 防止并发 putSilhouette(sameUUID) 写出截断的 SVG (open→write→close 三步交错).
+        val tmp = File(cacheDir, "$safe.svg.tmp")
+        try {
+            // 用 FileOutputStream 才能拿到 fd.sync (File 没有 fd 属性)
+            java.io.FileOutputStream(tmp).use { fos ->
+                fos.write(bytes)
+                fos.fd.sync() // FileSystem sync — 确保数据真正落盘
+            }
+            if (!tmp.renameTo(file)) {
+                // rename 失败 (Windows 上目标已存在会失败) — 走 fallback
+                if (!file.delete() || !tmp.renameTo(file)) {
+                    // 仍失败 — 直接覆盖 (不原子, 但至少能用)
+                    file.writeBytes(bytes)
+                }
+            }
+        } catch (e: Throwable) {
+            // 清理 .tmp 残留
+            try { tmp.delete() } catch (_: Throwable) {}
+            throw IOException("putSilhouette failed for $uuid", e)
+        } finally {
+            try { tmp.delete() } catch (_: Throwable) {}
+        }
         // v1.6.2+: 写入后强制大小检查 — 超过上限删旧文件
         enforceSizeLimit()
         return file

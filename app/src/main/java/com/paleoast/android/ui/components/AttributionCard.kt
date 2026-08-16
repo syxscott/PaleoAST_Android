@@ -215,11 +215,21 @@ private fun licenseColor(license: String?): Color = when (license?.uppercase()) 
 
 private fun openUrl(context: android.content.Context, url: String) {
     try {
+        // v1.6.2+: scheme 白名单 — 阻止 intent://, tel:, market:, file:, content:// 等非 http(s) scheme
+        // URL 来源: PhyloPic 服务端 _links 字段,不可完全信任
+        val uri = url.toUri()
+        if (uri.scheme !in setOf("http", "https")) {
+            android.util.Log.w("AttributionCard", "blocked non-http url: $url")
+            return
+        }
         context.startActivity(
-            Intent(Intent.ACTION_VIEW, url.toUri())
+            Intent(Intent.ACTION_VIEW, uri)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-    } catch (_: Throwable) {
-        // 离线 / 无浏览器 — 静默
+    } catch (e: android.content.ActivityNotFoundException) {
+        // 无浏览器 — 静默
+    } catch (e: Throwable) {
+        // 其他意外 (权限/SecurityException) — log 后静默
+        android.util.Log.w("AttributionCard", "openUrl failed for $url", e)
     }
 }

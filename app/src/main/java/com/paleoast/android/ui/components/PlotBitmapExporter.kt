@@ -52,12 +52,16 @@ suspend fun saveGraphicsLayerAsPng(
 }
 
 /** 通过系统分享面板分享文件 (图片) */
+// P1.6.3 fix: 删 Uri.fromFile fallback. Android 7+ (API 24) 抛 FileUriExposedException → crash.
+// 失败时抛 IllegalStateException 让调用方处理, 强制 manifest 配 FileProvider.
 fun shareImageFile(context: Context, file: File, chooserTitle: String? = null) {
     val authority = "${context.packageName}.fileprovider"
     val uri: Uri = try {
         FileProvider.getUriForFile(context, authority, file)
-    } catch (t: Throwable) {
-        Uri.fromFile(file)
+    } catch (e: IllegalArgumentException) {
+        throw IllegalStateException("FileProvider authority '$authority' not configured. Check manifest.", e)
+    } catch (e: SecurityException) {
+        throw IllegalStateException("FileProvider permission denied for '$authority'.", e)
     }
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"

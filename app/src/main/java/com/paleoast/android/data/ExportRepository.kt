@@ -177,17 +177,18 @@ object ExportRepository {
 
     /**
      * 用系统分享面板分享文件
+     * P1.6.3 fix: 删除 Uri.fromFile(file) fallback.
+     * 之前 Android 7+ (API 24) Intent.ACTION_SEND 携带 file:// URI 会抛 FileUriExposedException → app crash.
+     * 现在失败时抛 IOException + 提示, 强制调用方修复 manifest 的 FileProvider 配置.
      */
     fun shareFile(context: Context, file: File, mimeType: String = "text/csv") {
         val authority = "${context.packageName}.fileprovider"
         val uri: Uri = try {
             FileProvider.getUriForFile(context, authority, file)
         } catch (e: IllegalArgumentException) {
-            // FileProvider authority mismatch (manifest 没配) — fallback to file://
-            Uri.fromFile(file)
+            throw IOException("FileProvider authority '$authority' not configured in manifest. Check FileProvider config.", e)
         } catch (e: SecurityException) {
-            // Permission denied — fallback
-            Uri.fromFile(file)
+            throw IOException("FileProvider permission denied for '$authority'.", e)
         }
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = mimeType

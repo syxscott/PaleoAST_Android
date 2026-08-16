@@ -96,8 +96,15 @@ object PlotPdfExporter {
                 textSize = 9f
                 isAntiAlias = true
             }
+            // P1.6.3 fix: 硬编码 "PaleoAST · ${date}" → 走 i18n format
+            //   注: 这里是 Canvas drawText, 没法直接用 Composable stringResource,
+            //   所以用 Context.getString 在调用时格式化好再传入
+            val footerText = context.getString(
+                com.paleoast.android.R.string.plot_pdf_footer_format,
+                java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()),
+            )
             canvas.drawText(
-                "PaleoAST · ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())}",
+                footerText,
                 MARGIN.toFloat(),
                 (PAGE_H - 16).toFloat(),
                 footerPaint,
@@ -404,13 +411,16 @@ object PlotPdfExporter {
 
     /**
      * 分享 PDF 文件
+     * P1.6.3 fix: 删 Uri.fromFile fallback. Android 7+ (API 24) 抛 FileUriExposedException → crash.
      */
     fun sharePdfFile(context: Context, file: File, chooserTitle: String? = null) {
         val authority = "${context.packageName}.fileprovider"
         val uri: Uri = try {
             FileProvider.getUriForFile(context, authority, file)
-        } catch (t: Throwable) {
-            Uri.fromFile(file)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalStateException("FileProvider authority '$authority' not configured. Check manifest.", e)
+        } catch (e: SecurityException) {
+            throw IllegalStateException("FileProvider permission denied for '$authority'.", e)
         }
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"
@@ -425,13 +435,16 @@ object PlotPdfExporter {
 
     /**
      * 把 PDF 文件转成 content:// URI 用于内部传递
+     * P1.6.3 fix: 同样删 Uri.fromFile fallback, 失败抛 IllegalStateException.
      */
     fun pdfFileToUri(context: Context, file: File): Uri {
         val authority = "${context.packageName}.fileprovider"
         return try {
             FileProvider.getUriForFile(context, authority, file)
-        } catch (t: Throwable) {
-            Uri.fromFile(file)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalStateException("FileProvider authority '$authority' not configured. Check manifest.", e)
+        } catch (e: SecurityException) {
+            throw IllegalStateException("FileProvider permission denied for '$authority'.", e)
         }
     }
 }

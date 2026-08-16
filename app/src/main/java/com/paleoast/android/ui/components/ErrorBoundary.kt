@@ -31,11 +31,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.paleoast.android.R
+import com.paleoast.android.bridge.ErrorMessages
 import com.paleoast.android.ui.theme.Amber600
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -62,7 +65,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun ErrorBoundary(
     modifier: Modifier = Modifier,
-    fallbackTitle: String = "出错了",
+    // P1.6.3 fix: 默认值不再硬编码中文 — 调用方不传时回退到 i18n
+    fallbackTitle: String = stringResource(R.string.error_boundary_title),
     onRetry: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -136,6 +140,9 @@ private fun ErrorPanel(
     val scroll = rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) {
         androidx.compose.foundation.ScrollState(0)
     }
+    // P1.6.3 fix: 用 ErrorMessages 走 i18n 路径, 不再硬编码英文 message/javaClass 拼接
+    val ctx = LocalContext.current
+    val errorMsg = ErrorMessages.format(ctx, error)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -163,14 +170,16 @@ private fun ErrorPanel(
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            error.message ?: error.javaClass.simpleName,
+            errorMsg,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         error.cause?.let { cause ->
             Spacer(Modifier.height(4.dp))
+            // P1.6.3 fix: 硬编码 "原因: " 前缀 → getString format
+            val causeMsg = ErrorMessages.format(ctx, cause)
             Text(
-                "原因: ${cause.message ?: cause.javaClass.simpleName}",
+                stringResource(R.string.error_boundary_cause_format, causeMsg),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

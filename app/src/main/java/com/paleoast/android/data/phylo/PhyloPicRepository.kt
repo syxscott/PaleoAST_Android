@@ -79,6 +79,30 @@ object PhyloPicRepository {
     }
 
     /**
+     * 获取节点的完整详情 (含 silhouette 关联).
+     * P1.6.3 fix: searchNode 不带 embed=silhouettes, 返回 Node 的 silhouettes 字段空.
+     * 调用方拿到 node 后, 必须用本方法二次调 getNode 才能拿到 silhouette 列表.
+     *
+     * @param nodeUuid 节点 UUID
+     * @return Node (含 silhouettes = image UUID 列表), 失败 Result.failure.
+     */
+    suspend fun getNodeWithSilhouettes(nodeUuid: String): Result<Node> = withContext(Dispatchers.IO) {
+        val cfg = configRef.get()
+        if (!cfg.enabled) {
+            return@withContext Result.failure(PhyloPicError.Disabled)
+        }
+        runCatching { api().getNode(nodeUuid) }
+            .mapCatching { node ->
+                if (node == null) throw PhyloPicError.NotFound(nodeUuid)
+                node
+            }
+            .recoverCatching { e ->
+                if (e is PhyloPicApiException) throw PhyloPicError.Network(e.message ?: "network", e)
+                throw e
+            }
+    }
+
+    /**
      * 获取剪影元数据 (先查 cache, 再 fallback API).
      */
     suspend fun getImage(imageUuid: String): Result<SilhouetteImage> = withContext(Dispatchers.IO) {

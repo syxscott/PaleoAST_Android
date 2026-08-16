@@ -266,7 +266,9 @@ fun AboutScreen(
                 )
                 LinkRow(
                     icon = Icons.Filled.PrivacyTip,
-                    text = stringResource(R.string.settings_about_app).let { _ -> stringResource(R.string.privacy_title) },
+                    // P1.6.3 fix: 之前 .let { _ -> ... } 把 settings_about_app 字符串立即丢弃, 显示的是 privacy_title.
+                    // 按钮图标是 PrivacyTip, 语义上应是 privacy_title 没错, 但代码逻辑上应该直白.
+                    text = stringResource(R.string.privacy_title),
                     onClick = onShowPrivacy,
                 )
                 LinkRow(

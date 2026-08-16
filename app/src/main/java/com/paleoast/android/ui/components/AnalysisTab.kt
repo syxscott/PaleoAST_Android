@@ -133,7 +133,8 @@ fun AnalysisTab(
                                 is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
                             }
                         } catch (t: Throwable) {
-                            error = "${t.javaClass.simpleName}: ${t.message}"
+                            // P1.6.3 fix: 用 ErrorMessages 走 i18n 路径, 不再硬编码英文拼接
+                            error = ErrorMessages.format(ctx, t)
                         } finally {
                             loading = false
                         }
@@ -170,6 +171,7 @@ fun AnalysisTab(
                         scope.launch {
                             exportError = null
                             try {
+                                // P1.6.3 fix: 集中提取本地 val, 避免重复 result!!
                                 val r = result!!
                                 val uri = if (onExportPdf != null) {
                                     onExportPdf(r)
@@ -238,14 +240,16 @@ fun AnalysisTab(
                 // v0.7.0+: 用 AutoChart 智能选可视化 (折线/直方/热图/散点/条形)
                 // v1.6.0+: 若调用方传入 resultContent, 优先用自定义渲染 (例 StratigraphyPlot)
                 // 不可视化时自动 fallback 到 ResultMapView 文本
+                // P1.6.3 fix: 集中提取本地 val, 避免重复 result!! (3 处 → 1 处)
+                val r = result!!
                 if (resultContent != null) {
-                    resultContent.invoke(result!!)
+                    resultContent.invoke(r)
                 } else {
-                    AutoChart(data = result!!, modifier = Modifier.fillMaxWidth())
+                    AutoChart(data = r, modifier = Modifier.fillMaxWidth())
                 }
                 // 附折叠的原始 key-value 列表, 让用户可对比
                 Spacer(Modifier.size(8.dp))
-                ResultMapView(effectiveResultTitle, result!!)
+                ResultMapView(effectiveResultTitle, r)
             }
             !isReady -> EmptyState(
                 icon = icon,

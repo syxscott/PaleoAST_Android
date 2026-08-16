@@ -68,7 +68,8 @@ fun PhyloPicIcon(
     var attribution by remember(taxonName) { mutableStateOf<Attribution?>(null) }
     var loading by remember(taxonName) { mutableStateOf(false) }
     var attempted by remember(taxonName) { mutableStateOf(false) }
-    var showDialog by remember { mutableStateOf(false) }
+    // v1.6.2+: showDialog 也要随 taxonName 重置,避免 taxon A 弹窗开着切到 B 后还显示 A 的归属
+    var showDialog by remember(taxonName) { mutableStateOf(false) }
 
     // 异步加载 (只在首次组合 + taxonName 变化时)
     LaunchedEffect(taxonName) {
@@ -77,22 +78,32 @@ fun PhyloPicIcon(
         val cfg = PhyloPicRepository.config()
         if (!cfg.enabled) return@LaunchedEffect
         loading = true
+        // v1.6.2+: 30s 总超时, 避免 API 永远 hang 导致转圈转一辈子
         try {
-            // 1. 搜索 → 拿第一个节点
-            val searchRes = PhyloPicRepository.searchNode(taxonName).getOrNull()
-            val firstNode = searchRes?.firstOrNull() ?: run {
-                loading = false
-                return@LaunchedEffect
+            kotlinx.coroutines.withTimeoutOrNull(30_000L) {
+                // P1.6.3 fix: 之前把 firstNode.uuid (节点 UUID) 直接传给 fetchSilhouette (要 image UUID) → 100% 404.
+                // 正确流程:
+                //  1. searchNode → 拿 node (silhouettes 字段空, 因为 searchNode 不带 embed)
+                //  2. getNode(node.uuid, embed=silhouettes) → 拿完整 node (含 silhouettes 列表 = image UUIDs)
+                //  3. node.silhouettes.first() → 拿 image UUID
+                //  4. fetchSilhouette(imageUuid) → 拿 file
+                val searchRes = PhyloPicRepository.searchNode(taxonName).getOrNull()
+                val firstNode = searchRes?.firstOrNull() ?: return@withTimeoutOrNull
+                val fullNode = PhyloPicRepository.getNodeWithSilhouettes(firstNode.uuid).getOrNull()
+                    ?: return@withTimeoutOrNull
+                val imageUuid = fullNode.silhouettes.firstOrNull() ?: return@withTimeoutOrNull
+                val fetchRes = PhyloPicRepository.fetchSilhouette(imageUuid, widthPx = 256).getOrNull()
+                if (fetchRes != null) {
+                    silhouetteFile = fetchRes.file
+                    attribution = fetchRes.attribution
+                }
             }
-            val uid = firstNode.uuid
-            // 2. fetchSilhouette (含 license 校验 + 下载)
-            val fetchRes = PhyloPicRepository.fetchSilhouette(uid, widthPx = 256).getOrNull()
-            if (fetchRes != null) {
-                silhouetteFile = fetchRes.file
-                attribution = fetchRes.attribution
-            }
-        } catch (_: Throwable) {
-            // 静默失败, 走 fallback
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // v1.6.2+: 协程取消必须向上传播, 不能吞 — 否则破坏结构化并发契约
+            throw e
+        } catch (e: Throwable) {
+            // 静默失败, 走 fallback; 但记一条 warn 方便 debug
+            android.util.Log.w("PhyloPicIcon", "fetch failed for $taxonName", e)
         } finally {
             loading = false
         }

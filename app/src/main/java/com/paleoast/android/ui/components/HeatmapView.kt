@@ -127,10 +127,11 @@ fun HeatmapView(
     val cellPaint = cs.outlineVariant
     val labelStyle = TextStyle(color = cs.onSurfaceVariant, fontSize = 9.sp, fontFamily = Mono)
     val titleStyle = TextStyle(color = cs.onSurface, fontSize = 12.sp)
+    // P1.6.3 fix: 硬编码英文 contentDesc → i18n format
     val contentDesc = if (metric.isNotEmpty()) {
-        "Heatmap: $n samples, distance metric $metric, range [${"%.2f".format(vMin)}, ${"%.2f".format(vMax)}]"
+        stringResource(R.string.heatmap_a11y_with_metric_format, n, metric, vMin.toFloat(), vMax.toFloat())
     } else {
-        "Heatmap: $n samples, range [${"%.2f".format(vMin)}, ${"%.2f".format(vMax)}]"
+        stringResource(R.string.heatmap_a11y_format, n, vMin.toFloat(), vMax.toFloat())
     }
 
     Column(

@@ -83,7 +83,13 @@ fun TpsDeformationGrid(
     Column(modifier = modifier.fillMaxSize().padding(2.dp)) {
         Text("TPS Deformation Grid", style = titleStyle)
         Spacer(Modifier.size(2.dp))
-        Row(modifier = Modifier.fillMaxSize().weight(1f, fill = true)) {
+        Row(
+            // P1.6.3 fix: contentDesc 参数声明了但未使用 — 加到 Row 的 semantics, 让屏幕阅读器读到
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(1f, fill = true)
+                .let { if (contentDesc != null) it.semantics { this.contentDescription = contentDesc } else it },
+        ) {
             // 源网格
             Box(modifier = Modifier.fillMaxHeight().weight(1f, fill = true)) {
                 Canvas(modifier = Modifier.fillMaxSize()) {

@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.paleoast.android.R
 import com.paleoast.android.ui.theme.Amber500
 import com.paleoast.android.ui.theme.InfoBlue
 import com.paleoast.android.ui.theme.Mono
@@ -117,6 +119,13 @@ fun DiversityPlot(
     val axisStyle = TextStyle(color = cs.onSurfaceVariant, fontSize = 9.sp, fontFamily = Mono)
     val legendStyle = TextStyle(color = cs.onSurface, fontSize = 10.sp, fontFamily = Mono)
 
+    // P1.6.3 fix: 把硬编码 "Rank-Abundance" / "Rarefaction" / "rank" / "N" 提到 Composable 作用域,
+    //   让 drawXxx (DrawScope, 非 Composable) 也能复用这些 label
+    val rankAbundanceTitle = stringResource(R.string.diversity_plot_title_rank_abundance)
+    val rarefactionTitle = stringResource(R.string.diversity_plot_title_rarefaction)
+    val rankAxisLabel = stringResource(R.string.diversity_plot_axis_rank)
+    val nAxisLabel = stringResource(R.string.diversity_plot_axis_n)
+
     // 自动分配颜色
     val colored = curves.mapIndexed { i, c ->
         c.copy(color = c.color ?: PlotPalette[i % PlotPalette.size])
@@ -125,7 +134,7 @@ fun DiversityPlot(
 
     Column(modifier = modifier.fillMaxSize()) {
         if (showRankAbundance && colored.any { it.abundances.isNotEmpty() }) {
-            Text("Rank-Abundance", style = titleStyle)
+            Text(rankAbundanceTitle, style = titleStyle)
             Spacer(Modifier.size(2.dp))
             Canvas(
                 modifier = Modifier
@@ -133,19 +142,19 @@ fun DiversityPlot(
                     .weight(1f, fill = true)
                     .let { if (contentDesc != null) it.semantics { this.contentDescription = contentDesc } else it },
             ) {
-                drawRankAbundance(colored, measurer, titleStyle, axisStyle, logRankX, cs.onSurfaceVariant, cs.primary)
+                drawRankAbundance(colored, measurer, titleStyle, axisStyle, logRankX, cs.onSurfaceVariant, cs.primary, rankAxisLabel)
             }
         }
         if (showRarefaction && colored.any { it.sampleSizes.isNotEmpty() }) {
             if (showRankAbundance) Spacer(Modifier.height(8.dp))
-            Text("Rarefaction", style = titleStyle)
+            Text(rarefactionTitle, style = titleStyle)
             Spacer(Modifier.size(2.dp))
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
                     .weight(1f, fill = true),
             ) {
-                drawRarefaction(colored, measurer, titleStyle, axisStyle, cs.onSurfaceVariant, cs.primary)
+                drawRarefaction(colored, measurer, titleStyle, axisStyle, cs.onSurfaceVariant, cs.primary, nAxisLabel)
             }
         }
         // 图例
@@ -164,6 +173,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRankAbundance(
     logRankX: Boolean,
     axisColor: Color,
     defaultCurveColor: Color,
+    rankAxisLabel: String,  // P1.6.3 fix: 从 Composable 作用域传入 i18n label
 ) {
     val w = size.width
     val h = size.height
@@ -217,7 +227,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRankAbundance(
         }
     }
     // X 轴标题
-    drawText(measurer, AnnotatedString("rank"), topLeft = Offset(leftMargin + plotW - 24f, topMargin + plotH + 14f), style = axisStyle)
+    // P1.6.3 fix: 硬编码 "rank" → rankAxisLabel
+    drawText(measurer, AnnotatedString(rankAxisLabel), topLeft = Offset(leftMargin + plotW - 24f, topMargin + plotH + 14f), style = axisStyle)
 
     // 每条曲线
     curves.forEach { curve ->
@@ -252,6 +263,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRarefaction(
     axisStyle: TextStyle,
     axisColor: Color,
     defaultCurveColor: Color,
+    nAxisLabel: String,  // P1.6.3 fix: 从 Composable 作用域传入 i18n label
 ) {
     val w = size.width
     val h = size.height
@@ -286,7 +298,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRarefaction(
         val x = maxX * i / xLabelCount
         drawText(measurer, AnnotatedString(x.toString()), topLeft = Offset(px(x) - 8f, topMargin + plotH + 4f), style = axisStyle)
     }
-    drawText(measurer, AnnotatedString("N"), topLeft = Offset(leftMargin + plotW - 6f, topMargin + plotH + 14f), style = axisStyle)
+    drawText(measurer, AnnotatedString(nAxisLabel), topLeft = Offset(leftMargin + plotW - 6f, topMargin + plotH + 14f), style = axisStyle)
 
     // 每条曲线
     curves.forEach { curve ->

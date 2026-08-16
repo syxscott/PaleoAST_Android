@@ -157,12 +157,20 @@ object Permanova {
             var pst = 0.0
             for (i in 0 until n) for (j in i + 1 until n) pst += distanceMatrix[i][j] * distanceMatrix[i][j]
             pst /= n
+            // P1.6.3 fix: 置换分支也用 Anderson (2001) 公式, 观测与置换保持一致.
+            // 之前 sumIn 已经算 i!=j 两次, 直接除 idx.size 高了 (ng-1) 倍 → pf 偏小 → p 偏大 (假阴性).
+            // 当前: sumIn 累加 D²_ij (i<j), * 2 / (ng*(ng-1)) = 平均每点的 D².
             var psw = 0.0
             for (gn in ug) {
                 val idx = perm.indices.filter { perm[it] == gn }
+                val ng = idx.size
+                if (ng < 2) continue
                 var sumIn = 0.0
-                for (i in idx) for (j in idx) if (i != j) sumIn += distanceMatrix[i][j] * distanceMatrix[i][j]
-                psw += sumIn / idx.size
+                for (ii in 0 until ng) for (jj in ii + 1 until ng) {
+                    val i = idx[ii]; val j = idx[jj]
+                    sumIn += distanceMatrix[i][j] * distanceMatrix[i][j]
+                }
+                psw += 2.0 * sumIn / (ng.toDouble() * (ng - 1).toDouble())
             }
             val psa = pst - psw
             val pf = if (dfW > 0) (psa / dfA) / (psw / dfW) else 0.0

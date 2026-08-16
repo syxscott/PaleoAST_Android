@@ -61,6 +61,8 @@ import kotlin.math.max
  * @param groupLabels 样本组名 (按组着色, null = 全部用主色)
  * @param pointSize 散点半径 (默认 4dp)
  * @param arrowScale 箭头缩放系数 (默认 0.7)
+ * @param xLabel X 轴标签 (P1.6.3 fix: 让调用方从 stringResource 传入, 不再硬编码 "PC1")
+ * @param yLabel Y 轴标签 (P1.6.3 fix: 让调用方从 stringResource 传入, 不再硬编码 "PC2")
  */
 data class BiplotData(
     val title: String = "PCA Biplot",
@@ -69,6 +71,8 @@ data class BiplotData(
     val groupLabels: List<String>? = null,
     val pointSize: Float = 4f,
     val arrowScale: Double = 0.7,
+    val xLabel: String = "PC1",
+    val yLabel: String = "PC2",
 )
 
 /**
@@ -182,7 +186,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBiplot(
         val x = px(xVal)
         drawText(measurer, AnnotatedString("%.2f".format(xVal)), topLeft = Offset(x - 12f, topMargin + plotH + 4f), style = axisStyle)
     }
-    drawText(measurer, AnnotatedString("PC1"), topLeft = Offset(leftMargin + plotW - 18f, topMargin + plotH + 14f), style = axisStyle)
+    // P1.6.3 fix: 硬编码 "PC1" → 来自 data.xLabel (调用方传 stringResource)
+    drawText(measurer, AnnotatedString(data.xLabel), topLeft = Offset(leftMargin + plotW - 18f, topMargin + plotH + 14f), style = axisStyle)
 
     // Y 轴标签
     val yLabels = 5
@@ -191,7 +196,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBiplot(
         val y = py(yVal)
         drawText(measurer, AnnotatedString("%.2f".format(yVal)), topLeft = Offset(2f, y - 4f), style = axisStyle)
     }
-    drawText(measurer, AnnotatedString("PC2"), topLeft = Offset(8f, topMargin + 2f), style = axisStyle)
+    // P1.6.3 fix: 硬编码 "PC2" → 来自 data.yLabel (调用方传 stringResource)
+    drawText(measurer, AnnotatedString(data.yLabel), topLeft = Offset(8f, topMargin + 2f), style = axisStyle)
 
     // 箭头缩放 (基于 viewbox 短边, 保证箭头不超出)
     val maxAbsLoading = (data.loadings.flatMap { listOf(abs(it.first.first), abs(it.first.second)) }.maxOrNull() ?: 1.0)

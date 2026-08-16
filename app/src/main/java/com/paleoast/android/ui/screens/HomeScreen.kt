@@ -185,7 +185,8 @@ private fun HeroCard(coreStatus: CoreStatus) {
                         )
                         Spacer(Modifier.size(6.dp))
                         Text(
-                            "核心就绪",
+                            // P1.6.3 fix: 硬编码 "核心就绪" → getString
+                            stringResource(R.string.home_core_ready),
                             color = SuccessGreen,
                             style = MaterialTheme.typography.labelMedium,
                         )

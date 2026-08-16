@@ -160,8 +160,10 @@ object Coniss {
         var totalDispersion = 0.0
 
         // 簇间的距离 (按 cluster id)
+        // P1.6.3 fix: 存 d² 而非 d. Ward 准则要求所有距离标度为 d².
+        // 之前存 d 但增量 line 177 自平方, Lance-Williams line 191 又当 d 用 → 内部不一致 → 误差累积.
         val clusterDist = Array(nTotal) { DoubleArray(nTotal) }
-        for (i in 0 until n) for (j in 0 until n) clusterDist[i][j] = d[i][j]
+        for (i in 0 until n) for (j in 0 until n) clusterDist[i][j] = d[i][j] * d[i][j]
 
         while (nClusters > 1) {
             // 找所有 active 簇中相邻的 pair, Ward 增量最小
@@ -173,8 +175,9 @@ object Coniss {
                 val i = activeList[idx]; val j = activeList[idx + 1]
                 if (ends[i] + 1 != starts[j]) continue  // 约束: 必须相邻
                 val nI = sizes[i]; val nJ = sizes[j]
-                val dij = clusterDist[i][j]
-                val inc = dij * dij * nI.toDouble() * nJ.toDouble() / (nI + nJ)
+                // clusterDist 现在存 d²; inc = d²_ij * nI * nJ / (nI + nJ)  (Ward 公式)
+                val dij2 = clusterDist[i][j]
+                val inc = dij2 * nI.toDouble() * nJ.toDouble() / (nI + nJ)
                 if (inc < bestInc) { bestInc = inc; bestI = i; bestJ = j }
             }
             if (bestI < 0) break

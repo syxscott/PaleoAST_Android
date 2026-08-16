@@ -177,8 +177,10 @@ fun DataViewScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                     FilledTonalButton(
                         onClick = {
                             scope.launch {
+                                // P1.6.3 fix: 消除 data!! 强制解包
+                                val d = data ?: return@launch
                                 com.paleoast.android.data.ExportRepository
-                                    .exportDataAsCsv(context, data!!)
+                                    .exportDataAsCsv(context, d)
                                     .onSuccess { f ->
                                         com.paleoast.android.data.ExportRepository.shareFile(context, f, "text/csv")
                                     }
@@ -223,10 +225,16 @@ fun DataViewScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                     description = stringResource(R.string.data_no_data_desc),
                 )
             } else {
+                // P1.6.3 fix: 集中提取本地 val, 避免重复 data!!
+                val d = data!!
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DataInfoCard(data!!, summary)
+                    DataInfoCard(d, summary)
                     // v1.6.2+: 显示行标签 (taxon) 的 PhyloPic 剪影条 — 用户在数据预览前就能看到
-                    val taxa = data!!.rowLabels
+                    // v1.6.2 安全加固: 限到首 12 个 + 过滤非生物名 (避免 T1/T2 之类占位名触发 200+ API 请求)
+                    val taxa = d.rowLabels
+                        .filter { looksLikeTaxonName(it) }
+                        .distinct()
+                        .take(12)
                     if (taxa.isNotEmpty()) {
                         PaleoCard(contentPadding = PaddingValues(8.dp)) {
                             Column(modifier = Modifier.padding(8.dp)) {
@@ -282,7 +290,7 @@ fun DataViewScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                                 Text(stringResource(R.string.ord_export_pdf), style = MaterialTheme.typography.labelSmall)
                             }
                         }
-                        LazyTable(data = data!!)
+                        LazyTable(data = d)
                     }
                     if (recent.isNotEmpty()) {
                         PaleoCard {
@@ -398,5 +406,27 @@ private fun formatTimeAgo(ts: Long): String {
         diff < 86_400_000 -> ctx.getString(R.string.time_hours_ago, diff / 3_600_000)
         else -> ctx.getString(R.string.time_days_ago, diff / 86_400_000)
     }
+}
+
+/**
+ * v1.6.2+: 简单生物名校验 — 过滤掉明显不是物种名的标签 (T1, T2, sample_1, NA, unnamed 等)
+ *
+ * 规则:
+ *  - 必须以字母开头
+ *  - 至少 3 个字母字符 (避免 "ab" 这种误判)
+ *  - 不能是常见占位词 (NA / NULL / NONE / UNNAMED / UNKNOWN / SAMPLE / S)
+ *  - 长度 < 50 (避免超长字符串触发奇怪请求)
+ *
+ * 返回 true 表示像是真实生物名, 值得查 PhyloPic.
+ */
+private fun looksLikeTaxonName(s: String): Boolean {
+    val trimmed = s.trim()
+    if (trimmed.length < 3 || trimmed.length > 50) return false
+    if (!trimmed[0].isLetter()) return false
+    val upper = trimmed.uppercase()
+    if (upper in setOf("NA", "NULL", "NONE", "UNNAMED", "UNKNOWN", "SAMPLE", "S")) return false
+    // 至少 3 个字母字符
+    val letterCount = trimmed.count { it.isLetter() }
+    return letterCount >= 3
 }
 

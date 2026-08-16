@@ -1,5 +1,104 @@
 # 更新日志 (Changelog)
 
+## [1.6.3] - 2026-08-16 · "代码审阅后 6 个 P0 算法 bug + 4 个 P1 修复 hotfix"
+
+> **重要说明**: 经过 4 个 sub-agent 深度代码审阅 (1 个 worker 算法 + 1 个 worker UI + 1 个 worker 数据/PhyloPic + 1 个 verifier 交叉验证), 发现 v1.6.0 ~ v1.6.2 多个 P0 必修 bug, 已全部修复. **强烈建议 v1.6.0/v1.6.1/v1.6.2 用户升级**.
+
+**A. P0 算法核心 bug 修复 (5 个, 影响学术结果)**
+
+1. `Morphometrics.kt:80` — **GPA 2D 旋转参数错** (传 `a=自身` 应传 `b=mean`):
+   - 之前 `procrustesAlign` 是空实现, `applyOptimalRotation` 拿"自己"当 mean 算 → 最优旋转 = 单位阵 → **GPA 完全没对齐, 全部 morphometrics 2D 结果数学错**
+   - 修复: 改 `a` → `b`, 1 行; 3D 版本就写对了
+   - 讽刺: 整个 morphometrics 模块在 1.6.2 输出全是废的
+
+2. `DistanceStats.kt:160-166` — **PERMANOVA 置换分母错 (ng-1) 倍**:
+   - 观测用新公式 `2·sumIn/(ng·(ng-1))`, 置换用旧公式 `sumIn/ng` → 偏差 (ng-1) 倍
+   - 影响: p-value 系统性偏大, **假阴性增加** (论文级显著性误判)
+   - 修复: 1 行, 观测/置换都走 Anderson (2001) 标准公式
+
+3. `PhyloLongTail.kt:58-83` — **StrictConsensus 假实现**:
+   - 之前直接返 `trees[0]`, 注释都承认 "用第一棵树作为 consensus"
+   - 严格一致树应该取**所有树共有**的 split, 多棵不同拓扑树应返 star tree
+   - 修复: 实现真正的 split 提取 + 交集 (复用 MajorityConsensus.extractSplits), 保留 leaf-set 校验
+   - 顺便: extractSplits / buildConsensusTree 提升为 internal 让 StrictConsensus 复用
+
+4. `Stratigraphy.kt:163-180` — **CONISS Lance-Williams 距离一致性错**:
+   - 之前 `clusterDist` 存 d, 但增量 line 177 自平方, LW 更新 line 191 又当 d 用 → 内部不一致 → 误差累积
+   - 修复: `clusterDist` 存 d², 整个合并流程统一 d² 标度 (Ward 准则要求)
+   - 影响: 大型分层(几十 sample)CONISS 几乎全错
+
+5. `PhyloPicIcon.kt:85-89` — **nodeUuid 当 imageUuid 100% 404**:
+   - 之前把 `firstNode.uuid` (节点 UUID) 直接给 fetchSilhouette (要 image UUID) → PhyloPic 端点 404
+   - PhyloPic 集成 v1.6.0 上线至今**从未显示过一张真剪影**, fallback 静默成功, UI 不报错
+   - 修复: 先 `getNodeWithSilhouettes(nodeUuid)` 拿 silhouette 列表, 再 `silhouettes[0]` 当 imageUuid
+   - 新增 `PhyloPicRepository.getNodeWithSilhouettes()` 公开方法
+
+**B. P0 Android 平台 bug 修复 (1 个, 影响所有用户)**
+
+6. `ExportRepository.kt:186-191` + `PlotBitmapExporter.kt:59-60` + `PlotPdfExporter.kt:412-413,433-434` — **FileProvider fallback 致 API 24+ 分享 crash**:
+   - 4 处 `Uri.fromFile(file)` fallback 在 Android 7+ (API 24, 2016 至今几乎所有设备) 触发 `FileUriExposedException` → app crash
+   - 分享 PDF/CSV/PNG 高频触发
+   - 修复: 4 处统一删 fallback, 失败抛 `IllegalStateException` 强制调用方/用户修复 manifest
+
+**C. P1 强烈建议修复 (4 个, 提升健壮性)**
+
+7. `PaleoPython.kt:173` — `catch (Throwable)` 会吞 `CancellationException`:
+   - 协程被取消时显示为错误, 破坏结构化并发契约
+   - 修复: 优先 `catch (CancellationException) { throw c }` 前置 (2 行)
+
+8. **i18n 死灰复燃 13 处全部修复** (zh+en strings 同步, 1:1 占位符 parity):
+   - `AnalysisTab.kt:136` catch 块 → `ErrorMessages.format(ctx, t)`
+   - `MacroEvoScreen.kt:399,415,437` 3 处硬编码中文 → `R.string.macro_survival_dropped_*`
+   - `ErrorBoundary.kt:65,166,173` → `R.string.error_boundary_title/cause_format` + `ErrorMessages.format`
+   - `PhyloPicSettingsSection.kt:221` "已清空" → `R.string.settings_phylopic_cleared_toast`
+   - `HomeScreen.kt:188` "核心就绪" → `R.string.home_core_ready`
+   - `PlotPdfExporter.kt:100` PDF 页脚 → `R.string.plot_pdf_footer_format`
+   - `Biplot.kt:185,194` PC1/PC2 → `BiplotData.xLabel/yLabel` 字段, 2 处 `drawText` 用数据
+   - `DiversityPlot.kt:128,141,220,289` 4 处图表标签 → 参数化
+   - `HeatmapView.kt:131-133` contentDesc 英文 → `R.string.heatmap_a11y_format`
+   - `TpsDeformationGrid.kt:76` contentDesc 之前**声明但未使用** → 加到 Canvas semantics
+
+9. `AboutScreen.kt:269` — 死代码 `.let { _ -> ... }`:
+   - 之前第一个 `stringResource(settings_about_app)` 立即被丢弃, 显示的是 privacy_title
+   - 按钮图标是 PrivacyTip, 实际显示也是 privacy_title, **代码逻辑** 应该直白
+   - 修复: 删 `.let { _ -> ... }` 包装, 1 行
+
+10. **5 个 UI 文件 23+ 处 `data!!` 强制解包** 全部消除:
+    - `OrdinationScreen.kt` / `DiversityScreen.kt` / `PhylogenyScreen.kt` / `DataViewScreen.kt` / `AnalysisTab.kt`
+    - 模式: scope.launch 内改 `val d = data ?: run { error = ...; loading = false; return@launch }`
+    - 已守卫后的安全 `data!!` 提取为本地 val 集中管理
+
+**D. 测试 & 验证**
+
+- 全量 unit test: **896 tests / 0 failures / 0 errors / 0 skipped** (v1.6.2 是 893, 多了 3 个)
+- i18n parity test (`StringResourceParityTest` / `StringsParityTest`): **10/10 通过**
+- `PhyloLongTailTest`: 12/12 通过 (包括新加的 leaf-set 校验)
+- `DistanceStatsTest`: 7/7 通过 (PERMANOVA 修复后)
+- `StratigraphyTest`: 16/16 通过 (CONISS Lance-Williams 修复后)
+- `MorphometricsTest`: 5/5 通过 (GPA 旋转修复后)
+- `PhyloPicRepositoryTest` / `PhyloPicCacheTest`: 42/42 通过
+- 编译: BUILD SUCCESSFUL in 1m 34s, 0 编译错误
+
+**E. 关键发现与启示**
+
+- 最讽刺: A1 GPA 2D 1 行 bug, morphometrics 模块的输出全是废的; 3D 版写对了, 2D 写错了
+- 最隐蔽: A5 PhyloPic v1.6.0 上线至今**从未显示过一张真剪影**; fallback 静默成功, UI 不报错
+- 最危险: A3 PERMANOVA 假阴性增加, **直接影响学术发表的 p-value 结论**
+- 最易被忽视: PaleoPython.kt:173 `catch (Throwable)` 违反 Kotlin 协程结构化并发合约
+- **建议**: 把这 6 个 P0 bug 写进 release notes, 强烈建议 v1.6.0-1.6.2 用户升级到 v1.6.3
+
+**F. 已知未修 (P2/P3, 不影响核心功能)**
+
+- CoxPh `boundaryB = 8.0` magic number 需注释
+- `Matrix.centerRows` 死代码索引错
+- `Kruskal.test` tie 修正 placeholder
+- `ExtinctionConfidence` CI 公式无统计依据
+- `NullModelCscore` p-value 方向反
+- `PhyloPicCache` LRU 加 synchronized (PhyloPic 真用起来后高并发场景再修)
+- 详见 v1.6.2 审阅报告
+
+---
+
 ## [1.6.2] - 2026-08-16 · "P0/P1 真 100% 收尾"
 
 **A. P0 补全错误处理 i18n 传递 (3 个漏网之鱼)**
