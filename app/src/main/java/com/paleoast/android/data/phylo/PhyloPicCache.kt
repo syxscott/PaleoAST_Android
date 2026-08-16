@@ -25,6 +25,7 @@ import java.io.IOException
 class PhyloPicCache(
     val cacheDir: File,
     private val ttlMillis: Long = DEFAULT_TTL_MILLIS,
+    private val maxSizeBytes: Long = DEFAULT_MAX_SIZE_BYTES,
 ) {
 
     private val metaDir: File = File(cacheDir, "meta")
@@ -44,6 +45,8 @@ class PhyloPicCache(
         val safe = safeName(uuid)
         val file = File(cacheDir, "$safe.svg")
         file.writeBytes(bytes)
+        // v1.6.2+: 写入后强制大小检查 — 超过上限删旧文件
+        enforceSizeLimit()
         return file
     }
 
@@ -141,6 +144,41 @@ class PhyloPicCache(
             }
         }
         walk(cacheDir)
+        return deleted
+    }
+
+    /**
+     * v1.6.2+: 大小限制强制执行.
+     * 当 cache 总字节数 > [maxSizeBytes] 时, 按最后修改时间从旧到新删除, 直到降到 90% 阈值.
+     *
+     * 策略: LRU (least recently used). 最后修改时间最久 = 最久没用过.
+     * 90% 阈值避免频繁抖动 (每次写都触发删除).
+     */
+    fun enforceSizeLimit(): Int {
+        val current = currentSizeBytes()
+        if (current <= maxSizeBytes) return 0
+        val target = (maxSizeBytes * 9 / 10).coerceAtLeast(0L)
+        // 收集所有文件 + lastModified
+        val files = mutableListOf<Pair<File, Long>>()
+        fun walk(dir: File) {
+            dir.listFiles()?.forEach { f ->
+                if (f.isFile) files.add(f to f.lastModified())
+                else if (f.isDirectory) walk(f)
+            }
+        }
+        walk(cacheDir)
+        // 按最旧优先
+        files.sortBy { it.second }
+        var deleted = 0
+        var sizeAfter = current
+        for ((f, _) in files) {
+            if (sizeAfter <= target) break
+            val len = f.length()
+            if (f.delete()) {
+                sizeAfter -= len
+                deleted++
+            }
+        }
         return deleted
     }
 

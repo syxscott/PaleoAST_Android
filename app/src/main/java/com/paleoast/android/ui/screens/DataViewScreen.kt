@@ -49,6 +49,7 @@ import com.paleoast.android.ui.components.ErrorCard
 import com.paleoast.android.ui.components.LazyTable
 import com.paleoast.android.ui.components.LoadingState
 import com.paleoast.android.ui.components.PaleoCard
+import com.paleoast.android.ui.components.PhyloPicLeafStrip
 import com.paleoast.android.ui.components.ScreenHeader
 import com.paleoast.android.ui.components.ScreenScaffold
 import com.paleoast.android.ui.theme.Teal500
@@ -224,6 +225,23 @@ fun DataViewScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DataInfoCard(data!!, summary)
+                    // v1.6.2+: 显示行标签 (taxon) 的 PhyloPic 剪影条 — 用户在数据预览前就能看到
+                    val taxa = data!!.rowLabels
+                    if (taxa.isNotEmpty()) {
+                        PaleoCard(contentPadding = PaddingValues(8.dp)) {
+                            Column(modifier = Modifier.padding(8.dp)) {
+                                Text(
+                                    stringResource(R.string.data_taxa_silhouettes),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                PhyloPicLeafStrip(
+                                    leafNames = taxa,
+                                    iconSize = 36.dp,
+                                )
+                            }
+                        }
+                    }
                     PaleoCard(contentPadding = PaddingValues(8.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),

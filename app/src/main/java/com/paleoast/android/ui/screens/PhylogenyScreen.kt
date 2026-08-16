@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.paleoast.android.R
+import com.paleoast.android.bridge.ErrorMessages
 import com.paleoast.android.data.AnalysisRepository
 import com.paleoast.android.data.AnalysisResult
 import com.paleoast.android.data.AppRepository
@@ -55,6 +56,7 @@ import com.paleoast.android.ui.components.NewickCladogram
 import com.paleoast.android.ui.components.PaleoCard
 import com.paleoast.android.ui.components.ParamRow
 import com.paleoast.android.ui.components.PhylogenyDisplayMode
+import com.paleoast.android.ui.components.PhyloPicLeafStrip
 import com.paleoast.android.ui.components.ScreenHeader
 import com.paleoast.android.ui.theme.InfoBlue
 import com.paleoast.android.ui.theme.Teal500
@@ -215,7 +217,7 @@ private fun UpgmaTab() {
                                         val newick = (r.data["newick"] as? String) ?: ""
                                         treeResult = TreeResult(newick, labels)
                                     }
-                                    is AnalysisResult.Failure -> error = r.error
+                                    is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
                                 }
                             }
                             loading = false
@@ -329,7 +331,7 @@ private fun NjTab() {
                                     val newick = (r.data["newick"] as? String) ?: ""
                                     treeResult = TreeResult(newick, labels)
                                 }
-                                is AnalysisResult.Failure -> error = r.error
+                                is AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
                             }
                         }
                         loading = false
@@ -363,6 +365,7 @@ private fun NjTab() {
 
 @Composable
 private fun NewickParseTab() {
+    val ctx = LocalContext.current
     val defaultNewick = stringResource(R.string.phylo_newick_default)
     var newickText by remember { mutableStateOf(defaultNewick) }
     var treeResult by remember { mutableStateOf<TreeResult?>(null) }
@@ -404,7 +407,7 @@ private fun NewickParseTab() {
                                 } else newickText
                                 treeResult = TreeResult(displayNewick, leaves)
                             }
-                            is com.paleoast.android.data.AnalysisResult.Failure -> error = r.error
+                            is com.paleoast.android.data.AnalysisResult.Failure -> error = ErrorMessages.format(ctx, r)
                         }
                     }
                 },
@@ -462,6 +465,13 @@ private fun TreeVisualization(newick: String, labels: List<String>) {
             newick = newick,
             contentDesc = stringResource(R.string.phylo_tree_a11y, labels.size),
             displayMode = displayMode,
+            modifier = Modifier.height(360.dp),
+        )
+        Spacer(Modifier.height(8.dp))
+        // v1.6.2+: 树下方显示叶节点剪影条 — 用户长按或点击看 attribution
+        PhyloPicLeafStrip(
+            leafNames = labels,
+            iconSize = 36.dp,
         )
     }
 }

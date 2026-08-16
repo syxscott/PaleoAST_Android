@@ -229,4 +229,53 @@ class PhyloPicCacheTest {
         val hundredMB = 100L * 1024L * 1024L
         assertEquals(hundredMB, PhyloPicCache.DEFAULT_MAX_SIZE_BYTES)
     }
+
+    // ============ 大小限制 (v1.6.2+) ============
+
+    @Test
+    fun `enforceSizeLimit no-op when under limit`() {
+        // 默认 100MB, 100 字节远不到
+        cache.putSilhouette("small", ByteArray(100) { 0 })
+        val removed = cache.enforceSizeLimit()
+        assertEquals(0, removed)
+        assertNotNull(cache.getSilhouette("small"))
+    }
+
+    @Test
+    fun `enforceSizeLimit evicts oldest when over limit`() {
+        // 用 1KB 限制 + 3 个 500 byte 文件 = 1500 bytes 触发驱逐
+        // 直接用 File 创建绕过 putSilhouette 的自动触发, 只测 enforceSizeLimit 自身行为
+        val smallCache = PhyloPicCache(File(tempDir, "limit_test"), ttlMillis = 1_000L, maxSizeBytes = 1_024L)
+        val now = System.currentTimeMillis()
+        File(File(tempDir, "limit_test"), "old.svg").apply {
+            writeBytes(ByteArray(500))
+            setLastModified(now - 10_000L)
+        }
+        File(File(tempDir, "limit_test"), "newer.svg").apply {
+            writeBytes(ByteArray(500))
+            setLastModified(now - 5_000L)
+        }
+        File(File(tempDir, "limit_test"), "newest.svg").apply {
+            writeBytes(ByteArray(500))
+            setLastModified(now)
+        }
+        // 现在 1500 > 1024, 强制执行
+        val removed = smallCache.enforceSizeLimit()
+        assertTrue("at least 1 removed: $removed", removed >= 1)
+        // 'old' 一定被删 (最旧), 'newest' 应该还在 (最新)
+        assertNull("old removed", smallCache.getSilhouette("old"))
+        assertNotNull("newest kept", smallCache.getSilhouette("newest"))
+    }
+
+    @Test
+    fun `putSilhouette auto triggers size limit`() {
+        val smallCache = PhyloPicCache(tempDir, ttlMillis = 1_000L, maxSizeBytes = 600L)
+        // 3 个 400 byte 文件, 每次 put 都触发检查
+        smallCache.putSilhouette("a", ByteArray(400) { 0 })
+        smallCache.putSilhouette("b", ByteArray(400) { 0 })
+        // 写入 a 后 800 bytes > 600, 触发删旧
+        // 验证 a 已被删
+        assertNull("a evicted after b write", smallCache.getSilhouette("a"))
+        assertNotNull(smallCache.getSilhouette("b"))
+    }
 }

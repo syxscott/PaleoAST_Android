@@ -123,7 +123,7 @@ fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                                     val firstData = data!!.data.first()
                                     val negCount = firstData.count { it < 0 }
                                     if (negCount > 0) {
-                                        error = "第 1 行含 $negCount 个负值 — 丰度数据不能为负, 请先过滤或取 abs"
+                                        error = ctx.getString(R.string.err_app_negative_abundance, 1, negCount)
                                         rarefaction = null
                                     } else {
                                         val rareRes = repo.rarefactionCompute(
@@ -132,7 +132,7 @@ fun DiversityScreen(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                                         )
                                         when (rareRes) {
                                             is AnalysisResult.Success -> rarefaction = rareRes.data
-                                            is AnalysisResult.Failure -> error = rareRes.error
+                                            is AnalysisResult.Failure -> error = com.paleoast.android.bridge.ErrorMessages.format(ctx, rareRes)
                                         }
                                     }
                                 }

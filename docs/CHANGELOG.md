@@ -1,5 +1,71 @@
 # 更新日志 (Changelog)
 
+## [1.6.2] - 2026-08-16 · "P0/P1 真 100% 收尾"
+
+**A. P0 补全错误处理 i18n 传递 (3 个漏网之鱼)**
+- `PhylogenyScreen.kt:218/332/407` — 3 处 `error = r.error` 改为 `error = ErrorMessages.format(ctx, r)`, 英文错误消息现在也能被翻译
+- `DiversityScreen.kt:135` — `rareRes.error` 同样迁移到 `ErrorMessages.format`
+- `PhylogenyScreen.NewickParseTab` 补 `val ctx = LocalContext.current` (缺这个 LocalContext 会编译错)
+
+**B. P0 消除硬编码中文**
+- `DiversityScreen.kt:126` 原写死 `"第 1 行含 $negCount 个负值 — 丰度数据不能为负, 请先过滤或取 abs"`,英文用户也会看到中文
+- 新加 `R.string.err_app_negative_abundance` (zh + en),`err_app_negative_abundance_short` 两个 i18n key,走标准资源
+
+**C. P1 PhyloPic UI 集成落地 3 个 Screen (设计→实现的"最后一公里")**
+- 新组件 `ui/components/PhyloPicIcon.kt`:
+  - `PhyloPicIcon(taxonName, size)` — 异步 fetch + 三层 fallback (真实剪影 → 内置剪影 → 占位),点击看 attribution 弹窗
+  - `PhyloPicLeafStrip(leafNames)` — 横排剪影条,用于树/表格下方
+- `PhylogenyScreen` — 树下方加 `PhyloPicLeafStrip`,显示所有叶节点剪影 + 可点看 attribution
+- `MorphometricsScreen` — 结果区加"PhyloPic 剪影预览"区,5 个标志性古生物 (ammonite/trilobite/dinosaur/fish/leaf)
+- `DataViewScreen` — 数据预览前加"PhyloPic 物种剪影"区,显示 `data.rowLabels` 每个 taxon
+- PhyloPic 集成从 v1.6.0 的"数据层就绪"升级到 v1.6.2 的"端到端可视"
+
+**D. P2 PhyloPicCache 100MB 上限强制执行**
+- `PhyloPicCache.putSilhouette()` 写入后自动调 `enforceSizeLimit()`
+- 新增 `enforceSizeLimit()`: 当总字节数 > 100MB 时,LRU 策略从最旧文件开始删,直到降到 90% 阈值
+- 90% 阈值避免每次写都触发删除(抖动)
+- 新加 3 个单测: no-op 路径 / 驱逐最旧 / 自动触发
+
+**E. i18n parity**
+- 新加 4 个 string resource (zh + en,共 8 条): `err_app_negative_abundance` / `err_app_negative_abundance_short` / `data_taxa_silhouettes` / `morpho_phylopic_label`
+
+## [1.6.1] - 2026-08-16 · "verifier 发现 2 个 i18n 残 P1 后立即 patch"
+
+- `OrdinationScreen.kt` 3 site (PCA L191 / PCoA L435 / NMDS L568) `r.error` → `ErrorMessages.format(ctx, r)`
+- `AnalysisTab.kt` L132 `r.errorType: ${r.error}` → `ErrorMessages.format(ctx, r)` (覆盖 5 个下游 screen: Stratigraphy / Phylogeny / AdvancedAnalysis / MacroEvo / Morphometrics sub-tab)
+- 2 个 nested Composable (PCoATab / NMDSTab) 补 `val ctx = LocalContext.current`
+- versionCode 31→32, versionName 1.6.0→1.6.1
+
+## [1.6.0] - 2026-08-16 · "PhyloPic 真实剪影 + 5 个可视化组件 + 4 UI 接入"
+
+- 5/5 可视化组件 (`Biplot` / `DiversityPlot` / `StratigraphyPlot` / `TpsDeformationGrid` / `NewickCladogram` 3 mode)
+- 4/4 可视化 UI 接入 (`OrdinationScreen` / `DiversityScreen` / `StratigraphyScreen` / `MorphometricsScreen`)
+- PhyloPic 集成 (网络/缓存/归属/许可白名单/UI 全套)
+- `OkHttp 4.12.0` + `kotlinx-serialization` + `INTERNET` 权限 + 白名单 `network_security_config`
+- 错误处理 i18n 传递 (`PaleoError.errorArgs` + `ApiResult.Failure.i18nErrorKey`)
+- 全栈 i18n parity (zh 954 = en 954)
+- 893 tests / 0 failures / 0 errors / 0 skipped
+- versionCode 30→31, versionName 1.6.0-rc1→1.6.0
+
+## [1.5.0] - 2026-08-15 · "全栈错误处理 (i18n 错误消息传递)"
+
+- `PaleoError.errorArgs()` 暴露 i18n 模板参数 (替代 raw message)
+- `ApiResult.Failure` + `AnalysisResult.Failure` 加 `i18nErrorKey` + `errorArgs` 字段
+- `ErrorMessages.format(Context, ...)` 查 `R.string.*` 找本地化模板
+- `strings.xml` (zh + en) 加 9 `err_*` 键 + 4 `err_app_*` 键
+- 4 UI 屏幕迁移: `MorphometricsScreen` / `DataViewScreen` / `DiversityScreen` / `OrdinationScreen` 用 `ErrorMessages.format`
+- 16 个 `ErrorMessageTest` 验证 `errorArgs` + `toApiResult` 传递
+- 816/816 tests pass
+
+## [1.4.4] - 2026-08-15 · "所有算法迁移到 PaleoResult<T> 类型化 API"
+
+- 全部算法从 throw 模式迁移到 `PaleoResult<T>` sealed class (PCA / PCoA / NMDS / Clustering / EFA / Canonical / Cox / CoxPh / Survival / Phylogenetics NJ / Phylogenetics UPGMA / PIC / Gpa / MacroEvo / FastaParser / NexusParser / Newick / GeoJsonParser / DistanceMethods / Diversities / Eigenshape / Univariate / Multivariate / Rarefaction / MajorityConsensus / Benchmark / CoxPhBigData / PicPolytomy / Matrix)
+- 桥接到 `ApiResult` via `.toApiResult { it.toMap() }`
+- 800/800 tests pass
+- versionCode 27→28, versionName 1.4.3→1.4.4
+
+---
+
 ## [0.8.0] - 2026-08-13 · "全部修复: 24 Tab 真数据 + 14 P2 算法 + 7 孤儿 API"
 
 > **v0.8.0 后续 (本条):** 又修了一轮 — NMDS 默认值回归、PIC/Blomberg 入 UI、Cox 多协变量、cache 清理

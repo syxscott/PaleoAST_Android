@@ -59,6 +59,8 @@ import com.paleoast.android.ui.components.EmptyState
 import com.paleoast.android.ui.components.ErrorCard
 import com.paleoast.android.ui.components.LoadingState
 import com.paleoast.android.ui.components.PaleoCard
+import com.paleoast.android.ui.components.PhyloPicIcon
+import com.paleoast.android.ui.components.PhyloPicLeafStrip
 import com.paleoast.android.ui.components.ScreenHeader
 import com.paleoast.android.ui.components.ScreenScaffold
 import com.paleoast.android.ui.components.StatChipRow
@@ -274,6 +276,18 @@ private fun GPAVisualization(r: GPAResult, is3D: Boolean) {
                 ) {
                     GPAOverlay(r)
                 }
+            }
+            // v1.6.2+: 关联剪影预览 — 用 4 个标志性古生物类别作 PhyloPic 入口
+            Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp)) {
+                Text(
+                    stringResource(R.string.morpho_phylopic_label),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                )
+                Spacer(Modifier.height(4.dp))
+                PhyloPicLeafStrip(
+                    leafNames = listOf("ammonite", "trilobite", "dinosaur", "fish", "leaf"),
+                    iconSize = 40.dp,
+                )
             }
         }
     }

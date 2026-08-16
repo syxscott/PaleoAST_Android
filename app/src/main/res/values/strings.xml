@@ -55,6 +55,10 @@
     <string name="err_app_unsupported_format">不支持的文件格式: %1$s (.%2$s)</string>
     <string name="err_app_security">文件访问被拒绝: %1$s</string>
     <string name="err_app_oom">文件过大, 内存不足: %1$s</string>
+    <string name="err_app_negative_abundance">第 %1$d 行含 %2$d 个负值 — 丰度数据不能为负, 请先过滤或取 abs</string>
+    <string name="err_app_negative_abundance_short">第 %1$d 行含 %2$d 个负值</string>
+    <string name="data_taxa_silhouettes">PhyloPic 物种剪影</string>
+    <string name="morpho_phylopic_label">PhyloPic 剪影预览</string>
 
     <!-- A11y -->
     <string name="a11y_navigate_to">导航到 %1$s</string>

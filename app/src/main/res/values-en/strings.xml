@@ -55,6 +55,10 @@
     <string name="err_app_unsupported_format">Unsupported file format: %1$s (.%2$s)</string>
     <string name="err_app_security">File access denied: %1$s</string>
     <string name="err_app_oom">File too large, out of memory: %1$s</string>
+    <string name="err_app_negative_abundance">Row %1$d contains %2$d negative values — abundance data cannot be negative, please filter or take abs first</string>
+    <string name="err_app_negative_abundance_short">Row %1$d has %2$d negative values</string>
+    <string name="data_taxa_silhouettes">PhyloPic taxon silhouettes</string>
+    <string name="morpho_phylopic_label">PhyloPic silhouette preview</string>
 
     <!-- A11y -->
     <string name="a11y_navigate_to">Navigate to %1$s</string>
