@@ -9,6 +9,7 @@
 
 package com.paleoast.android.algorithms
 
+import kotlin.math.*
 import org.apache.commons.math3.linear.Array2DRowRealMatrix
 import org.apache.commons.math3.linear.EigenDecomposition
 import org.apache.commons.math3.linear.RealMatrix
