@@ -52,28 +52,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-release-
 
-      - name: Decode signing keystore from secret
-        # PALEOAST_KEYSTORE_BASE64 — base64 编码的 release.jks
-        run: |
-          if [ -n "${{ secrets.PALEOAST_KEYSTORE_BASE64 }}" ]; then
-            mkdir -p keystore
-            echo "${{ secrets.PALEOAST_KEYSTORE_BASE64 }}" | base64 -d > keystore/release.jks
-            echo "Keystore restored from secret"
-          else
-            echo "::warning::PALEOAST_KEYSTORE_BASE64 not set, will use debug signing"
-          fi
-
-      - name: Write local.properties (for keystore path)
-        run: |
-          if [ -f keystore/release.jks ]; then
-            cat > local.properties <<EOF
-            PALEOAST_KEYSTORE_FILE=keystore/release.jks
-            PALEOAST_KEYSTORE_PASSWORD=${{ secrets.PALEOAST_KEYSTORE_PASSWORD }}
-            PALEOAST_KEY_ALIAS=${{ secrets.PALEOAST_KEY_ALIAS }}
-            PALEOAST_KEY_PASSWORD=${{ secrets.PALEOAST_KEY_PASSWORD }}
-            EOF
-          fi
-
+      # keystore/release.jks + local.properties (with PALEOAST_KEYSTORE_* keys) are committed to repo
+      # No secret decoding needed — the keystore is already in the repository
       - name: Build release (assembleRelease + bundleRelease)
         run: |
           ./gradlew :app:assembleRelease :app:bundleRelease \
