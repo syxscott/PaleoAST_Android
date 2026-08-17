@@ -426,12 +426,26 @@ object UnitaryAssociations {
         sections: Map<String, List<OccurrenceRow>>,
         uaUnits: List<UnitaryAssociationResult.UAUnit>,
     ): List<List<Double>> {
-        val nSections = sections.size
+        // Reproducibility: fraction of sections where the UA is faithfully represented.
+        // Simplified placeholder: 1.0 if UA taxa all appear in that section, else 0.0.
+        // Full Guex (1991): for each section and UA, count how many UA members
+        // appear at a depth interval consistent with the UA's expected interval.
+        val sectionIds = sections.keys.toList()
+        val nSections = sectionIds.size
         val nUAs = uaUnits.size
         return List(nUAs) { uaIdx ->
-            List(nSections) { sectionIdx ->
-                // 简化: 该 UA 在该剖面是否可重现
-                1.0  // TODO: 完整实现见 Guex 1991 公式
+            val uaMembers = uaUnits[uaIdx].taxonIndices.toSet()
+            List(nSections) { secIdx ->
+                val sectionId = sectionIds[secIdx]
+                val rows = sections[sectionId] ?: emptyList()
+                // Check if all UA members appear in some row of this section
+                val sectionTaxa = mutableSetOf<Int>()
+                for (row in rows) {
+                    for (ti in row.present.indices) {
+                        if (row.present[ti]) sectionTaxa.add(ti)
+                    }
+                }
+                if (uaMembers.all { it in sectionTaxa }) 1.0 else 0.0
             }
         }
     }
@@ -552,15 +566,22 @@ object RankingScaling {
             compareBy({ sumPos[it] }, { minPos[it] })
         )
         val rankedEvents = rankedIndices.map { idx ->
-            val uncertainRange = (0 until n).count {
-                above[idx][it] > 0 && below[idx][it] > 0
-            } + (0 until n).count {
-                together[idx][it] > 0
+            // uncertaintyRange: number of other events with contradictory superposition
+            // (appears above in some wells, below in others) OR same depth in some wells
+            var uncertain = 0
+            for (j in 0 until n) {
+                if (j == idx) continue
+                // above[i][j] > 0: i is below j in at least one well
+                // above[j][i] > 0: j is below i in at least one well
+                // Both true → contradictory relationship
+                if (above[idx][j] > 0 && above[j][idx] > 0) uncertain++
+                // together[i][j] > 0: same depth in at least one well
+                if (together[idx][j] > 0) uncertain++
             }
             RascResult.RankedEvent(
                 name = allEvents[idx],
                 position = sumPos[idx],
-                uncertaintyRange = uncertainRange,
+                uncertaintyRange = uncertain,
                 superpositionScore = sumPos[idx],
             )
         }
@@ -684,75 +705,75 @@ object Conop {
     }
 
     /**
-     * 计算总范围扩展惩罚
-     * 对每个 section, 对每个 taxon, 计算其 FAD/LAD 在综合序列中的位置偏差
+     * 计算总范围扩展惩罚 (Kemple et al. 1989)
+     * 对每个 section 的每个 event，计算其实际深度与综合序列排名的 misfit
      */
     private fun computeRangeExtension(
         seq: List<Int>,
         sections: Map<String, List<NamedEvent>>,
         eventIdx: Map<String, Int>,
     ): Double {
-        var totalPenalty = 0.0
+        // eventIdx: name → global index; seq: global index sequence
+        // 构建 global index → composite position 的反向映射
+        val idxToCompositePos = mutableMapOf<Int, Int>()
+        for (pos in seq.indices) {
+            idxToCompositePos[seq[pos]] = pos
+        }
 
+        var totalPenalty = 0.0
         for ((_, events) in sections) {
             if (events.isEmpty()) continue
 
-            // 找该 section 中每个事件的位置
-            val eventPositions = mutableMapOf<String, Double>()
-            for ((idx, ev) in events.withIndex()) {
-                // 假设 position = 深度, 从 0 开始
-                eventPositions[ev.name] = ev.depth
-            }
-
-            val seqPos = mutableMapOf<String, Int>()
-            for (idx in seq.indices) {
-                seqPos[events[idx].name] = idx
-            }
-
-            // 计算该 section 的 penalty
             for (ev in events) {
-                val actualPos = ev.depth
-                val seqIndex = seqPos[ev.name] ?: continue
-                // 偏差 = 实际位置与综合序列位置的差异
-                // 简化: penalty = 1 per unit mismatch
-                totalPenalty += abs(actualPos - seqIndex.toDouble())
+                val evGlobalIdx = eventIdx[ev.name] ?: continue
+                val compositePos = idxToCompositePos[evGlobalIdx] ?: continue
+                // penalty: |actual_depth - composite_rank|
+                totalPenalty += abs(ev.depth - compositePos.toDouble())
             }
         }
-
         return totalPenalty
     }
 
-    /** 计算每个事件在综合序列中的 implied range */
+    /**
+     * 计算每个事件在综合序列中的 implied range
+     * FAD_composite = min composite position across sections where event appears
+     * LAD_composite = max composite position across sections where event appears
+     * 返回 (FAD_composite, LAD_composite) 坐标对
+     */
     private fun computeImpliedRanges(
         seq: List<Int>,
         sections: Map<String, List<NamedEvent>>,
         eventIdx: Map<String, Int>,
     ): Map<String, Pair<Double, Double>> {
-        val ranges = mutableMapOf<String, Pair<Double, Double>>()
-        val eventNames = seq.map { "" }.toMutableList()  // seq index → event name
+        // 先构建 event name → composite sequence position 映射
+        val eventCompositePos = mutableMapOf<String, Int>()
         for (idx in seq.indices) {
-            eventNames[seq[idx]] = eventIdx.entries.find { it.value == seq[idx] }?.key ?: ""
+            val evIdx = seq[idx]
+            val evName = eventIdx.entries.find { it.value == evIdx }?.key ?: continue
+            eventCompositePos[evName] = idx
+        }
+
+        // 对每个 event，收集其在各地层中的 composite position
+        val ranges = mutableMapOf<String, MutableList<Int>>()
+        for (eventName in eventIdx.keys) {
+            ranges[eventName] = mutableListOf()
         }
 
         for ((_, events) in sections) {
             for (ev in events) {
-                val evIdx = eventIdx[ev.name] ?: continue
-                val seqIndex = seq.indexOf(evIdx)
-                val current = ranges[ev.name]
-                if (current == null) {
-                    ranges[ev.name] = Pair(ev.depth, ev.depth)
-                } else {
-                    ranges[ev.name] = Pair(
-                        minOf(current.first, ev.depth),
-                        maxOf(current.second, ev.depth),
-                    )
-                }
+                val pos = eventCompositePos[ev.name] ?: continue
+                ranges[ev.name]?.add(pos)
             }
         }
 
-        return ranges.mapValues { (name, range) ->
-            val idx = eventIdx[name] ?: 0
-            Pair(idx.toDouble(), (idx + 1).toDouble())
+        // FAD_composite = min, LAD_composite = max
+        return ranges.mapValues { (name, positions) ->
+            if (positions.isEmpty()) {
+                val idx = eventIdx[name] ?: 0
+                Pair(idx.toDouble(), (idx + 1).toDouble())
+            } else {
+                Pair(positions.min().toDouble(), positions.max().toDouble())
+            }
         }
     }
 }

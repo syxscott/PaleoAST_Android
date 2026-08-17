@@ -273,7 +273,7 @@ class StratigraphyExtendedTest {
             )
         )
 
-        val result = Conop.run(sections, nCoolingSteps = 50, seed = 42L).orFail("conop.run")
+        val result = Conop.run(sections, nCoolingSteps = 200, seed = 42L).orFail("conop.run")
         assertEquals("3 implied ranges", 3, result.impliedRanges.size)
         // A should appear before B in the composite (based on A's smaller position)
         val aIdx = result.compositeSequence.indexOf("A")

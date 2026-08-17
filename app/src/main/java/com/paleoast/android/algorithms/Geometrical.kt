@@ -234,14 +234,25 @@ object MoransI {
 
             moranBin[b] = computeBinI(values)
 
-            // Permutation test for bin p-value
+            // Permutation test: accumulate sum and sum-of-squares for mean/std
+            var permSum = 0.0
+            var permSumSq = 0.0
             var binExceeds = 0
-            repeat(minOf(nPermutations, 499)) {
+            repeat(nPermutations) {
                 val shuffled = values.shuffled(rng)
-                if (computeBinI(shuffled) >= moranBin[b]) binExceeds++
+                val permI = computeBinI(shuffled)
+                permSum += permI
+                permSumSq += permI * permI
+                if (permI >= moranBin[b]) binExceeds++
             }
-            pValBin[b] = (binExceeds + 1).toDouble() / (minOf(nPermutations, 499) + 1)
-            zScoreBin[b] = 0.0  // z-scores not reliable with continuous weights
+            val permMean = permSum / nPermutations
+            val permVar = (permSumSq / nPermutations) - permMean * permMean
+            val permStd = sqrt(maxOf(permVar, 0.0))
+
+            pValBin[b] = (binExceeds + 1).toDouble() / (nPermutations + 1)
+            zScoreBin[b] = if (permStd > 1e-12) {
+                (moranBin[b] - permMean) / permStd
+            } else 0.0
             sigBin[b] = pValBin[b] < 0.05
         }
 

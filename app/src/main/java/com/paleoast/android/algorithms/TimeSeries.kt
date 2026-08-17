@@ -348,7 +348,8 @@ object RunsTest {
             val interpretation = when {
                 abs(z) < 1.96 -> "random"
                 z > 1.96       -> "increasing trend"
-                else           -> "decreasing trend"
+                z < -1.96      -> "decreasing trend"
+                else           -> "random"
             }
 
             RunsTestResult(nRuns, expectedRuns, z, p, interpretation)
@@ -690,12 +691,12 @@ object Redfit {
                     val th = angle * k
                     val cosTh = cos(th)
                     val sinTh = sin(th)
-                    val re = real[i + k + halfLen]
-                    val im = imag[i + k + halfLen]
-                    real[i + k + halfLen] = re * cosTh + im * sinTh
-                    imag[i + k + halfLen] = im * cosTh - re * sinTh
-                    real[i + k] += real[i + k + halfLen]
-                    imag[i + k] += imag[i + k + halfLen]
+                    val re_orig = real[i + k + halfLen]
+                    val im_orig = imag[i + k + halfLen]
+                    real[i + k + halfLen] = re_orig * cosTh + im_orig * sinTh
+                    imag[i + k + halfLen] = im_orig * cosTh - re_orig * sinTh
+                    real[i + k] -= re_orig
+                    imag[i + k] -= im_orig
                 }
             }
             len *= 2
@@ -775,7 +776,7 @@ object Wavelet {
         val eFold = omega0 * sqrt(2.0) / (2.0 * PI)
         val coi = DoubleArray(n) { i ->
             val dist = maxOf(1.0, minOf(i, n - 1 - i).toDouble())
-            eFold * dt * dist * dist
+            eFold * dt * dist
         }
 
         // 全局平均功率 (跨时间)
