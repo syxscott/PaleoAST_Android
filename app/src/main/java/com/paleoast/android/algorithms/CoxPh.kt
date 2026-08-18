@@ -237,7 +237,7 @@ object CoxPh {
             val inv = invertMatrix(hessian)
             DoubleArray(p) { j -> sqrt(kotlin.math.abs(inv[j][j])) }
         } catch (e: Throwable) {
-            DoubleArray(p) { 0.5 }
+            DoubleArray(p) { Double.NaN }  // NaN signals Hessian inversion failure; UI should display "SE not available"
         }
 
         val z = DoubleArray(p) { j -> beta[j] / maxOf(se[j], 1e-10) }
@@ -326,16 +326,33 @@ object CoxPh {
             for (j in beta.indices) s += xs[i][j] * beta[j]
             s
         }
-        var concord = 0
+        var concord = 0.0
         var pairs = 0
         for (i in 0 until n) {
             for (j in i + 1 until n) {
-                if (events[i] == 1 && durations[i] < durations[j]) {
-                    pairs++
-                    if (risk[i] > risk[j]) concord++
-                } else if (events[j] == 1 && durations[j] < durations[i]) {
-                    pairs++
-                    if (risk[j] > risk[i]) concord++
+                when {
+                    durations[i] < durations[j] -> {
+                        pairs++
+                        if (events[i] == 1 && risk[i] > risk[j]) concord++
+                        else if (events[j] == 1 && risk[j] > risk[i]) concord++
+                        // ties: if both events equal or risk equal, concord += 0.5 per Harrell
+                        if (events[i] == events[j] && events[i] == 1 && risk[i] == risk[j]) concord++
+                    }
+                    durations[j] < durations[i] -> {
+                        pairs++
+                        if (events[j] == 1 && risk[j] > risk[i]) concord++
+                        else if (events[i] == 1 && risk[i] > risk[j]) concord++
+                        if (events[i] == events[j] && events[i] == 1 && risk[i] == risk[j]) concord++
+                    }
+                    durations[i] == durations[j] -> {
+                        // Tied durations: comparable pair, contribute 0.5 if risks differ
+                        if (events[i] == 1 || events[j] == 1) {
+                            pairs++
+                            if (risk[i] > risk[j]) concord++
+                            else if (risk[j] > risk[i]) concord++
+                            else concord += 0.5 // risk[i] == risk[j]: 0.5 per Harrell's C-index convention
+                        }
+                    }
                 }
             }
         }

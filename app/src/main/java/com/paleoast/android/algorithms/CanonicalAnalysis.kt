@@ -77,38 +77,22 @@ object Cca {
             val n = sqrt(v.sumOf { it * it }).coerceAtLeast(1e-12)
             v.map { it / n }
         }
-        // y_loadings = (Syy^-1 · Syx · x_loadings) / corr
-        val yLoadings = Array(nc) { i ->
-            val corr = corrs[i].coerceAtLeast(1e-12)
-            val v = DoubleArray(q)
-            for (k in 0 until q) {
-                var s = 0.0
-                for (j in 0 until p) s += syyInv[k][j] * syx[j][j] // 这不对, 修
-                v[k] = s
-            }
-            // 完整 y_loading[i] = (Syy^-1 · Syx) · x_loading[i]  (按列)
-            for (k in 0 until q) {
-                var s = 0.0
-                for (j in 0 until p) s += syyInv[k][j] * syx[j].let { syx[j][i] }  // 简化
-                v[k] = s / corr
-            }
-            v
-        }
-        // 修正 yLoadings 计算
+        // y_loadings = Syy^-1 · Syx · x_loadings / corr
+        // Syx = transpose(sxy), shape (q×p); x_loadings[i] shape (p,)
+        // tmp = Syx · xLoad[i] → (q×p)·(p,) = (q,)
+        // yLoad[i] = Syy^-1 · tmp → (q×q)·(q,) = (q,)
         val syxArr = syx
         val syyInvArr = syyInv
         val xLoadArr = xLoadings
         val corrsArr = corrs
         val yLoadingsFixed = Array(nc) { i ->
             val corr = corrsArr[i].coerceAtLeast(1e-12)
-            // tmp = Syx · xLoad[i]   (q,)
             val tmp = DoubleArray(q)
             for (k in 0 until q) {
                 var s = 0.0
                 for (j in 0 until p) s += syxArr[k][j] * xLoadArr[i][j]
                 tmp[k] = s
             }
-            // yLoad[i] = Syy^-1 · tmp  / corr
             DoubleArray(q) { k ->
                 var s = 0.0
                 for (j in 0 until q) s += syyInvArr[k][j] * tmp[j]

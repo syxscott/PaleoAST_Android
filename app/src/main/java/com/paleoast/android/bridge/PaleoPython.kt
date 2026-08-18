@@ -215,7 +215,7 @@ object PaleoPython {
 
     @JvmStatic
     fun toKotlinMap(m: Map<*, *>): Map<String, Any?> = m.entries
-        .associate { (k, v) -> (k?.toString() ?: "") to toKotlinValue(v) }
+        .associate { (k, v) -> (k?.toString() ?: "__null_key__") to toKotlinValue(v) }
 
     // ---- arg helpers ----
     private fun toDoubleList(arg: Any?, name: String): List<Double> {
@@ -256,16 +256,19 @@ object PaleoPython {
             (args.getOrNull(3) as? Boolean) ?: false,
             (args.getOrNull(4) as? String) ?: ""
         ).toApiResult { it.toMap() }
-    private fun dispatchMatrixSummary(args: Array<out Any?>) = ApiResult.Success(
-        matrixSummaryMap(toDoubleMatrix(args[0], "data"))
-    )
+    private fun dispatchMatrixSummary(args: Array<out Any?>): ApiResult {
+        val data = args.getOrNull(0) ?: return ApiResult.Failure("data is required", "IllegalArgument", "")
+        return ApiResult.Success(matrixSummaryMap(toDoubleMatrix(data, "data")))
+    }
     private fun matrixSummaryMap(data: List<List<Double>>): Map<String, Any?> {
+        if (data.isEmpty()) return mapOf("n_rows" to 0, "n_cols" to 0, "total_cells" to 0,
+            "nan_count" to 0, "min" to Double.NaN, "max" to Double.NaN, "mean" to Double.NaN, "std" to 0.0)
         val flat = data.flatten()
         val finite = flat.filter { !it.isNaN() && !it.isInfinite() }
         val nanCount = flat.size - finite.size
         val mean = if (finite.isEmpty()) Double.NaN else finite.average()
         val variance = if (finite.size < 2) 0.0 else finite.sumOf { (it - mean).let { d -> d * d } } / (finite.size - 1)
-        return mapOf("n_rows" to data.size, "n_cols" to if (data.isEmpty()) 0 else data[0].size,
+        return mapOf("n_rows" to data.size, "n_cols" to data[0].size,
             "total_cells" to flat.size, "nan_count" to nanCount,
             "min" to (finite.minOrNull() ?: Double.NaN), "max" to (finite.maxOrNull() ?: Double.NaN),
             "mean" to mean, "std" to kotlin.math.sqrt(variance))
@@ -303,10 +306,16 @@ object PaleoPython {
     private fun dispatchBetaDiv(args: Array<out Any?>) = BetaDiversity.compute(toDoubleMatrix(args[0], "data"),
             toStringList(args.getOrNull(1), "labels"),
             (args.getOrNull(2) as? String) ?: "bray_curtis").toApiResult { it.toMap() }
-    private fun dispatchNullModel(args: Array<out Any?>) = NullModelCscore.run(
-            (args[0] as? List<List<Int>>) ?: (args[0] as List<Any?>).map { (it as List<Any?>).map { v -> (v as Number).toInt() } },
-            (args.getOrNull(1) as? Number)?.toInt() ?: 999
-        ).toApiResult { it.toMap() }
+    private fun dispatchNullModel(args: Array<out Any?>): ApiResult {
+        val matrix: List<List<Int>> = try {
+            (args.getOrNull(0) as? List<List<Int>>)
+                ?: (args.getOrNull(0) as? List<Any?>)?.mapNotNull { (it as? List<Any?>)?.mapNotNull { v -> (v as? Number)?.toInt() } }
+                ?: return ApiResult.Failure("matrix must be List<List<Int>>", "ClassCastException", "")
+        } catch (e: ClassCastException) {
+            return ApiResult.Failure("matrix must be List<List<Int>>: ${e.message}", "ClassCastException", "")
+        }
+        return NullModelCscore.run(matrix, (args.getOrNull(1) as? Number)?.toInt() ?: 999).toApiResult { it.toMap() }
+    }
     private fun dispatchShe(args: Array<out Any?>) = She.run(toDoubleList(args[0], "abundances")).toApiResult { it.toMap() }
     private fun dispatchAbundanceModels(args: Array<out Any?>) = AbundanceModels.run(toDoubleList(args[0], "abundances")).toApiResult { it.toMap() }
     private fun dispatchPaleoenv(args: Array<out Any?>) = Paleoenv.run(toDoubleList(args[0], "fossil"), toDoubleMatrix(args[1], "modern")).toApiResult { it.toMap() }
@@ -374,12 +383,21 @@ object PaleoPython {
         toDoubleMatrix(args[0], "landmarks"),
         (args.getOrNull(1) as? Number)?.toInt() ?: 2
     ).toApiResult { it.toMap() }
-    private fun dispatchEigenshape(args: Array<out Any?>) = Eigenshape.run(
-            (args[0] as List<Any?>).map { (it as List<Any?>).map { v ->
-                val pair = v as List<Any?>
-                (pair[0] as Number).toDouble() to (pair[1] as Number).toDouble()
-            }}
-        ).toApiResult { it.toMap() }
+    private fun dispatchEigenshape(args: Array<out Any?>): ApiResult {
+        val raw = args.getOrNull(0) as? List<Any?>
+            ?: return ApiResult.Failure("eigenshape requires List<List<Pair>>, got null", "ClassCastException", "")
+        return try {
+            val outlines = raw.mapNotNull { (it as? List<Any?>)?.mapNotNull { v ->
+                val pair = v as? List<Any?>
+                val x = pair?.getOrNull(0) as? Number
+                val y = pair?.getOrNull(1) as? Number
+                if (x != null && y != null) x.toDouble() to y.toDouble() else null
+            } }
+            Eigenshape.run(outlines).toApiResult { it.toMap() }
+        } catch (e: Throwable) {
+            ApiResult.Failure("eigenshape: ${e.message}", e.javaClass.simpleName, "")
+        }
+    }
     private fun dispatchTwoBlockPls(args: Array<out Any?>) = TwoBlockPls.run(toDoubleMatrix(args[0], "x"), toDoubleMatrix(args[1], "y")).toApiResult { it.toMap() }
     private fun dispatchGpa3D(args: Array<out Any?>) = Gpa3D.run(toDoubleMatrix(args[0], "configs3d")).toApiResult { it.toMap() }
     private fun dispatchTps3D(args: Array<out Any?>) = Tps3D.fit(toDoubleMatrix(args[0], "source"), toDoubleMatrix(args[1], "target"),
@@ -414,8 +432,30 @@ object PaleoPython {
 
     private fun dispatchConiss(args: Array<out Any?>) = Coniss.run(toDoubleMatrix(args[0], "data"),
             (args.getOrNull(1) as? Number)?.toInt() ?: 2).toApiResult { it.toMap() }
-    private fun dispatchBiostratUa(args: Array<out Any?>) = Biostrat.ua((args[0] as Map<String, List<Any?>>).mapValues { (_, v) -> v.map { (it as Number).toDouble() } }).toApiResult { it.toMap() }
-    private fun dispatchBiostratRasc(args: Array<out Any?>) = Biostrat.rasc((args[0] as Map<String, List<Any?>>).mapValues { (_, v) -> v.map { (it as Number).toDouble() } }).toApiResult { it.toMap() }
+    private fun dispatchBiostratUa(args: Array<out Any?>): ApiResult {
+        val m = args.getOrNull(0) as? Map<*, *>
+            ?: return ApiResult.Failure("biostrat_ua requires Map<String, List<Number>>", "ClassCastException", "")
+        return try {
+            val converted: Map<String, List<Double>> = m.entries.associate { (k, v) ->
+                (k?.toString() ?: "") to ((v as? List<Any?>)?.map { (it as? Number)?.toDouble() ?: 0.0 } ?: emptyList())
+            }
+            Biostrat.ua(converted).toApiResult { it.toMap() }
+        } catch (e: Throwable) {
+            ApiResult.Failure("biostrat_ua: ${e.message}", e.javaClass.simpleName, "")
+        }
+    }
+    private fun dispatchBiostratRasc(args: Array<out Any?>): ApiResult {
+        val m = args.getOrNull(0) as? Map<*, *>
+            ?: return ApiResult.Failure("biostrat_rasc requires Map<String, List<Number>>", "ClassCastException", "")
+        return try {
+            val converted: Map<String, List<Double>> = m.entries.associate { (k, v) ->
+                (k?.toString() ?: "") to ((v as? List<Any?>)?.map { (it as? Number)?.toDouble() ?: 0.0 } ?: emptyList())
+            }
+            Biostrat.rasc(converted).toApiResult { it.toMap() }
+        } catch (e: Throwable) {
+            ApiResult.Failure("biostrat_rasc: ${e.message}", e.javaClass.simpleName, "")
+        }
+    }
     private fun dispatchArma(args: Array<out Any?>) = Arma.run(toDoubleList(args[0], "series"),
             (args.getOrNull(1) as? Number)?.toInt() ?: 2,
             (args.getOrNull(2) as? Number)?.toInt() ?: 5).toApiResult { it.toMap() }
@@ -423,10 +463,15 @@ object PaleoPython {
     private fun dispatchStratCorr(args: Array<out Any?>) = StratCorrelation.run(toDoubleList(args[0], "a"), toDoubleList(args[1], "b")).toApiResult { it.toMap() }
     private fun dispatchCircularMean(args: Array<out Any?>) = CircularMean.run(toDoubleList(args[0], "angles")).toApiResult { it.toMap() }
     private fun dispatchIsotope(args: Array<out Any?>) = IsotopeSeries.run(toDoubleList(args[0], "times"), toDoubleList(args[1], "values")).toApiResult { it.toMap() }
-    private fun dispatchRipleyK(args: Array<out Any?>) = RipleyK.run(
-            (args[0] as List<Any?>).map { (it as List<Any?>).let { (it[0] as Number).toDouble() to (it[1] as Number).toDouble() } },
-            toDoubleList(args[1], "radii")
-        ).toApiResult { it.toMap() }
+    private fun dispatchRipleyK(args: Array<out Any?>): ApiResult {
+        val pointsRaw = args.getOrNull(0) as? List<Any?>
+            ?: return ApiResult.Failure("ripley_k requires points: List<List<Number>>", "IllegalArgument", "")
+        val points = pointsRaw.mapNotNull { (it as? List<Any?>)?.let { pt ->
+            val x = pt.getOrNull(0) as? Number; val y = pt.getOrNull(1) as? Number
+            if (x != null && y != null) x.toDouble() to y.toDouble() else null
+        } }
+        return RipleyK.run(points, toDoubleList(args.getOrNull(1), "radii")).toApiResult { it.toMap() }
+    }
     private fun dispatchRose(args: Array<out Any?>) = RoseDiagram.run(toDoubleList(args[0], "angles"),
             (args.getOrNull(1) as? Number)?.toInt() ?: 16).toApiResult { it.toMap() }
 

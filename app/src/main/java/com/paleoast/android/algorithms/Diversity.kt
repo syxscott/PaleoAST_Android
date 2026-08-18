@@ -72,7 +72,9 @@ object Diversity {
         require(pos.isNotEmpty()) { "No positive abundances found in sample" }
 
         val n = pos.size
-        val N = pos.sum().toInt().coerceAtLeast(1)  // total individuals
+        val sum = pos.sum()
+        require(sum <= Int.MAX_VALUE) { "Total abundance ${sum.toLong()} exceeds Int range" }
+        val N = sum.toInt().coerceAtLeast(1)  // total individuals
 
         // 比例 p_i = n_i / N
         val p = pos.map { it / N }

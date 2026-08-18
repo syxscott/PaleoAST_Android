@@ -123,7 +123,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStratigraphy(
 
     val maxDiss = data.merges.maxOfOrNull { it.dissimilarity } ?: 1.0
     val xScale = if (maxDiss > 0) plotW / maxDiss.toFloat() else 0f
-    val yScale = if (n > 1) plotH / (n - 1).toFloat() else 0f
+    val yScale = if (n >= 1) plotH / maxOf(n - 1, 1).toFloat() else 0f
 
     fun px(d: Double) = leftMargin + (d * xScale).toFloat()
     fun py(idx: Int) = topMargin + idx * yScale

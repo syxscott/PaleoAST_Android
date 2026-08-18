@@ -180,11 +180,19 @@ object Kruskal {
         }
         val rByGroup = Array(groups.size) { mutableListOf<Double>() }
         for (k in 0 until n) rByGroup[sorted[k].second].add(ranks[k])
-        val ties = (0 until n).count { k ->
-            val s = sorted.count { it.first == sorted[k].first }
-            s > 1
+        // Tie correction per Zar 1999: 1 - Σ(tⱼ³ - tⱼ) / (n³ - n)
+        // where tⱼ is the size of each tie group
+        var tieGroupSum = 0
+        var idx = 0
+        while (idx < n) {
+            var j = idx
+            while (j < n && sorted[j].first == sorted[idx].first) j++
+            val t = j - idx
+            if (t > 1) tieGroupSum += t * t * t - t
+            idx = j
         }
-        val tieCorr = if (ties > 0) 1.0 else 1.0
+        val nD = n.toDouble()
+        val tieCorr = if (tieGroupSum > 0) 1.0 - tieGroupSum.toDouble() / (nD * nD * nD - nD) else 1.0
         var h = 0.0
         for (g in rByGroup) {
             val rs = g.sum()

@@ -145,6 +145,9 @@ fun ScatterPlot(
     var offsetY by remember { mutableStateOf(0f) }
     var selectedIdx by remember { mutableStateOf<Int?>(null) }
     var tooltipPos by remember { mutableStateOf<Offset?>(null) }
+    // plotPixelW/H 必须在此声明（用于平移计算），初值在 Box 的 onGloballyPositioned 更新
+    var plotPixelW by remember { mutableStateOf(800f) }
+    var plotPixelH by remember { mutableStateOf(500f) }
 
     // 根据缩放/平移状态计算实际显示的 X/Y 范围
     // 中心锚定: 缩放时, 数据中心 (cx, cy) 保持不动
@@ -153,8 +156,8 @@ fun ScatterPlot(
     val curXRange = (xMaxP0 - xMinP0) / scale
     val curYRange = (yMaxP0 - yMinP0) / scale
     // 把 offsetX/offsetY 转换为数据空间的偏移
-    val dataOffX = -offsetX / 600.0 * curXRange   // 600 像素 ≈ 1 单位 (粗略)
-    val dataOffY = offsetY / 400.0 * curYRange
+    val dataOffX = -offsetX / plotPixelW.toDouble() * curXRange
+    val dataOffY = offsetY / plotPixelH.toDouble() * curYRange
     val xMinP = cx - curXRange / 2 + dataOffX
     val xMaxP = cx + curXRange / 2 + dataOffX
     val yMinP = cy - curYRange / 2 + dataOffY
@@ -196,9 +199,7 @@ fun ScatterPlot(
                 }
             }
         }
-        // 记录 plot 区域实际像素大小, 用于把触点精确换算到数据空间
-        var plotPixelW by remember { mutableStateOf(800f) }
-        var plotPixelH by remember { mutableStateOf(500f) }
+        // plotPixelW/H 在 Column 层已声明，这里仅更新值
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -417,7 +418,10 @@ fun ScatterPlot(
                     } else {
                         // 均匀采样 labelMaxCount 个点 (确保第一个和最后一个都标)
                         val step = (n - 1).toDouble() / (labelMaxCount - 1)
-                        val sampled = (0 until labelMaxCount).map { (it * step).toInt().coerceIn(0, n - 1) }.distinct()
+                        val sampled = (0 until labelMaxCount).map { idx ->
+                            if (idx == labelMaxCount - 1) n - 1
+                            else (idx * step).toInt().coerceIn(0, n - 1)
+                        }.distinct()
                         sampled.forEach { idx ->
                             val lbl = labels.getOrNull(idx) ?: return@forEach
                             if (lbl.isBlank()) return@forEach

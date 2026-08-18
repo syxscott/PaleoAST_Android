@@ -208,13 +208,13 @@ object Nmds {
             }
             bMat[i][i] = rowSum
         }
-        // X_new = (1/n) · B · X
+        // X_new = alpha * (1/n) · B · X + (1-alpha) * X  (步长控制)
         val newX = Array(n) { DoubleArray(k) }
         for (i in 0 until n) {
             for (kk in 0 until k) {
                 var s = 0.0
                 for (j in 0 until n) s += bMat[i][j] * x[j][kk]
-                newX[i][kk] = s / n
+                newX[i][kk] = alpha * (s / n) + (1.0 - alpha) * x[i][kk]
             }
         }
         return newX

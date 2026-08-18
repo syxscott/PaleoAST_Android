@@ -177,7 +177,6 @@ object Clustering {
                 counts[labels[i]]++
                 for (j in 0 until p) sums[labels[i]][j] += values[i][j]
             }
-            val newInertia = 0.0
             for (c in 0 until k) {
                 if (counts[c] > 0) {
                     for (j in 0 until p) centers[c][j] = sums[c][j] / counts[c]

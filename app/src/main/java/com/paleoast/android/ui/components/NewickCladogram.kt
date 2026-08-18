@@ -165,7 +165,7 @@ fun NewickCladogram(
 
         val xScale = if (maxDepth > 0) plotW / maxDepth.toFloat() else 0f
         val nLeaves = leaves.size
-        val yScale = if (nLeaves > 1) plotH / (nLeaves - 1).toFloat() else 0f
+        val yScale = if (nLeaves >= 1) plotH / maxOf(nLeaves - 1, 1).toFloat() else 0f
 
         fun px(x: Float) = leftMargin + x * xScale
         fun py(y: Float) = topMargin + y * yScale

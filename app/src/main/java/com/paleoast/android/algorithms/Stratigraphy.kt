@@ -258,6 +258,30 @@ private data class MergeHistory(
     val totalDispersion: Double,
 )
 
+/** 矩阵求逆 — Gauss-Jordan elimination, 奇异时抛 IllegalArgumentException */
+private fun gaussJordanInverse(a: Array<DoubleArray>): Array<DoubleArray> {
+    val n = a.size
+    val aug = Array(n) { i -> DoubleArray(2 * n) }
+    for (i in 0 until n) for (j in 0 until n) {
+        aug[i][j] = a[i][j]
+        aug[i][n + j] = if (i == j) 1.0 else 0.0
+    }
+    for (k in 0 until n) {
+        var maxRow = k
+        for (i in k + 1 until n) if (abs(aug[i][k]) > abs(aug[maxRow][k])) maxRow = i
+        if (maxRow != k) { val t = aug[k]; aug[k] = aug[maxRow]; aug[maxRow] = t }
+        if (abs(aug[k][k]) < 1e-12) throw IllegalArgumentException("Singular matrix")
+        for (i in 0 until n) {
+            if (i == k) continue
+            val factor = aug[i][k] / aug[k][k]
+            for (j in k until 2 * n) aug[i][j] -= factor * aug[k][j]
+        }
+    }
+    val inv = Array(n) { DoubleArray(n) }
+    for (i in 0 until n) for (j in 0 until n) inv[i][j] = aug[i][n + j] / aug[i][i]
+    return inv
+}
+
 /** Biostratigraphy — Unitary Association (UA) 简化版 */
 data class BiostratResult(
     val intervals: List<List<Double>>,  // [first, last] 出现区间
@@ -322,7 +346,7 @@ object Arma {
             for (k in xRows.indices) s += xRows[k][j] * y[k]
             s
         }
-        val xtxInv = try { invertMatrix(xtx) } catch (e: Throwable) { return@of ArmaResult(emptyList(), series.last(), List(nForecast) { series.last() }, 0.0) }
+        val xtxInv = try { gaussJordanInverse(xtx) } catch (e: Throwable) { return@of ArmaResult(emptyList(), series.last(), List(nForecast) { series.last() }, 0.0) }
         val beta = DoubleArray(p + 1) { i ->
             var s = 0.0
             for (j in 0..p) s += xtxInv[i][j] * xty[j]
@@ -650,11 +674,11 @@ object Eigenshape {
             val dy = pts[i + 1].second - pts[i].second
             thetas[i] = kotlin.math.atan2(dy, dx)
         }
-        // 累积转角: phi(0) = 0; phi(i) = thetas[i] - thetas[0] (i >= 1)
-        val phis = mutableListOf(0.0)
-        val baseTheta = thetas[0]
-        for (i in 1 until thetas.size) {
-            phis.add(thetas[i] - baseTheta)
+        // 累积转角 per Lohmann 1983: phi(0)=0; phi(i)=phi(i-1)+(theta[i]-theta[i-1])
+        val phis = mutableListOf<Double>()
+        for (i in thetas.indices) {
+            if (i == 0) phis.add(0.0)
+            else phis.add(phis[i - 1] + thetas[i] - thetas[i - 1])
         }
         return phis
     }
