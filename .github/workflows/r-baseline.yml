@@ -38,6 +38,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Make gradlew executable
+        # The repository is developed on Windows, where the executable bit is
+        # not tracked; a checkout without it makes ./gradlew exit with 126.
+        run: chmod +x gradlew
+
       - name: Set up Python (numpy/scipy baseline)
         uses: actions/setup-python@v5
         with:

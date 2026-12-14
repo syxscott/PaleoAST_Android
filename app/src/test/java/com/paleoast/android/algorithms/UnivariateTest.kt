@@ -173,9 +173,32 @@ class UnivariateTest {
 
     @Test
     fun normality_requires_at_least_8() {
-        val r = Normality.test(listOf(1.0, 2.0, 3.0)).orFail("normality.test")
-        assertEquals(0.0, r.K2, 0.0)
-        assertEquals(1.0, r.pValue, 0.0)
+        // D'Agostino's K² is not calibrated below n = 8. It used to return
+        // p = 1.0 here, i.e. "the data are normal" — a verdict the test cannot
+        // support.
+        val r = Normality.test(listOf(1.0, 2.0, 3.0))
+        assertTrue("3 samples must fail, got $r", r.isFailure)
+    }
+
+    @Test
+    fun normality_rejects_constant_series() {
+        // Ten copies of 7.5 gave K² = 1.716, p = 0.576 and were reported as
+        // normally distributed; with zero variance the test is undefined.
+        val r = Normality.test(List(10) { 7.5 })
+        assertTrue("constant series must fail, got $r", r.isFailure)
+    }
+
+    @Test
+    fun welch_p_value_uses_t_distribution_not_normal() {
+        // scipy.stats.ttest_ind(x, y, equal_var=False) reference:
+        //   t = -4.3116261619, df = 7.7865841281, p = 2.7427147838e-03
+        // The standard-normal tail gives 1.62e-05 for the same t, 169x smaller.
+        val x = listOf(10.0, 11.0, 9.0, 10.5, 9.5)
+        val y = listOf(12.0, 13.5, 11.0, 12.5, 12.8)
+        val r = TTest.welch(x, y).orFail("ttest.welch")
+        assertEquals(-4.3116261619, r.t, 1e-6)
+        assertEquals(7.7865841281, r.df, 1e-6)
+        assertEquals(2.7427147838e-03, r.pValue, 1e-6)
     }
 
     @Test

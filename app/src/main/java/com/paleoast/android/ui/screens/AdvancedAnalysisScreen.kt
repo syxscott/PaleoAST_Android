@@ -1168,13 +1168,28 @@ private fun parseMatrixText(text: String, expectedRows: Int, expectedCols: Int):
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .map { row ->
+                // A token that is not a number used to be dropped by
+                // mapNotNull, which silently shortened the row and shifted the
+                // remaining columns; that produces a matrix of the wrong shape
+                // that still looks valid downstream.
                 row.split(',', '\t', ' ')
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }
-                    .mapNotNull { it.toDoubleOrNull() }
+                    .map { token ->
+                        token.toDoubleOrNull()
+                            ?: return null
+                    }
             }
             .filter { it.isNotEmpty() }
-        if (rows.isEmpty()) null else rows
+        if (rows.isEmpty()) return null
+        // Every row must describe the same number of variables, and the caller
+        // relies on the shape it asked for: a mismatch is a user error that has
+        // to surface, not a matrix to be reshaped.
+        val nCols = rows.first().size
+        if (rows.any { it.size != nCols }) return null
+        if (expectedRows > 0 && rows.size != expectedRows) return null
+        if (expectedCols > 0 && nCols != expectedCols) return null
+        rows
     } catch (e: Exception) {
         null
     }

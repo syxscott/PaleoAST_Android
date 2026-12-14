@@ -208,22 +208,34 @@ object Coniss {
     }
 
     private fun brokenStick(dispersionIncrements: List<Double>, n: Int): Int {
-        // Bennett 1996 broken-stick model:
-        //   对 k = 1..n, 期望增量 = (1/n) * sum_{j=k}^{n} 1/j
-        //   实际增量 = dispersionIncrements[k-1] / sum_all
-        //   找最大 k 使 actual > expected
-        if (dispersionIncrements.isEmpty()) return 1
+        // Bennett (1996) broken-stick model for constrained clustering.
+        //
+        // The m = N-1 merges each add a dispersion increment. If the sequence
+        // had no structure at all, the total dispersion would be divided among
+        // m pieces as a broken stick, so the k-th LARGEST increment is compared
+        // with E_k = (1/m) * sum_{j=k..m} 1/j.  The number of zones is one more
+        // than the number of leading increments that beat their expected share,
+        // and the scan stops at the first increment that does not.
+        //
+        // Three things were wrong here: `n` is the sample count, one more than
+        // the increment count, so every expected value was shifted and the last
+        // share was unreachable; the increments are produced in merge order
+        // (non-decreasing for Ward) and were compared against a decreasing
+        // series, i.e. in the wrong direction; and the loop kept scanning after
+        // a failure, so a later increment could still raise the zone count.
+        val m = dispersionIncrements.size
+        if (m == 0) return 1
         val total = dispersionIncrements.sum().coerceAtLeast(1e-12)
-        val actual = dispersionIncrements.map { it / total }
-        var bestK = 1
-        for (k in 1..actual.size) {
-            // 期望: (1/n) * sum_{j=k}^{n} 1/j
-            var exp = 0.0
-            for (j in k..n) exp += 1.0 / j
-            exp /= n
-            if (actual[k - 1] >= exp) bestK = k
+        val actual = dispersionIncrements.map { it / total }.sortedDescending()
+        var splits = 0
+        for (k in 1..m) {
+            var expected = 0.0
+            for (j in k..m) expected += 1.0 / j
+            expected /= m
+            if (actual[k - 1] > expected) splits = k else break
         }
-        return bestK
+        val zones = splits + 1
+        return zones.coerceAtMost(kotlin.math.max(n, 1))
     }
 
     private fun cutLinkage(merges: List<IntArray>, n: Int, k: Int): List<Int> {

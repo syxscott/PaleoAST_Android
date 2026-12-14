@@ -112,6 +112,16 @@ fun AnalysisTab(
             .fillMaxWidth()
             .verticalScroll(scroll),
     ) {
+        // 方法出处 (subtitle): 每个 Tab 都传了引用, 但此前从未渲染 — 用户看不到
+        // 分析依据哪篇文献/哪种实现, 参数也无从判断.
+        if (subtitle.isNotBlank()) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+        }
         // 参数区
         if (parameters != null) {
             parameters()

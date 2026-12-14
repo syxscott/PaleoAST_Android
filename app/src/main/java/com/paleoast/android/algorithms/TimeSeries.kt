@@ -422,10 +422,13 @@ object LombScargle {
             val sinW = DoubleArray(n) { sin(w * times[it]) }
 
             // τ 计算 (Press et al. 1992 eq. 13.8.6)
+            //   tan(2ωτ) = Σ sin 2ωt / Σ cos 2ωt
+            // 用 sin²/cos² 的比值代替 2ωt 的倍角求和不是同一个量: 前者只是
+            // 采样点的相位分布, 与数据对相位的加权无关, 使功率峰值位置偏 7%。
             val s2 = sinW.map { it * it }.sum()
             val c2 = cosW.map { it * it }.sum()
             val sc = cosW.zip(sinW).sumOf { (c, s) -> c * s }
-            val tau = atan2(s2, c2) / (4.0 * w)
+            val tau = atan2(2.0 * sc, c2 - s2) / (2.0 * w)
 
             // 加权 sin/cos (相对于 τ)
             val cosShifted = DoubleArray(n) { cos(w * (times[it] - tau)) }
@@ -442,9 +445,14 @@ object LombScargle {
                 cw += yk * cosShifted[k]
             }
 
-            // Lomb-Scargle 功率 (归一化: 乘以 2/σ²)
+            // Lomb-Scargle 功率 (Scargle 标准归一化)
+            //   P(ω) = 1/(2σ²) · [ (Σ y cos)²/Σcos² + (Σ y sin)²/Σsin² ]
+            // sigma2 是 Σy² = n·σ², 直接拿它当分母把整条谱缩成 2/n 倍: 纯正弦的
+            // 峰值只有 1.0 而不是 ~n/2, 白噪声的噪声底随样本数漂移, 任何绝对
+            // 功率、阈值与虚警概率都失去意义。
+            val denom = 2.0 * sigma2 / n
             power[i] = if (cc > 0.0 && ss > 0.0) {
-                (cw * cw / cc + sw * sw / ss) / sigma2
+                (cw * cw / cc + sw * sw / ss) / denom
             } else 0.0
         }
 
@@ -459,7 +467,10 @@ object LombScargle {
         }
 
         // 虚警概率 (Horne & Baliunas 1986)
-        val fap = 1.0 - exp(-peakVal).pow(maxOf(nFrequencies - 1, 1))
+        //   FAP = 1 - (1 - e^{-z})^{M}
+        // 写成 1 - e^{-z·M} 是另一个函数: 越强的峰 z 越大, 它给出越接近 1 的
+        // 虚警概率, 也就是最可靠的周期被判成最不可靠。
+        val fap = 1.0 - (1.0 - exp(-peakVal)).pow(maxOf(nFrequencies - 1, 1))
 
         LombScargleResult(
             frequencies = frequencies.toList(),
@@ -539,8 +550,11 @@ object Redfit {
         // 3. 每段 FFT → 平均 periodogram
         // 确保 totalLen 为 2 的幂次
         val rawLen = segments.maxOf { it.second.size }
+        // oversampling 是 REDFIT 的零填充倍数: 谱被插值加密, 分辨率仍由段长决定。
+        // 之前这个参数只用来算一个与 FFT 无关的箱距, 实际没有参与计算。
+        val paddedLen = rawLen * oversampling.coerceAtLeast(1)
         var totalLen = 1
-        while (totalLen < rawLen) totalLen *= 2
+        while (totalLen < paddedLen) totalLen *= 2
         val nFreq = totalLen / 2
         val avgPower = DoubleArray(nFreq)
         for ((segTimes, segData) in segments) {
@@ -554,24 +568,45 @@ object Redfit {
         for (i in 0 until avgPower.size) avgPower[i] /= segments.size
 
         // 4. 频率和带宽
-        val tRange = (times.maxOrNull()!! - times.minOrNull()!!).coerceAtLeast(1.0)
-        val freqStep = 1.0 / (tRange * oversampling)
+        // FFT 的箱距由补零后的段长决定: Δf = 1/(totalLen·dt)。此前用整条记录的
+        // 跨度乘 oversampling 当箱距, 与 FFT 无关, 20 周期的正弦会被报成 72.9。
+        val tRange = (times.maxOrNull()!! - times.minOrNull()!!).coerceAtLeast(1e-12)
+        val dt = if (n > 1) tRange / (n - 1) else 1.0
+        val freqStep = 1.0 / (totalLen * dt)
         val frequencies = DoubleArray(nFreq) { i -> (i + 1) * freqStep }
         val bandwidth = freqStep
+        val nyquist = 1.0 / (2.0 * dt)
 
         // 5. AR(1) tau 估计
         val tau = estimateAr1Tau(detrended)
+        val rho1 = if (tau.isFinite()) exp(-1.0 / tau) else 0.0
 
-        // 6. χ² 置信阈值 (自由度 = 2 × segments数 / segments数 = 2)
-        //    对于单个 AR(1): df = 2
-        val chi2_95 = 5.991  // χ²(0.95, df=2)
-        val chi2_99 = 9.210  // χ²(0.99, df=2)
-        val normFactor = avgPower.sum().coerceAtLeast(1e-10)
+        // 6. AR(1) 红噪声背景谱 × χ² 阈值 (Schulz & Mudelsee 2002)
+        //    G(ν) = G0 · (1-ρ²) / (1 - 2ρ·cos(πν/ν_Ny) + ρ²)
+        // 之前把阈值写成 常量 × 观测功率: 分段数 ≤ 2 时系数 > 1 (永无显著峰),
+        // ≥ 3 时系数 < 1 (每个频点都"显著"), 结论与数据无关。阈值必须挂在
+        // 背景谱上, 观测谱只作为被比较的一方。
+        val g0 = avgPower.sum() / nFreq
+        val df = 2.0 * segments.size
+        // Wilson–Hilferty: χ²_p(k) ≈ k·(1 - 2/(9k) + z_p·√(2/(9k)))³
+        fun chi2Quantile(z: Double): Double {
+            val k = df
+            val base = 1.0 - 2.0 / (9.0 * k) + z * sqrt(2.0 / (9.0 * k))
+            return k * base * base * base
+        }
+        val q95 = chi2Quantile(1.6448536269514722) / df
+        val q99 = chi2Quantile(2.3263478740408408) / df
         val critical95 = DoubleArray(nFreq) { i ->
-            chi2_95 * avgPower[i] / (2.0 * segments.size)
+            val nu = frequencies[i]
+            val denom = 1.0 - 2.0 * rho1 * cos(PI * nu / nyquist) + rho1 * rho1
+            val background = if (denom > 1e-12) g0 * (1.0 - rho1 * rho1) / denom else g0
+            background * q95
         }
         val critical99 = DoubleArray(nFreq) { i ->
-            chi2_99 * avgPower[i] / (2.0 * segments.size)
+            val nu = frequencies[i]
+            val denom = 1.0 - 2.0 * rho1 * cos(PI * nu / nyquist) + rho1 * rho1
+            val background = if (denom > 1e-12) g0 * (1.0 - rho1 * rho1) / denom else g0
+            background * q99
         }
 
         // 7. 找显著峰 (功率 > critical95)

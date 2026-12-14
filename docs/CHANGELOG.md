@@ -1,5 +1,66 @@
 # 更新日志 (Changelog)
 
+## [Unreleased] · "与桌面版对齐 + 5 路算法审阅修复"
+
+> 本次以桌面版 `D:\GIthub\PaleoAST` 2026-08-18 之后的 188 个提交为参照，逐模块比对
+> 安卓 Kotlin 实现（5 路只读子 agent，按模块排他分区），并对全部 Kotlin 源码跑
+> 「声明但未使用参数」静态审计（`tools/audit_unused_params.py`）。
+> 版本号待定，故记在 Unreleased 下。
+
+**P0 算法错误**
+
+1. `Univariate.kt:122` — **Welch t 检验的 p 值用了正态分布**：`df` 算出来却从未使用，
+   `p = 2(1-Φ(|t|))` 把小样本的 t 统计量当标准正态。参照
+   `scipy.stats.ttest_ind(equal_var=False)`，`x=[10,11,9,10.5,9.5]`、`y=[12,13.5,11,12.5,12.8]`
+   的 t=-4.3116、df=7.787 应给 p=2.74e-3，旧实现给 1.62e-5（偏小 169 倍）。
+   改用 `TDistribution(df)` 下尾、取双侧。
+2. `TimeSeries.kt:462` — **Lomb-Scargle 虚警概率公式写反**：旧式
+   `1 - e^{-z(M-1)}` 在 z 越大时越接近 1，最可靠的周期被判成最不可靠。
+   Horne & Baliunas (1986) 是 `1 - (1-e^{-z})^{M-1}`。
+3. `TimeSeries.kt:447` — **Lomb-Scargle 归一化分母错**：分母用了 `Σy² = n·σ²`，
+   Scargle 标准归一化是 `2σ²`，整条谱被缩成 `2/n` 倍，噪声底随样本数漂移。
+
+**P1 算法修复**
+
+4. `TimeSeries.kt:428` — τ 用 `sin²/cos²` 比值，改为 Press et al. 13.8.6 的倍角求和
+   `atan2(Σsin2ωt, Σcos2ωt)/(2ω)`。
+5. `TimeSeries.kt:567` — **REDFIT 频轴与 FFT 箱距脱钩**：箱距原用
+   `1/(tRange·oversampling)`，实际是 `1/(totalLen·dt)`，20 周期正弦被报成 72.9；
+   `oversampling` 改为真正的零填充倍数。
+6. `TimeSeries.kt:581` — **REDFIT 置信带挂在观测谱上**：`const × avgPower/(2·nSeg)`
+   在分段数 ≤2 时永无显著峰、≥3 时全部频点"显著"，结论与数据无关。改为
+   Schulz & Mudelsee (2002) 的 AR(1) 背景谱 × χ² 阈值（df = 2·分段数，Wilson–Hilferty 分位）。
+7. `Stratigraphy.kt:210` — **CONISS 断棒判定** 三处错：`n` 传的是样本数而非增量数
+   （期望式上界与分母各差 1）、增量按合并序（不减）与降序期望配对、失败后继续扫描。
+   改为 Bennett (1996)：`m = 增量数`、降序配对、首次失败即停、区域数 = 显著分割数 + 1。
+8. `Nmds.kt:181` — **单调回归写回错位**：按 `d̂` 排序做 PAVA，却按字典序把结果写回
+   配对，disparity 落到错误的配对上（`sortedHat` 是残留证据）。改为排序序与写回序一致。
+9. `Univariate.kt:223` — 正态性检验在 **零方差** 与 **n<8** 时返回 p=1.0（即"服从正态"）；
+   10 个 7.5 会得到 K²=1.716、p=0.576 通过。改为显式失败。
+10. `CoxPh.kt:62` — `maxIter` 声明后从未生效（黄金分割写死 `repeat(80)`，且
+    `return@repeat` 只跳下一次、不跳出循环）；**全删失数据**会返回 β=0、ll=0、C=0.5 的
+    "拟合成功"假象。改为遵守 `maxIter`、`break` 真正生效、无事件时拒绝拟合。
+11. `AdvancedAnalysisScreen.kt:1164` — CCA 环境矩阵解析用 `mapNotNull` 静默丢弃非数字
+    token（`1,abc,3` → `[1,3]`，列错位），且不校验调用方要求的行/列数。改为逐 token
+    校验、行列数不符即返回 null 回退。
+
+**P2 / 清理**
+
+12. `Morphometrics.kt:106` — 删除 `procrustesAlign` 空实现（`return x to y`，原样回传入参）
+    与其未被使用的解构变量；GPA 的旋转目标一直是 `mean`。
+13. `AnalysisTab.kt:110` — `subtitle` 是必填参数但从未渲染，24 个 Tab 传入的方法出处
+    （如 "Clarke 1993"）用户看不到；现以 `labelSmall` 小字显示在参数区上方。
+14. 新增 `tools/audit_unused_params.py`、`tools/ref_welch.py`（审计脚本与数值参照）。
+
+**CI**
+
+15. `gradlew` 在 git 中存的是 644（无可执行位），只有 `android-ci.yml` 写了 `chmod +x`；
+    `ci.yml`、`r-baseline.yml`、`release.yml` 直接 `./gradlew` → 退出码 126。
+    这是每月「R-baseline regeneration」失败与 Release 反复红的原因。已提交可执行位
+    并在三个工作流补 `chmod +x gradlew`。
+
+---
+
 ## [1.6.4] - 2026-08-16 · "UI P0 bug 修复 (Histogram 重组累积 + CCA Math.random 静默填充)"
 
 > v1.6.3 之后 UI 专项审阅发现的 2 个 P0 修复

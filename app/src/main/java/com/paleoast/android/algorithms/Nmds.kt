@@ -177,24 +177,23 @@ object Nmds {
             hat[j][i] = v
         }
         // 单调回归 (PAVA): 按 d_hat 升序排列, 配对的 d 值取块平均
-        // 收集所有 (d_hat_ij, d_ij) 对 (i<j)
-        val pairs = mutableListOf<Pair<Double, Double>>()
+        // 收集所有配对 (i<j), 记下它们在字典序中的位置
+        val pairs = mutableListOf<Pair<Int, Int>>()
         for (i in 0 until n) for (j in i + 1 until n) {
-            pairs.add(hat[i][j] to d[i][j])
+            pairs.add(i to j)
         }
-        // 按 d_hat 升序
-        pairs.sortBy { it.first }
-        val sortedHat = pairs.map { it.first }
-        val sortedD = pairs.map { it.second }
-        // PAVA: 单调递增 (non-metric MDS 假设 d̂_match 与 d_hat 单调)
+        // 按 d_hat 升序 (非度量 MDS 要求 d̂_match 随 d_hat 单调不减)
+        val order = pairs.indices.sortedBy { hat[pairs[it].first][pairs[it].second] }
+        val sortedD = order.map { pos -> pairs[pos].let { (i, j) -> d[i][j] } }
         val isotonicD = poolAdjacentViolators(sortedD, increasing = true)
-        // 重建 match 矩阵
+        // 按同一排列写回: 排序序 ≠ 字典序, 直接用字典序索引 isotonicD 会把
+        // 单调回归后的差异度放到错误的配对上, B 矩阵随之失真。
         val match = Array(n) { DoubleArray(n) }
-        var idx = 0
-        for (i in 0 until n) for (j in i + 1 until n) {
-            match[i][j] = isotonicD[idx]
-            match[j][i] = isotonicD[idx]
-            idx++
+        for (pos in order.indices) {
+            val (i, j) = pairs[order[pos]]
+            val v = isotonicD[pos]
+            match[i][j] = v
+            match[j][i] = v
         }
         // B 矩阵
         val bMat = Array(n) { DoubleArray(n) }

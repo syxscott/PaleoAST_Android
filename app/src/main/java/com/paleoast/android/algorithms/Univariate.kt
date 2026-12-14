@@ -121,13 +121,24 @@ data class TTestResult(val t: Double, val df: Double, val pValue: Double, val me
 object TTest {
     fun welch(x: List<Double>, y: List<Double>): PaleoResult<TTestResult> = PaleoResult.of("ttest.welch") {
         val n1 = x.size; val n2 = y.size
+        // Welch's df needs both variances, so each group needs 2 or more values;
+        // with n = 1 the denominator below is zero and the df becomes NaN.
+        require(n1 > 1 && n2 > 1) { "welch t-test needs >= 2 values per group, got $n1 and $n2" }
         val m1 = x.average(); val m2 = y.average()
-        val v1 = if (n1 > 1) x.sumOf { (it - m1).let { d -> d * d } } / (n1 - 1) else 0.0
-        val v2 = if (n2 > 1) y.sumOf { (it - m2).let { d -> d * d } } / (n2 - 1) else 0.0
+        val v1 = x.sumOf { (it - m1).let { d -> d * d } } / (n1 - 1)
+        val v2 = y.sumOf { (it - m2).let { d -> d * d } } / (n2 - 1)
         val se = sqrt(v1 / n1 + v2 / n2).coerceAtLeast(1e-12)
         val t = (m1 - m2) / se
         val df = (v1 / n1 + v2 / n2).let { num -> num * num / ((v1 / n1).let { it * it } / (n1 - 1) + (v2 / n2).let { it * it } / (n2 - 1)) }
-        val p = 2.0 * (1.0 - normalCdf(abs(t)))
+        // The statistic follows a t distribution with `df` degrees of freedom —
+        // `df` was computed and then ignored, and the p-value was taken from the
+        // standard normal. For small samples the normal tail is far too short:
+        // on x=[10,11,9,10.5,9.5], y=[12,13.5,11,12.5,12.8] (t=-4.3116, df=7.79)
+        // the normal gives p=1.6e-5 against the correct 2.7e-3.
+        // The lower tail is evaluated instead of 1-cdf so that a large |t| keeps
+        // its magnitude instead of cancelling to zero.
+        val tDist = org.apache.commons.math3.distribution.TDistribution(df)
+        val p = (2.0 * tDist.cumulativeProbability(-abs(t))).coerceIn(0.0, 1.0)
         TTestResult(t, df, p, m1, m2)
     }
 }
@@ -212,14 +223,20 @@ data class NormalityResult(val K2: Double, val pValue: Double, val skew: Double,
 object Normality {
     fun test(values: List<Double>): PaleoResult<NormalityResult> = PaleoResult.of("normality.test") {
         val n = values.size
-        if (n < 8) return@of NormalityResult(0.0, 1.0, 0.0, 0.0)
         val mean = values.average()
-        val sd = sqrt(values.sumOf { (it - mean).let { d -> d * d } } / (n - 1))
-        val skew = if (sd > 0) (n / ((n - 1.0) * (n - 2.0))) * values.sumOf { ((it - mean) / sd).let { x -> x * x * x } } else 0.0
-        val kurt = if (sd > 0) {
+        val sd = if (n > 1) sqrt(values.sumOf { (it - mean).let { d -> d * d } } / (n - 1)) else 0.0
+        // D'Agostino's K² is calibrated for n >= 8 and needs a positive
+        // variance. Both cases used to return p = 1.0, i.e. "the data are
+        // normal": three numbers, or ten copies of 7.5 (K²=1.716, p=0.576),
+        // were reported as passing. Neither verdict is meaningful, and a silent
+        // pass is worse than a message the user can act on.
+        require(n >= 8) { "normality test needs at least 8 values (D'Agostino), got $n" }
+        require(sd > 0.0) { "normality test is undefined for a constant series (zero variance)" }
+        val skew = (n / ((n - 1.0) * (n - 2.0))) * values.sumOf { ((it - mean) / sd).let { x -> x * x * x } }
+        val kurt = run {
             val n2 = (n - 1.0) * (n - 2.0) * (n - 3.0)
             (n * (n + 1.0) / n2) * values.sumOf { ((it - mean) / sd).let { x -> Math.pow(x, 4.0) } } - 3.0 * (n - 1.0).let { (n - 1).toDouble() * it } / ((n - 2.0) * (n - 3.0))
-        } else 0.0
+        }
         // D'Agostino K² = Z_skew² + Z_kurt²
         val y = skew * sqrt((n + 1.0) * (n + 3.0) / (6.0 * (n - 2.0)))
         val beta2 = 3.0 * (n * n + 27.0 * n - 70.0) * (n + 1.0) * (n + 3.0) / ((n - 2.0) * (n + 5.0) * (n + 7.0) * (n + 9.0))

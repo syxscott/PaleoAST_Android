@@ -68,6 +68,10 @@ object CoxPh {
         val n = durations.size
         require(events.size == n) { "events size != durations size" }
         require(covariates.size == n) { "covariates size != durations size" }
+        // 全删失数据里没有任何事件时刻, partial likelihood 恒为 0: 优化器会
+        // 在 β=0 停住并返回一份 ll=0、AIC=2p、C=0.5 的"模型", 看起来像拟合成功。
+        // 没有任何事件就没有可估的参数, 必须拒绝。
+        require(events.count { it == 1 } > 0) { "coxph needs at least one observed event" }
         val cov = if (covariates[0].isEmpty()) List(n) { listOf(1.0) } else covariates
         val p = cov[0].size
         require(cov.all { it.size == p }) { "covariates must be uniform" }
@@ -180,16 +184,20 @@ object CoxPh {
             if (c - a < 1e-6) c = a + 1e-6
             var x1 = c - gR * (c - a); var f1 = negPLL(doubleArrayOf(x1))
             var x2 = a + gR * (c - a); var f2 = negPLL(doubleArrayOf(x2))
-            repeat(80) {
+            // `return@repeat` continues the loop, it does not leave it, so the
+            // convergence test never stopped the search. maxIter is the caller's
+            // cap on search iterations and is honoured here.
+            for (iteration in 0 until maxIter) {
                 if (f1 < f2) { c = x2; x2 = x1; f2 = f1; x1 = c - gR * (c - a); f1 = negPLL(doubleArrayOf(x1)) }
                 else         { a = x1; x1 = x2; f1 = f2; x2 = a + gR * (c - a); f2 = negPLL(doubleArrayOf(x2)) }
-                if (abs(c - a) < 1e-6) return@repeat
+                if (abs(c - a) < 1e-6) break
             }
             beta[0] = if (f1 < f2) x1 else x2
         } else {
             // 多维: 坐标下降 (简化, 假设 p 不大)
+            // 轮数受 maxIter 约束: 30 轮是收敛经验值, 但调用方给更小的上限时应尊重它。
             for (j in 0 until p) beta[j] = betaInit[j]
-            repeat(30) {
+            repeat(minOf(30, maxIter)) {
                 for (j in 0 until p) {
                     val others = beta.copyOf()
                     others[j] = 0.0
