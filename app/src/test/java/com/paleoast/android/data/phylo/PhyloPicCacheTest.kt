@@ -272,10 +272,13 @@ class PhyloPicCacheTest {
     @Test
     fun `putSilhouette auto triggers size limit`() {
         val smallCache = PhyloPicCache(tempDir, ttlMillis = 600_000L, maxSizeBytes = 600L)
-        // 3 个 400 byte 文件, 每次 put 都触发检查
+        // 两个 400 byte 文件, 每次 put 都触发检查
         smallCache.putSilhouette("a", ByteArray(400) { 0 })
+        // 让 a 明确比 b 旧: 同一毫秒内连续写入时, 谁先被淘汰只剩文件名兜底,
+        // 断言就测不到"删最旧"这件事。
+        File(tempDir, "a.svg").setLastModified(System.currentTimeMillis() - 5_000L)
         smallCache.putSilhouette("b", ByteArray(400) { 0 })
-        // 写入 a 后 800 bytes > 600, 触发删旧
+        // 写入 b 后 800 bytes > 600, 触发删旧
         // 验证 a 已被删
         assertNull("a evicted after b write", smallCache.getSilhouette("a"))
         assertNotNull(smallCache.getSilhouette("b"))

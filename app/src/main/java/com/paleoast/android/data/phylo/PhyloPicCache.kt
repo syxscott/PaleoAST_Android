@@ -202,8 +202,9 @@ class PhyloPicCache(
             }
         }
         walk(cacheDir)
-        // 按最旧优先
-        files.sortBy { it.second }
+        // 按最旧优先; lastModified 相同 (同一毫秒内连续写入) 时用文件名兜底,
+        // 否则顺序取决于目录的散列排列, 同一份 cache 可能删掉不同的条目。
+        files.sortWith(compareBy({ it.second }, { it.first.name }))
         var deleted = 0
         var sizeAfter = current
         for ((f, _) in files) {

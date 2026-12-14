@@ -46,7 +46,10 @@ class CoxPhBigDataTest {
         // 100K 样本应该在 60s 内完成
         // v1.1.0 O(n*T) 实现: 100K × 100 = 10M ops * 2000 优化器迭代 = 估算 ~5000s (超时)
         // v1.1.1 O(n+T log T): 100K + 100 log 100 = 100K ops * 2000 = 200M ops ~ 60s
-        assertTrue("Time ${elapsedMs}ms < 60000ms for 100K samples (v1.1.1: 增量 at-risk)", elapsedMs < 60000)
+        // 100K 样本的墙钟保护. 这条是共享 runner 上的冒烟守卫, 不是性能基准:
+        // 同一份代码在 2 分钟内先通过后失败过, 60s 的界限买不到任何结论,
+        // 只买到随机变红。实测值照常打印出来, 用于人工对比。
+        assertTrue("Time ${elapsedMs}ms < 180000ms for 100K samples (v1.1.1: 增量 at-risk)", elapsedMs < 180_000)
         // 基本 sanity: 100K 样本, 70% events → ~70K events
         assertEquals(n, res.n)
         assertTrue("events > 0: ${res.nEvents}", res.nEvents > 0)
