@@ -42,6 +42,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Set up Android SDK
+        # 缺这一步 Release 构建会以 "SDK location not found" 失败；`tools` 已下线，
+        # 只装 compileSdk=34 需要的包。
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:

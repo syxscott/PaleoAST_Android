@@ -38,6 +38,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Set up Android SDK
+        # 没有 SDK，Gradle 直接以 "SDK location not found" 失败；`tools` 已下线，
+        # 只装本项目 compileSdk=34 需要的包。
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
       - name: Setup Python (for Chaquopy requirements pip install)
         uses: actions/setup-python@v5
         with:

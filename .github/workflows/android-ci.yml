@@ -40,6 +40,10 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # 默认 packages 含 `tools`，该包已从 Android 仓库下线，sdkmanager 会以
+          # "Failed to find package 'tools'" 退出 1 —— 在此之前构建根本没开始。
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Accept SDK licenses
         run: |
