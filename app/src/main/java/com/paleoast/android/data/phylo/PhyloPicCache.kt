@@ -139,18 +139,31 @@ class PhyloPicCache(
 
     // ===== 维护 =====
 
-    /** 当前 cache 占用字节数 (SVG + meta + attribution) */
+    /**
+     * 当前 cache 占用字节数 (SVG + meta + attribution)
+     *
+     * 只累加文件本身的长度: cacheDir 下面是 meta/ 与 attribution/ 两个子目录,
+     * 目录项在大多数文件系统上也有非零 length(), 把它们算进来会凭空多出几 KB,
+     * 清空后体积不为 0, 大小限制也会因此判成"超限"。
+     */
     fun currentSizeBytes(): Long {
-        return (cacheDir.listFiles()?.sumOf { it.length() } ?: 0L) +
-            (metaDir.listFiles()?.sumOf { it.length() } ?: 0L) +
-            (attrDir.listFiles()?.sumOf { it.length() } ?: 0L)
+        var total = 0L
+        fun walk(dir: File) {
+            dir.listFiles()?.forEach { f ->
+                if (f.isFile) total += f.length() else if (f.isDirectory) walk(f)
+            }
+        }
+        walk(cacheDir)
+        return total
     }
 
     /** 清空全部 cache */
     fun clear() {
-        cacheDir.listFiles()?.forEach { it.delete() }
-        metaDir.listFiles()?.forEach { it.delete() }
-        attrDir.listFiles()?.forEach { it.delete() }
+        // 必须递归: 非空目录 delete() 返回 false, 只清一层会把子目录里的内容留下。
+        cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+        if (!cacheDir.exists()) cacheDir.mkdirs()
+        if (!metaDir.exists()) metaDir.mkdirs()
+        if (!attrDir.exists()) attrDir.mkdirs()
     }
 
     /** 清掉所有过期文件. 返回被删数量. */

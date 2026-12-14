@@ -245,7 +245,9 @@ class PhyloPicCacheTest {
     fun `enforceSizeLimit evicts oldest when over limit`() {
         // 用 1KB 限制 + 3 个 500 byte 文件 = 1500 bytes 触发驱逐
         // 直接用 File 创建绕过 putSilhouette 的自动触发, 只测 enforceSizeLimit 自身行为
-        val smallCache = PhyloPicCache(File(tempDir, "limit_test"), ttlMillis = 1_000L, maxSizeBytes = 1_024L)
+        // TTL 与这里无关 (测的是容量), 用 1s 会让"读回最新一条"和墙钟赛跑:
+        // 慢一点的运行器上文件已经过期, 断言会随机器快慢飘。
+        val smallCache = PhyloPicCache(File(tempDir, "limit_test"), ttlMillis = 600_000L, maxSizeBytes = 1_024L)
         val now = System.currentTimeMillis()
         File(File(tempDir, "limit_test"), "old.svg").apply {
             writeBytes(ByteArray(500))
@@ -269,7 +271,7 @@ class PhyloPicCacheTest {
 
     @Test
     fun `putSilhouette auto triggers size limit`() {
-        val smallCache = PhyloPicCache(tempDir, ttlMillis = 1_000L, maxSizeBytes = 600L)
+        val smallCache = PhyloPicCache(tempDir, ttlMillis = 600_000L, maxSizeBytes = 600L)
         // 3 个 400 byte 文件, 每次 put 都触发检查
         smallCache.putSilhouette("a", ByteArray(400) { 0 })
         smallCache.putSilhouette("b", ByteArray(400) { 0 })
