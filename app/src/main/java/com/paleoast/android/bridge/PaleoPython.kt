@@ -416,19 +416,78 @@ object PaleoPython {
         toDoubleMatrix(args[0], "data"),
         toStringList(args.getOrNull(1), "cols")
     ).toApiResult { it.toMap() }
-    private fun dispatchNormality(args: Array<out Any?>) = Normality.test(
-        toDoubleList(args[0], "values")
-    ).toApiResult { it.toMap() }
-    private fun dispatchTTest(args: Array<out Any?>) = TTest.welch(
-        toDoubleList(args[0], "x"),
-        toDoubleList(args[1], "y")
-    ).toApiResult { it.toMap() }
-    private fun dispatchAnova(args: Array<out Any?>) = Anova.oneway(
-        (args[0] as List<Any?>).map { toDoubleList(it, "g") }
-    ).toApiResult { it.toMap() }
-    private fun dispatchKruskal(args: Array<out Any?>) = Kruskal.test(
-        (args[0] as List<Any?>).map { toDoubleList(it, "g") }
-    ).toApiResult { it.toMap() }
+
+    /**
+     * UI 层调的是 `(整张表, 分组标签, 列号)`（见 AnalysisRepository.univariate*），
+     * 而单序列算法要的是几列数值。此前分发器直接 `toDoubleList(args[0])`，
+     * 矩阵的第一个元素是行 List 而不是 Number，转换即刻报错 —— t 检验 / ANOVA /
+     * Kruskal / 正态性四个入口从 UI 走全部失败。这里按列 + 分组切开，同时保留
+     * 直接传数值序列的旧调用方式。
+     */
+    private fun isMatrixArg(arg: Any?): Boolean =
+        (arg as? List<*>)?.firstOrNull() is List<*>
+
+    private fun matrixColumn(matrix: List<List<Double>>, column: Int): List<Double> {
+        require(column >= 0) { "column must be >= 0, got $column" }
+        require(matrix.all { it.size > column }) { "column $column is out of range for the data" }
+        return matrix.map { it[column] }
+    }
+
+    /** 按分组标签切分某一列；组的顺序取标签首次出现的顺序。 */
+    private fun groupedColumn(
+        matrix: List<List<Double>>,
+        groups: List<Int>,
+        column: Int,
+    ): List<List<Double>> {
+        require(groups.size == matrix.size) { "groups size ${groups.size} != rows ${matrix.size}" }
+        val values = matrixColumn(matrix, column)
+        return groups.distinct().map { g -> values.filterIndexed { i, _ -> groups[i] == g } }
+    }
+
+    private fun matrixGroups(args: Array<out Any?>, matrix: List<List<Double>>): List<List<Double>> {
+        val groups = toIntList(args.getOrNull(1), "groups")
+        val column = (args.getOrNull(2) as? Number)?.toInt() ?: 0
+        return groupedColumn(matrix, groups, column)
+    }
+
+    private fun dispatchNormality(args: Array<out Any?>): ApiResult {
+        val first = args.getOrNull(0)
+        if (isMatrixArg(first)) {
+            val matrix = toDoubleMatrix(first, "data")
+            val column = (args.getOrNull(1) as? Number)?.toInt() ?: 0
+            return Normality.test(matrixColumn(matrix, column)).toApiResult { it.toMap() }
+        }
+        return Normality.test(toDoubleList(first, "values")).toApiResult { it.toMap() }
+    }
+
+    private fun dispatchTTest(args: Array<out Any?>): ApiResult {
+        val first = args.getOrNull(0)
+        if (isMatrixArg(first)) {
+            val split = matrixGroups(args, toDoubleMatrix(first, "data"))
+            require(split.size == 2) { "welch t-test needs exactly 2 groups, got ${split.size}" }
+            return TTest.welch(split[0], split[1]).toApiResult { it.toMap() }
+        }
+        return TTest.welch(
+            toDoubleList(first, "x"),
+            toDoubleList(args.getOrNull(1), "y")
+        ).toApiResult { it.toMap() }
+    }
+
+    private fun dispatchAnova(args: Array<out Any?>): ApiResult {
+        val first = args.getOrNull(0)
+        if (isMatrixArg(first)) {
+            return Anova.oneway(matrixGroups(args, toDoubleMatrix(first, "data"))).toApiResult { it.toMap() }
+        }
+        return Anova.oneway((first as List<Any?>).map { toDoubleList(it, "g") }).toApiResult { it.toMap() }
+    }
+
+    private fun dispatchKruskal(args: Array<out Any?>): ApiResult {
+        val first = args.getOrNull(0)
+        if (isMatrixArg(first)) {
+            return Kruskal.test(matrixGroups(args, toDoubleMatrix(first, "data"))).toApiResult { it.toMap() }
+        }
+        return Kruskal.test((first as List<Any?>).map { toDoubleList(it, "g") }).toApiResult { it.toMap() }
+    }
 
     private fun dispatchConiss(args: Array<out Any?>) = Coniss.run(toDoubleMatrix(args[0], "data"),
             (args.getOrNull(1) as? Number)?.toInt() ?: 2).toApiResult { it.toMap() }
